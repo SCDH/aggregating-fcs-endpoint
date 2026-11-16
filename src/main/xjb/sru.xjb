@@ -1,41 +1,40 @@
-<jaxb:bindings version="3.0"
-               xmlns:jaxb="https://jakarta.ee/xml/ns/jaxb"
-               xmlns:xs="http://www.w3.org/2001/XMLSchema">
+<?xml version="1.0" encoding="UTF-8"?>
+<jaxb:bindings xmlns:jaxb="https://jakarta.ee/xml/ns/jaxb" xmlns:xs="http://www.w3.org/2001/XMLSchema" version="3.0">
 
-    <jaxb:bindings schemaLocation="../xsd/sruResponse.xsd" node="/xs:schema">
-        <jaxb:schemaBindings>
-          <jaxb:package name="de.ulbms.scdh.search.sru.model.response"/>
-        </jaxb:schemaBindings>
-    </jaxb:bindings>
+  <jaxb:bindings node="/xs:schema" schemaLocation="../xsd/sruResponse.xsd">
+    <jaxb:schemaBindings>
+      <jaxb:package name="de.ulbms.scdh.search.sru.model.response"/>
+    </jaxb:schemaBindings>
+  </jaxb:bindings>
 
-    <jaxb:bindings schemaLocation="../xsd/diagnostic.xsd" node="/xs:schema">
-        <jaxb:schemaBindings>
-          <jaxb:package name="de.ulbms.scdh.search.sru.model.diagnostic"/>
-        </jaxb:schemaBindings>
-    </jaxb:bindings>
+  <jaxb:bindings node="/xs:schema" schemaLocation="../xsd/diagnostic.xsd">
+    <jaxb:schemaBindings>
+      <jaxb:package name="de.ulbms.scdh.search.sru.model.diagnostic"/>
+    </jaxb:schemaBindings>
+  </jaxb:bindings>
 
-    <jaxb:bindings schemaLocation="../xsd/facetedResults.xsd" node="/xs:schema">
-        <jaxb:schemaBindings>
-          <jaxb:package name="de.ulbms.scdh.search.sru.model.facets"/>
-        </jaxb:schemaBindings>
-    </jaxb:bindings>
+  <jaxb:bindings node="/xs:schema" schemaLocation="../xsd/facetedResults.xsd">
+    <jaxb:schemaBindings>
+      <jaxb:package name="de.ulbms.scdh.search.sru.model.facets"/>
+    </jaxb:schemaBindings>
+  </jaxb:bindings>
 
-    <jaxb:bindings schemaLocation="../xsd/scan.xsd" node="/xs:schema">
-        <jaxb:schemaBindings>
-          <jaxb:package name="de.ulbms.scdh.search.sru.model.scan"/>
-        </jaxb:schemaBindings>
-    </jaxb:bindings>
+  <jaxb:bindings node="/xs:schema" schemaLocation="../xsd/scan.xsd">
+    <jaxb:schemaBindings>
+      <jaxb:package name="de.ulbms.scdh.search.sru.model.scan"/>
+    </jaxb:schemaBindings>
+  </jaxb:bindings>
 
-    <jaxb:bindings schemaLocation="../xsd/searchResultAnalysis.xsd" node="/xs:schema">
-        <jaxb:schemaBindings>
-          <jaxb:package name="de.ulbms.scdh.search.sru.model.analysis"/>
-        </jaxb:schemaBindings>
-    </jaxb:bindings>
+  <jaxb:bindings node="/xs:schema" schemaLocation="../xsd/searchResultAnalysis.xsd">
+    <jaxb:schemaBindings>
+      <jaxb:package name="de.ulbms.scdh.search.sru.model.analysis"/>
+    </jaxb:schemaBindings>
+  </jaxb:bindings>
 
-    <jaxb:bindings schemaLocation="../xsd/xcql.xsd" node="/xs:schema">
-        <jaxb:schemaBindings>
-          <jaxb:package name="de.ulbms.scdh.search.sru.model.xcql"/>
-        </jaxb:schemaBindings>
-    </jaxb:bindings>
+  <jaxb:bindings node="/xs:schema" schemaLocation="../xsd/xcql.xsd">
+    <jaxb:schemaBindings>
+      <jaxb:package name="de.ulbms.scdh.search.sru.model.xcql"/>
+    </jaxb:schemaBindings>
+  </jaxb:bindings>
 
 </jaxb:bindings>

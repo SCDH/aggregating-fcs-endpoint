@@ -75,8 +75,7 @@
         <groupId>org.codehaus.mojo</groupId>
         <artifactId>jaxb2-maven-plugin</artifactId>
         <version>4.3.0</version>
-        <configuration>
-        </configuration>
+        <configuration/>
         <executions>
           <execution>
             <id>xjc</id>
@@ -158,6 +157,7 @@
           <pom>
             <includes>
               <include>pom.xml</include>
+              <include>src/main/xjb/*.xjb</include>
             </includes>
             <sortPom/>
             <!-- has its own section below -->
