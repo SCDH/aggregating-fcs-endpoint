@@ -37,4 +37,28 @@
     </jaxb:schemaBindings>
   </jaxb:bindings>
 
+  <jaxb:bindings node="/xs:schema" schemaLocation="../xsd/Endpoint-Description.xsd">
+    <jaxb:schemaBindings>
+      <jaxb:package name="de.ulbms.scdh.search.fcs.model.endpoint"/>
+    </jaxb:schemaBindings>
+  </jaxb:bindings>
+
+  <jaxb:bindings node="/xs:schema" schemaLocation="../xsd/DataView-Advanced.xsd">
+    <jaxb:schemaBindings>
+      <jaxb:package name="de.ulbms.scdh.search.fcs.model.advanced"/>
+    </jaxb:schemaBindings>
+  </jaxb:bindings>
+
+  <jaxb:bindings node="/xs:schema" schemaLocation="../xsd/DataView-Hits.xsd">
+    <jaxb:schemaBindings>
+      <jaxb:package name="de.ulbms.scdh.search.fcs.model.hits"/>
+    </jaxb:schemaBindings>
+  </jaxb:bindings>
+
+  <jaxb:bindings node="/xs:schema" schemaLocation="../xsd/Resource.xsd">
+    <jaxb:schemaBindings>
+      <jaxb:package name="de.ulbms.scdh.search.fcs.model.resource"/>
+    </jaxb:schemaBindings>
+  </jaxb:bindings>
+
 </jaxb:bindings>
