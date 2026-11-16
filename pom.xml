@@ -76,8 +76,6 @@
         <artifactId>jaxb2-maven-plugin</artifactId>
         <version>4.3.0</version>
         <configuration>
-          <!-- The package sources generated from XSD -->
-          <packageName>de.ulbms.scdh.search.fcs.model</packageName>
         </configuration>
         <executions>
           <execution>
