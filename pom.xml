@@ -66,6 +66,29 @@
           <parameters>true</parameters>
         </configuration>
       </plugin>
+
+      <plugin>
+        <!--
+          Generate classes from XSD files via JAXB CJX.
+          See https://github.com/quarkusio/quarkus/issues/35207
+        -->
+        <groupId>org.codehaus.mojo</groupId>
+        <artifactId>jaxb2-maven-plugin</artifactId>
+        <version>4.3.0</version>
+        <configuration>
+          <!-- The package sources generated from XSD -->
+          <packageName>de.ulbms.scdh.search.fcs.model</packageName>
+        </configuration>
+        <executions>
+          <execution>
+            <id>xjc</id>
+            <goals>
+              <goal>xjc</goal>
+            </goals>
+          </execution>
+        </executions>
+      </plugin>
+
       <plugin>
         <artifactId>maven-surefire-plugin</artifactId>
         <version>${surefire-plugin.version}</version>

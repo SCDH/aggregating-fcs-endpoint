@@ -1,8 +1,12 @@
 # search-endpoint
 
-This project uses Quarkus, the Supersonic Subatomic Java Framework.
 
-If you want to learn more about Quarkus, please visit its website: <https://quarkus.io/>.
+
+## External Resources
+
+- XSD for SRU components has been copied from https://www.loc.gov/standards/sru/sru-2-0.html
+- XSD for FCS components has been copied from https://github.com/clarin-eric/fcs-misc/tree/main/fcs-core-2/attachments
+
 
 ## Running the application in dev mode
 
