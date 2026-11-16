@@ -14,9 +14,9 @@ Editor: Ray Denenberg, Library of Congress.  rden@loc.gov
 	<!-- 
 imports
 -->
-	<xs:import namespace="http://docs.oasis-open.org/ns/search-ws/xcql" schemaLocation="http://docs.oasis-open.org/search-ws/ searchRetrieve/v1.0/csd01/schemas/xcql.xsd"/>
+	<xs:import namespace="http://docs.oasis-open.org/ns/search-ws/xcql" schemaLocation="xcql.xsd"/>
 <!-- -->
-  <xs:import namespace="http://docs.oasis-open.org/ns/search-ws/diagnostic" schemaLocation="http://docs.oasis-open.org/search-ws/ searchRetrieve/v1.0/csd01/schemas/diagnostic.xsd"/>
+  <xs:import namespace="http://docs.oasis-open.org/ns/search-ws/diagnostic" schemaLocation="diagnostic.xsd"/>
 	<!-- 
 ****************************************************************************************
 Root element declaration: ScanResponse 
