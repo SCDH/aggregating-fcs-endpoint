@@ -1,6 +1,6 @@
 package de.ulbms.scdh.search.sru.operations;
 
-import de.ulbms.scdh.search.sru.config.SRU;
+import de.ulbms.scdh.search.sru.Configuration;
 import de.ulbms.scdh.search.sru.model.response.ExplainResponseDefinition;
 import de.ulbms.scdh.search.sru.model.response.ObjectFactory;
 import de.ulbms.scdh.search.sru.model.response.RecordDefinition;
@@ -20,7 +20,7 @@ public class Explain {
 	protected RecordDefinition recordDefinition;
 
 	@Inject
-	SRU sru;
+	Configuration.SRU sru;
 
 	ObjectFactory objectFactory = new ObjectFactory();
 

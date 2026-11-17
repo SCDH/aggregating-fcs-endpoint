@@ -1,7 +1,5 @@
 package de.ulbms.scdh.search.sru;
 
-import de.ulbms.scdh.search.sru.config.SRU;
-import de.ulbms.scdh.search.sru.config.Server;
 import de.ulbms.scdh.search.sru.model.explain.*;
 import de.ulbms.scdh.search.sru.model.response.ObjectFactory;
 import de.ulbms.scdh.search.sru.model.response.RecordDefinition;
@@ -19,16 +17,16 @@ import jakarta.inject.Inject;
 public class ConstantResponseFragmentsProducer {
 
 	@Inject
-	SRU sru;
+	Configuration.SRU sru;
 
 	@Inject
-	Server server;
+	Configuration.Server server;
 
 	@Inject
-	de.ulbms.scdh.search.sru.config.Explain.IndexInfo.Set setConfig;
+	Configuration.Explain.IndexInfo.Set setConfig;
 
 	@Inject
-	de.ulbms.scdh.search.sru.config.Explain.DatabaseInfo databaseInfoConfig;
+	Configuration.Explain.DatabaseInfo databaseInfoConfig;
 
 	ObjectFactory responseFactory = new ObjectFactory();
 
