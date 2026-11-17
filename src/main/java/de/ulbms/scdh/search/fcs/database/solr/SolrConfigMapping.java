@@ -24,15 +24,6 @@ public interface SolrConfigMapping {
 		@WithDefault("10")
 		long timeout();
 
-		@WithDefault("fcs-pid")
-		String pidField();
-
-		@WithDefault("fcs-landing-page-uri")
-		String landingPageUriField();
-
-		@WithDefault("fcs-languages")
-		String languagesField();
-
 		@WithDefault("ResourceProperty")
 		String resourcePropertyType();
 
@@ -60,5 +51,14 @@ public interface SolrConfigMapping {
 
 		@WithDefault("_lang")
 		String lang();
+
+		@WithDefault("fcs-pid")
+		String pidField();
+
+		@WithDefault("fcs-landing-page-uri")
+		String landingPageUri();
+
+		@WithDefault("fcs-languages")
+		String languages();
 	}
 }

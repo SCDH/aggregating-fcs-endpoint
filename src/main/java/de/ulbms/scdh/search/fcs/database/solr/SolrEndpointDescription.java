@@ -65,10 +65,10 @@ public class SolrEndpointDescription implements EndpointDescriptionProvider {
 		Resources resources = endpointDescriptionObjectFactory.createResources();
 		for (SolrDocument doc : response.getResults()) {
 			Resource r = endpointDescriptionObjectFactory.createResource();
-			r.setPid((String) doc.getFieldValue(config.pidField()));
-			r.setLandingPageURI((String) doc.getFieldValue(config.landingPageUriField()));
+			r.setPid((String) doc.getFieldValue(fields.pidField()));
+			r.setLandingPageURI((String) doc.getFieldValue(fields.landingPageUri()));
 			Resource.Languages languages = new Resource.Languages();
-			Collection<?> langs = doc.getFieldValues(config.languagesField());
+			Collection<?> langs = doc.getFieldValues(fields.languages());
 			if (langs != null && !langs.isEmpty()) {
 				languages
 						.getLanguage()
