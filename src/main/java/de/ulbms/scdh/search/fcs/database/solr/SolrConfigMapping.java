@@ -30,5 +30,35 @@ public interface SolrConfigMapping {
 		@WithDefault("fcs-landing-page-uri")
 		String landingPageUriField();
 
+		@WithDefault("fcs-languages")
+		String languagesField();
+
+		@WithDefault("ResourceProperty")
+		String resourcePropertyType();
+
+		@WithDefault("title")
+		String titleKey();
+
+		@WithDefault("description")
+		String descriptionKey();
+
+		@WithDefault("author")
+		String authorKey();
+	}
+
+	@ConfigMapping(prefix = "solr.fields")
+	interface Fields {
+
+		@WithDefault("_type")
+		String type();
+
+		@WithDefault("_key")
+		String key();
+
+		@WithDefault("_value")
+		String value();
+
+		@WithDefault("_lang")
+		String lang();
 	}
 }
