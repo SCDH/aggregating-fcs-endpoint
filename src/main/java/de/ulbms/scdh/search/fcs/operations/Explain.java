@@ -1,9 +1,10 @@
-package de.ulbms.scdh.search.fcs;
+package de.ulbms.scdh.search.fcs.operations;
 
 import de.ulbms.scdh.search.sru.config.SRU;
 import de.ulbms.scdh.search.sru.model.response.ExplainResponseDefinition;
 import de.ulbms.scdh.search.sru.model.response.ObjectFactory;
 import de.ulbms.scdh.search.sru.model.response.RecordDefinition;
+import io.smallrye.mutiny.Uni;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.core.Request;
@@ -14,7 +15,7 @@ import jakarta.xml.bind.JAXBElement;
  * It makes the response returned for requests with <code>?x-fcs-endpoint-description=true</code>.
  */
 @RequestScoped
-public class EndpointDescription {
+public class Explain {
 
 	@Inject
 	protected RecordDefinition recordDefinition;
@@ -29,10 +30,17 @@ public class EndpointDescription {
 	 * @param request - The client (FCS aggregator) request
 	 * @return The complete SRU explain response ready for marshaling to XML.
 	 */
-	public JAXBElement<ExplainResponseDefinition> doGet(Request request) {
+	protected ExplainResponseDefinition createExplainResponse(Request request) {
 		ExplainResponseDefinition response = new ExplainResponseDefinition();
 		response.setVersion(sru.version());
 		response.setRecord(recordDefinition);
-		return objectFactory.createExplainResponse(response);
+		return response;
+	}
+
+	public Uni<JAXBElement<ExplainResponseDefinition>> explainAsync(Request request, boolean fcsDescription) {
+		return Uni.createFrom()
+				.item(createExplainResponse(request))
+				.onItem()
+				.transform(i -> objectFactory.createExplainResponse(i));
 	}
 }

@@ -1,30 +1,33 @@
 package de.ulbms.scdh.search.fcs;
 
-import de.ulbms.scdh.search.sru.model.response.ExplainResponseDefinition;
+import de.ulbms.scdh.search.fcs.operations.Explain;
+import io.smallrye.mutiny.Uni;
 import jakarta.inject.Inject;
-import jakarta.ws.rs.DefaultValue;
-import jakarta.ws.rs.GET;
-import jakarta.ws.rs.Path;
-import jakarta.ws.rs.QueryParam;
+import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.Request;
-import jakarta.ws.rs.core.Response;
-import jakarta.xml.bind.JAXBElement;
+import org.jboss.resteasy.reactive.RestResponse;
 
 @Path("/fcs")
 public class Endpoint {
 
 	@Inject
-	EndpointDescription endpointDescription;
+	Explain explain;
 
 	@Inject
 	Request request;
 
 	@GET
-	public Response get(@QueryParam("x-fcs-endpoint-description") @DefaultValue("false") boolean description) {
-		if (description) {
-			JAXBElement<ExplainResponseDefinition> response = endpointDescription.doGet(request);
-			return Response.ok(response).build();
+	public Uni<RestResponse<?>> get(
+			@QueryParam("operation") String operation,
+			@QueryParam("x-fcs-endpoint-description") @DefaultValue("false") boolean fcsDescription) {
+		if ("explain".equals(operation)) {
+			return explain.explainAsync(request, fcsDescription).map(RestResponse::ok)
+			// TODO: SRU diagnostics
+			//					.onFailure(IllegalArgumentException.class)
+			//					.recoverWithItem(err -> { return (RestResponse<?>)
+			// RestResponse.status(RestResponse.Status.BAD_REQUEST, diagnostic); })
+			;
 		}
-		return Response.ok("SRU!").build();
+		return Uni.createFrom().failure(BadRequestException::new);
 	}
 }
