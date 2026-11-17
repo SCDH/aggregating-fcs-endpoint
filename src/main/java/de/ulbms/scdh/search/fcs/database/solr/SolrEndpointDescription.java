@@ -78,9 +78,9 @@ public class SolrEndpointDescription implements EndpointDescriptionProvider {
 			resources.getResource().add(r);
 			List<SolrDocument> properties = doc.getChildDocuments();
 			if (properties == null) {
-				LOG.infof("no resource properties for %s", doc.getFieldValue("id"));
+				LOG.debugf("no resource properties for %s", doc.getFieldValue("id"));
 			} else {
-				LOG.infof("resource properties for %s", doc.getFieldValue("id"));
+				LOG.debugf("resource properties for %s", doc.getFieldValue("id"));
 				for (SolrDocument prop : doc.getChildDocuments()) {
 					Collection<String> types = prop.getFieldValues(fields.type()).stream()
 							.map(String::valueOf)
