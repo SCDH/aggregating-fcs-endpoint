@@ -1,8 +1,10 @@
 package de.ulbms.scdh.search.fcs.database.solr;
 
 import io.quarkus.runtime.Startup;
+import jakarta.annotation.PreDestroy;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
+import java.io.IOException;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import org.apache.solr.client.solrj.impl.HttpSolrClient;
@@ -53,5 +55,16 @@ public class SolrClientRegistry {
 			LOG.errorf("unknown resource: %s");
 		}
 		return target;
+	}
+
+	@PreDestroy
+	void closeAll() {
+		clientsByUrl.values().forEach(client -> {
+			try {
+				client.close();
+			} catch (IOException ignored) {
+				LOG.infof("could not close Solr client");
+			}
+		});
 	}
 }
