@@ -1,0 +1,46 @@
+package de.ulbms.scdh.search.sru;
+
+import de.ulbms.scdh.search.sru.model.diagnostic.DiagnosticComplexType;
+import jakarta.enterprise.context.RequestScoped;
+import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
+
+/**
+ * The {@link SRUDiagnosticContext} is a request scoped bean for collecting diagnostics on non-fatal errors.<p/>
+ *
+ * For adding diagnostics, simply inject this bean into a request-scoped operational bean and use
+ * {@link SRUDiagnosticContext#add(DiagnosticComplexType)} to add a new diagnosis. All diagnostics
+ * collected this way, will be added automatically to the final response
+ * by the {@link SRUDiagnosticWriterInterceptor}.<p/>
+ *
+ * @see <a href="https://quarkus.io/guides/context-propagation/">Context Propagation in Quarkus</a>
+ */
+@RequestScoped
+public class SRUDiagnosticContext {
+
+	private final List<DiagnosticComplexType> diagnostics = new CopyOnWriteArrayList<>();
+
+	/**
+	 * Add a new diagnosis to the SRU diagnostics context for the current request.
+	 * @param diagnostic - the diagnosis in a {@link DiagnosticComplexType} JAXB object
+	 */
+	public void add(DiagnosticComplexType diagnostic) {
+		if (diagnostic != null) {
+			diagnostics.add(diagnostic);
+		}
+	}
+
+	/**
+	 * Returns an unmodifiable copy of the current list of diagnosis for the request.
+	 */
+	public List<DiagnosticComplexType> getDiagnostics() {
+		return List.copyOf(diagnostics);
+	}
+
+	/**
+	 * Returns <code>true</code> if there were diagnosis added for the current request.
+	 */
+	public boolean hasDiagnostics() {
+		return !diagnostics.isEmpty();
+	}
+}
