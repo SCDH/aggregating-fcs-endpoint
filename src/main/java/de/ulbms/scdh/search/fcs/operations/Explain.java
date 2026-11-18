@@ -1,6 +1,8 @@
 package de.ulbms.scdh.search.fcs.operations;
 
 import de.ulbms.scdh.search.fcs.database.EndpointDescriptionProvider;
+import de.ulbms.scdh.search.fcs.model.endpoint.EndpointDescription;
+import de.ulbms.scdh.search.fcs.model.endpoint.Resources;
 import de.ulbms.scdh.search.sru.model.response.ExplainResponseDefinition;
 import de.ulbms.scdh.search.sru.model.response.ExtensionDefinition;
 import de.ulbms.scdh.search.sru.model.response.ObjectFactory;
@@ -31,9 +33,13 @@ public class Explain extends de.ulbms.scdh.search.sru.operations.Explain {
 		}
 		return endpointDescriptionProvider.getAsync().map(desc -> {
 			ExplainResponseDefinition explainResponseDefinition = createExplainResponse(request);
-			ExtensionDefinition descExt = responseObjectFactory.createExtensionDefinition();
-			descExt.getAny().add(desc);
-			explainResponseDefinition.setExtraResponseData(descExt);
+			ExtensionDefinition extension = responseObjectFactory.createExtensionDefinition();
+			EndpointDescription endpointDescription = new EndpointDescription();
+			Resources resources = new Resources();
+			endpointDescription.setResources(resources);
+			extension.getAny().add(endpointDescription);
+			resources.getResource().addAll(desc.toList());
+			explainResponseDefinition.setExtraResponseData(extension);
 			return responseObjectFactory.createExplainResponse(explainResponseDefinition);
 		});
 	}

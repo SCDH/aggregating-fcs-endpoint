@@ -10,6 +10,7 @@ import jakarta.inject.Inject;
 import java.time.Duration;
 import java.util.Collection;
 import java.util.List;
+import java.util.stream.Stream;
 import javax.naming.InterruptedNamingException;
 import org.apache.solr.client.solrj.impl.HttpSolrClient;
 import org.apache.solr.client.solrj.request.QueryRequest;
@@ -46,7 +47,7 @@ public class SolrEndpointDescription implements EndpointDescriptionProvider {
 	ObjectFactory endpointDescriptionObjectFactory = new ObjectFactory();
 
 	@Override
-	public Uni<EndpointDescription> getAsync() {
+	public Uni<Stream<Resource>> getAsync() {
 		SolrQuery query = new SolrQuery("q", config.q(), "fl", config.fl());
 		query.setRows(10);
 		QueryRequest request = new QueryRequest(query);
@@ -66,7 +67,7 @@ public class SolrEndpointDescription implements EndpointDescriptionProvider {
 					DiagnosticComplexType diags = new DiagnosticComplexType();
 					diags.setMessage("Solr not responding");
 					diagnosticContext.add(diags);
-					return new EndpointDescription();
+					return Stream.empty();
 				})
 				.onFailure(SolrException.class)
 				.invoke(e -> {
@@ -75,14 +76,12 @@ public class SolrEndpointDescription implements EndpointDescriptionProvider {
 				});
 	}
 
-	protected EndpointDescription transformResponse(QueryResponse response) {
-		EndpointDescription description = endpointDescriptionObjectFactory.createEndpointDescription();
-		Resources resources = endpointDescriptionObjectFactory.createResources();
-		for (SolrDocument doc : response.getResults()) {
-			Resource r = endpointDescriptionObjectFactory.createResource();
+	protected Stream<Resource> transformResponse(QueryResponse response) {
+		return response.getResults().stream().map(doc -> {
+			Resource resource = endpointDescriptionObjectFactory.createResource();
 			String pid = (String) doc.getFieldValue(fields.pidField());
-			r.setPid(pid);
-			r.setLandingPageURI((String) doc.getFieldValue(fields.landingPageUri()));
+			resource.setPid(pid);
+			resource.setLandingPageURI((String) doc.getFieldValue(fields.landingPageUri()));
 			Resource.Languages languages = new Resource.Languages();
 			Collection<?> langs = doc.getFieldValues(fields.languages());
 			if (langs != null && !langs.isEmpty()) {
@@ -90,8 +89,7 @@ public class SolrEndpointDescription implements EndpointDescriptionProvider {
 						.getLanguage()
 						.addAll(langs.stream().map(String::valueOf).toList());
 			}
-			r.setLanguages(languages);
-			resources.getResource().add(r);
+			resource.setLanguages(languages);
 			List<SolrDocument> properties = doc.getChildDocuments();
 			if (properties == null) {
 				DiagnosticComplexType diag = new DiagnosticComplexType();
@@ -113,11 +111,11 @@ public class SolrEndpointDescription implements EndpointDescriptionProvider {
 							s.setLang(lang);
 							s.setValue(value);
 							if (key.equals(config.titleKey())) {
-								r.getTitle().add(s);
+								resource.getTitle().add(s);
 							} else if (key.equals(config.descriptionKey())) {
-								r.getDescription().add(s);
+								resource.getDescription().add(s);
 							} else if (key.equals(config.authorKey())) {
-								r.getInstitution().add(s);
+								resource.getInstitution().add(s);
 							} else {
 								LOG.debugf("unknown resource property key: %s", key);
 							}
@@ -125,8 +123,7 @@ public class SolrEndpointDescription implements EndpointDescriptionProvider {
 					}
 				}
 			}
-		}
-		description.setResources(resources);
-		return description;
+			return resource;
+		});
 	}
 }
