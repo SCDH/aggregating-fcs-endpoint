@@ -46,7 +46,7 @@ public class CQLQueryParser implements QueryParser<CQLNode> {
 		org.z3950.zing.cql.CQLParser parser = new org.z3950.zing.cql.CQLParser(compat);
 		try {
 			CQLNode parsed = parser.parse(query);
-			return new CQLQuery(query, parsed, version, parseXcql(parsed, query));
+			return new CQLQuery(query, parsed, version, parseXcql(parsed));
 		} catch (CQLParseException e) {
 			LOG.errorf("bad cql query: %s", e.getMessage());
 			throw new ParserException(e.getMessage());
@@ -56,12 +56,14 @@ public class CQLQueryParser implements QueryParser<CQLNode> {
 		}
 	}
 
-	protected TripleDefinition parseXcql(CQLNode node, String query) {
-		LOG.infof("xcql: %s", node.toXCQL());
-		TripleDefinition triple = new TripleDefinition();
-
-		// CQLNode provides a XCQL representation, that is used.
-		// But the XML has to by fixed by adding namespaces.
+	/**
+	 * A {@link CQLNode} from zing provides a XCQL representation. This method uses it for JAXB elements from it.
+	 * @param node - the CQL node
+	 * @return a {@link TripleDefinition} object representing the query
+	 */
+	protected TripleDefinition parseXcql(CQLNode node) {
+		TripleDefinition triple = new TripleDefinition(); // used as default return object
+		// XML from zing is missing namespaces, so they have to be added
 		String xcql = node.toXCQL();
 		xcql = xcql.replaceFirst(">", " xmlns=\"http://docs.oasis-open.org/ns/search-ws/xcql\">");
 		SearchClauseDefinition searchClauseDefinition = null;
@@ -77,12 +79,8 @@ public class CQLQueryParser implements QueryParser<CQLNode> {
 			} else {
 				LOG.errorf("failed to read xcql: %s", xcql);
 			}
-		} catch (JAXBException e) {
+		} catch (JAXBException | NullPointerException | ClassCastException e) {
 			LOG.errorf("failed to parse xcql from query: %s -- %s", e.getMessage(), node.toXCQL());
-		} catch (NullPointerException e) {
-			// jaxb may have been null when doing ((CAST) jaxb).getValue()
-		} catch (ClassCastException e) {
-			LOG.errorf("could not cast parsed to query to SearchClauseDefinition, query: %s", query);
 		}
 		return triple;
 	}
