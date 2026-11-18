@@ -7,7 +7,6 @@ import de.ulbms.scdh.search.sru.model.diagnostic.DiagnosticComplexType;
 import io.smallrye.mutiny.Uni;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
-import java.time.Duration;
 import java.util.Collection;
 import java.util.List;
 import javax.naming.InterruptedNamingException;
@@ -16,7 +15,6 @@ import org.apache.solr.client.solrj.request.QueryRequest;
 import org.apache.solr.client.solrj.request.SolrQuery;
 import org.apache.solr.client.solrj.response.QueryResponse;
 import org.apache.solr.common.SolrDocument;
-import org.apache.solr.common.SolrException;
 import org.eclipse.microprofile.context.ManagedExecutor;
 import org.jboss.logging.Logger;
 
@@ -43,6 +41,9 @@ public class SolrEndpointDescription implements EndpointDescriptionProvider {
 	@Inject
 	SRUDiagnosticContext diagnosticContext;
 
+	@Inject
+	SolrDiagnosticMapper diagnosticMapper;
+
 	ObjectFactory endpointDescriptionObjectFactory = new ObjectFactory();
 
 	@Override
@@ -60,18 +61,10 @@ public class SolrEndpointDescription implements EndpointDescriptionProvider {
 				.emitOn(managedExecutor) // subsequent steps on thread managed by quarkus
 				.map(QueryResponse::new)
 				.map(this::transformResponse)
-				.ifNoItem()
-				.after(Duration.ofSeconds(config.timeout()))
-				.recoverWithItem(() -> {
-					DiagnosticComplexType diags = new DiagnosticComplexType();
-					diags.setMessage("Solr not responding");
-					diagnosticContext.add(diags);
+				.onFailure()
+				.recoverWithItem(e -> {
+					diagnosticContext.add(diagnosticMapper.map("", e));
 					return List.of();
-				})
-				.onFailure(SolrException.class)
-				.invoke(e -> {
-					LOG.errorf("failed get endpoint description data from Solr: %s", e.getMessage());
-					// TODO exception handling
 				});
 	}
 
