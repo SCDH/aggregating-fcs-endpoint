@@ -1,7 +1,9 @@
 package de.ulbms.scdh.search.fcs.database.solr;
 
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.enterprise.inject.Disposes;
 import jakarta.enterprise.inject.Produces;
+import java.io.IOException;
 import org.apache.solr.client.solrj.impl.HttpSolrClient;
 
 /**
@@ -23,12 +25,18 @@ public class ClientProvider {
 	}
 
 	protected void createClient() {
-		builder = HttpSolrClient.builder(solrConfigMapping.baseUrl());
-		builder.withDefaultCollection(solrConfigMapping.collection());
+		SolrConfigMapping.Database.SolrConfig config =
+				solrConfigMapping.databases().get("local").solr();
+		builder = HttpSolrClient.builder(config.baseUrl());
+		builder.withDefaultCollection(config.collection());
 	}
 
 	@Produces
 	protected HttpSolrClient provide() {
 		return builder.build();
+	}
+
+	public void closeClient(@Disposes HttpSolrClient client) throws IOException {
+		client.close();
 	}
 }

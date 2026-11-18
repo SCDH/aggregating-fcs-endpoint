@@ -2,7 +2,7 @@ package de.ulbms.scdh.search.fcs.database;
 
 import de.ulbms.scdh.search.fcs.model.endpoint.Resource;
 import io.smallrye.mutiny.Uni;
-import java.util.stream.Stream;
+import java.util.List;
 
 /**
  * An {@link EndpointDescriptionProvider} creates the <code>ed:EndpointDescription</code> element.<p/>
@@ -15,5 +15,5 @@ public interface EndpointDescriptionProvider {
 	/**
 	 * Provides the actual <code>ed:EndpointDescription</code> element.
 	 */
-	Uni<Stream<Resource>> getAsync();
+	Uni<List<Resource>> getAsync();
 }

@@ -51,6 +51,15 @@
       <version>1.13</version>
     </dependency>
     <dependency>
+      <!--
+        This uses some declarative classes from the reference implementation.
+        GraalVM will drop everything that is not used when building the Linux native executable.
+      -->
+      <groupId>eu.clarin.sru</groupId>
+      <artifactId>sru-server</artifactId>
+      <version>1.14.0</version>
+    </dependency>
+    <dependency>
       <groupId>io.quarkus</groupId>
       <artifactId>quarkus-arc</artifactId>
     </dependency>

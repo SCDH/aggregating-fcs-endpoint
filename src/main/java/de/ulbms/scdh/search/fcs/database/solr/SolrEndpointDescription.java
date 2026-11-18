@@ -5,12 +5,10 @@ import de.ulbms.scdh.search.fcs.model.endpoint.*;
 import de.ulbms.scdh.search.sru.SRUDiagnosticContext;
 import de.ulbms.scdh.search.sru.model.diagnostic.DiagnosticComplexType;
 import io.smallrye.mutiny.Uni;
-import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
 import java.time.Duration;
 import java.util.Collection;
 import java.util.List;
-import java.util.stream.Stream;
 import javax.naming.InterruptedNamingException;
 import org.apache.solr.client.solrj.impl.HttpSolrClient;
 import org.apache.solr.client.solrj.request.QueryRequest;
@@ -24,7 +22,7 @@ import org.jboss.logging.Logger;
 /**
  * This is an {@link EndpointDescriptionProvider} accumulates the resource metadata from the Solr backend.
  */
-@RequestScoped
+// @RequestScoped
 public class SolrEndpointDescription implements EndpointDescriptionProvider {
 
 	private static final Logger LOG = Logger.getLogger(InterruptedNamingException.class);
@@ -36,10 +34,10 @@ public class SolrEndpointDescription implements EndpointDescriptionProvider {
 	HttpSolrClient client;
 
 	@Inject
-	protected SolrConfigMapping.EndpointDescription config;
+	protected SolrConfigMapping.Database.SolrConfig.EndpointDescription config;
 
 	@Inject
-	protected SolrConfigMapping.Fields fields;
+	protected SolrConfigMapping.Database.SolrConfig.Fields fields;
 
 	@Inject
 	SRUDiagnosticContext diagnosticContext;
@@ -47,7 +45,7 @@ public class SolrEndpointDescription implements EndpointDescriptionProvider {
 	ObjectFactory endpointDescriptionObjectFactory = new ObjectFactory();
 
 	@Override
-	public Uni<Stream<Resource>> getAsync() {
+	public Uni<List<Resource>> getAsync() {
 		SolrQuery query = new SolrQuery("q", config.q(), "fl", config.fl());
 		query.setRows(10);
 		QueryRequest request = new QueryRequest(query);
@@ -67,7 +65,7 @@ public class SolrEndpointDescription implements EndpointDescriptionProvider {
 					DiagnosticComplexType diags = new DiagnosticComplexType();
 					diags.setMessage("Solr not responding");
 					diagnosticContext.add(diags);
-					return Stream.empty();
+					return List.of();
 				})
 				.onFailure(SolrException.class)
 				.invoke(e -> {
@@ -76,54 +74,56 @@ public class SolrEndpointDescription implements EndpointDescriptionProvider {
 				});
 	}
 
-	protected Stream<Resource> transformResponse(QueryResponse response) {
-		return response.getResults().stream().map(doc -> {
-			Resource resource = endpointDescriptionObjectFactory.createResource();
-			String pid = (String) doc.getFieldValue(fields.pidField());
-			resource.setPid(pid);
-			resource.setLandingPageURI((String) doc.getFieldValue(fields.landingPageUri()));
-			Resource.Languages languages = new Resource.Languages();
-			Collection<?> langs = doc.getFieldValues(fields.languages());
-			if (langs != null && !langs.isEmpty()) {
-				languages
-						.getLanguage()
-						.addAll(langs.stream().map(String::valueOf).toList());
-			}
-			resource.setLanguages(languages);
-			List<SolrDocument> properties = doc.getChildDocuments();
-			if (properties == null) {
-				DiagnosticComplexType diag = new DiagnosticComplexType();
-				diag.setMessage("no metadata for resource " + pid);
-				diagnosticContext.add(diag);
-				LOG.debugf("no resource properties for %s", doc.getFieldValue("id"));
-			} else {
-				LOG.debugf("resource properties for %s", doc.getFieldValue("id"));
-				for (SolrDocument prop : doc.getChildDocuments()) {
-					Collection<String> types = prop.getFieldValues(fields.type()).stream()
-							.map(String::valueOf)
-							.toList();
-					if (types.contains(config.resourcePropertyType())) {
-						String key = (String) prop.getFieldValue(fields.key());
-						String value = (String) prop.getFieldValue(fields.value());
-						String lang = (String) prop.getFieldValue(fields.lang());
-						if (key != null && value != null && lang != null) {
-							I18NString s = new I18NString();
-							s.setLang(lang);
-							s.setValue(value);
-							if (key.equals(config.titleKey())) {
-								resource.getTitle().add(s);
-							} else if (key.equals(config.descriptionKey())) {
-								resource.getDescription().add(s);
-							} else if (key.equals(config.authorKey())) {
-								resource.getInstitution().add(s);
-							} else {
-								LOG.debugf("unknown resource property key: %s", key);
+	protected List<Resource> transformResponse(QueryResponse response) {
+		return response.getResults().stream()
+				.map(doc -> {
+					Resource resource = endpointDescriptionObjectFactory.createResource();
+					String pid = (String) doc.getFieldValue(fields.pidField());
+					resource.setPid(pid);
+					resource.setLandingPageURI((String) doc.getFieldValue(fields.landingPageUri()));
+					Resource.Languages languages = new Resource.Languages();
+					Collection<?> langs = doc.getFieldValues(fields.languages());
+					if (langs != null && !langs.isEmpty()) {
+						languages
+								.getLanguage()
+								.addAll(langs.stream().map(String::valueOf).toList());
+					}
+					resource.setLanguages(languages);
+					List<SolrDocument> properties = doc.getChildDocuments();
+					if (properties == null) {
+						DiagnosticComplexType diag = new DiagnosticComplexType();
+						diag.setMessage("no metadata for resource " + pid);
+						diagnosticContext.add(diag);
+						LOG.debugf("no resource properties for %s", doc.getFieldValue("id"));
+					} else {
+						LOG.debugf("resource properties for %s", doc.getFieldValue("id"));
+						for (SolrDocument prop : doc.getChildDocuments()) {
+							Collection<String> types = prop.getFieldValues(fields.type()).stream()
+									.map(String::valueOf)
+									.toList();
+							if (types.contains(config.resourcePropertyType())) {
+								String key = (String) prop.getFieldValue(fields.key());
+								String value = (String) prop.getFieldValue(fields.value());
+								String lang = (String) prop.getFieldValue(fields.lang());
+								if (key != null && value != null && lang != null) {
+									I18NString s = new I18NString();
+									s.setLang(lang);
+									s.setValue(value);
+									if (key.equals(config.titleKey())) {
+										resource.getTitle().add(s);
+									} else if (key.equals(config.descriptionKey())) {
+										resource.getDescription().add(s);
+									} else if (key.equals(config.authorKey())) {
+										resource.getInstitution().add(s);
+									} else {
+										LOG.debugf("unknown resource property key: %s", key);
+									}
+								}
 							}
 						}
 					}
-				}
-			}
-			return resource;
-		});
+					return resource;
+				})
+				.toList();
 	}
 }

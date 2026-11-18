@@ -38,7 +38,7 @@ public class Explain extends de.ulbms.scdh.search.sru.operations.Explain {
 			Resources resources = new Resources();
 			endpointDescription.setResources(resources);
 			extension.getAny().add(endpointDescription);
-			resources.getResource().addAll(desc.toList());
+			resources.getResource().addAll(desc);
 			explainResponseDefinition.setExtraResponseData(extension);
 			return responseObjectFactory.createExplainResponse(explainResponseDefinition);
 		});
