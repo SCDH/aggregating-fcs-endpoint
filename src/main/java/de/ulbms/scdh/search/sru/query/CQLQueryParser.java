@@ -65,6 +65,7 @@ public class CQLQueryParser implements QueryParser<CQLNode> {
 		TripleDefinition triple = new TripleDefinition(); // used as default return object
 		// XML from zing is missing namespaces, so they have to be added
 		String xcql = node.toXCQL();
+		LOG.debugf("unmarshalling xcql query: %s", xcql);
 		xcql = xcql.replaceFirst(">", " xmlns=\"http://docs.oasis-open.org/ns/search-ws/xcql\">");
 		SearchClauseDefinition searchClauseDefinition = null;
 		try {
