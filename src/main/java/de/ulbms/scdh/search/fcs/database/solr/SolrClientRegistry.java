@@ -1,0 +1,57 @@
+package de.ulbms.scdh.search.fcs.database.solr;
+
+import io.quarkus.runtime.Startup;
+import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.inject.Inject;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import org.apache.solr.client.solrj.impl.HttpSolrClient;
+import org.jboss.logging.Logger;
+
+@Startup
+@ApplicationScoped
+public class SolrClientRegistry {
+
+	private static final Logger LOG = Logger.getLogger(SolrClientRegistry.class);
+
+	public record ResourceTarget(HttpSolrClient client, String collection, String queryTemplate) {}
+	;
+
+	// one real clients per Solr base URL
+	private final Map<String, HttpSolrClient> clientsByUrl = new ConcurrentHashMap<>();
+
+	private final Map<String, ResourceTarget> clientsByResource = new ConcurrentHashMap<>();
+
+	@Inject
+	public SolrClientRegistry(SolrConfigMapping config) {
+		if (config.databases() == null) {
+			LOG.errorf("no databases configured");
+		} else {
+			for (String databaseId : config.databases().keySet()) {
+				SolrConfigMapping.Database db = config.databases().get(databaseId);
+				if (db.type() != null && "solr".equals(db.type())) {
+					SolrConfigMapping.Database.SolrConfig cfg = db.solr();
+					HttpSolrClient.BuilderBase<?, ?> builder = HttpSolrClient.builder(cfg.baseUrl());
+					HttpSolrClient client = builder.build();
+					LOG.debugf("Solr client created for %s", cfg.baseUrl());
+					clientsByUrl.put(cfg.baseUrl(), client);
+					for (SolrConfigMapping.Database.SolrConfig.Collection collection : cfg.collections()) {
+						for (String resourceId : collection.resources()) {
+							clientsByResource.put(
+									resourceId,
+									new ResourceTarget(client, collection.name(), collection.queryTemplate()));
+						}
+					}
+				}
+			}
+		}
+	}
+
+	public ResourceTarget getTarget(String resourceId) {
+		ResourceTarget target = clientsByResource.get(resourceId);
+		if (target == null) {
+			LOG.errorf("unknown resource: %s");
+		}
+		return target;
+	}
+}

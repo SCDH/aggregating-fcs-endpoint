@@ -1,0 +1,18 @@
+<ed:EndpointDescription xmlns:ed="http://clarin.eu/fcs/endpoint-description" version="2">
+    <ed:Resources>
+        <ed:Resource pid="dio.project-1">
+            <ed:Title xml:lang="en">The Inscriptions of the Town of Stralsund</ed:Title>
+            <ed:Description xml:lang="en">Inscriptions from the "Deutsche Inschriften" project.</ed:Description>
+            <ed:Institution xml:lang="en">Akademie der Wissenschaften Mainz</ed:Institution>
+            <ed:LandingPageURI>https://ausgedacht.de/1/</ed:LandingPageURI>
+            <ed:Languages>
+                <ed:Language>deu</ed:Language>
+                <ed:Language>lat</ed:Language>
+            </ed:Languages>
+            <ed:ExampleQuery type="lex">
+                <ed:Query>lemma = "lion"</ed:Query>
+                <ed:Description xml:lang="en">An example query to find all lemmata with "lion".</ed:Description>
+            </ed:ExampleQuery>
+        </ed:Resource>
+    </ed:Resources>
+</ed:EndpointDescription>
