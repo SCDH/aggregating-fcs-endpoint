@@ -17,6 +17,7 @@ import org.apache.solr.client.solrj.request.SolrQuery;
 import org.apache.solr.client.solrj.response.QueryResponse;
 import org.apache.solr.common.SolrDocument;
 import org.apache.solr.common.SolrException;
+import org.eclipse.microprofile.context.ManagedExecutor;
 import org.jboss.logging.Logger;
 
 /**
@@ -56,6 +57,7 @@ public class SolrEndpointDescription implements EndpointDescriptionProvider {
 		// This keeps the code free from blocking IO.
 		return Uni.createFrom()
 				.completionStage(() -> client.requestAsync(request))
+				.emitOn(managedExecutor) // subsequent steps on thread managed by quarkus
 				.map(QueryResponse::new)
 				.map(this::transformResponse)
 				.ifNoItem()
