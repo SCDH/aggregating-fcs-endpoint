@@ -13,7 +13,12 @@ import java.util.concurrent.CopyOnWriteArrayList;
  * collected this way, will be added automatically to the final response
  * by the {@link SRUDiagnosticWriterInterceptor}.<p/>
  *
+ * Be careful with client libraries that manage their own thread pool, like SolrJ. Use
+ * <code>.onItem(managedExecutor)</code> right after the {@link java.util.concurrent.CompletableFuture} is done
+ * to execute following <code>Uni.map</code> etc. operations in the Quarkus thread again
+ *
  * @see <a href="https://quarkus.io/guides/context-propagation/">Context Propagation in Quarkus</a>
+ * @see <a href="https://smallrye.io/smallrye-mutiny/latest/guides/emit-on-vs-run-subscription-on/">Mutiny's <code>emitOn</code></a>
  */
 @RequestScoped
 public class SRUDiagnosticContext {
