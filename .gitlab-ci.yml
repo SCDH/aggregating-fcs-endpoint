@@ -1,0 +1,71 @@
+variables:
+  MAVEN_OPTS: >-
+    -Dhttps.protocols=TLSv1.2
+    -Dmaven.repo.local=$CI_PROJECT_DIR/.m2/repository
+    -Dorg.slf4j.simpleLogger.showDateTime=true
+    -Djava.awt.headless=true
+  MAVEN_CLI_OPTS: >-
+    --batch-mode
+    --errors
+    --fail-at-end
+    --show-version
+    --no-transfer-progress
+    -DinstallAtEnd=true
+    -DdeployAtEnd=true
+
+# default image: JDK25 with Mandrel Compiler for building native executables
+image:
+  name: quay.io/quarkus/ubi-quarkus-mandrel-builder-image:jdk-25
+  entrypoint:
+    - ""
+
+.release:
+  rules:
+    - if: $CI_COMMIT_TAG =~ /^\d+.\d+.\d+/ # describe how your version tags look like!
+
+
+cache:
+  paths:
+    - $CI_PROJECT_DIR/.m2/repository
+
+stages:
+  - test
+  - build
+  - deploy
+
+# For merge requests do not `deploy` but only run `verify`.
+test:
+  stage: test
+  script:
+    - ./mvnw $MAVEN_CLI_OPTS generate-sources
+    - ./mvnw $MAVEN_CLI_OPTS verify
+
+formatting:
+  stage: test
+  script:
+    - ./mvnw $MAVEN_CLI_OPTS spotless:check
+
+apidocs:
+  stage: build
+  script:
+    - ./mvnn javadoc:javadoc && echo $?
+  artifacts:
+    paths:
+      - target/reports/apidocs
+    expire_in: 1 hours
+
+
+
+pages:
+  pages: true
+  image: busybox:latest
+  stage: deploy
+  needs:
+    - apidocs
+  script:
+    - mkdir -p public
+    - ls -la
+    - cp -v target/reports/apidocs/* public/
+  artifacts:
+    paths:
+      - public
