@@ -2,6 +2,8 @@ package de.ulbms.scdh.search.fcs.database.solr;
 
 import de.ulbms.scdh.search.fcs.database.EndpointDescriptionProvider;
 import de.ulbms.scdh.search.fcs.model.endpoint.*;
+import de.ulbms.scdh.search.sru.SRUDiagnosticContext;
+import de.ulbms.scdh.search.sru.model.diagnostic.DiagnosticComplexType;
 import io.smallrye.mutiny.Uni;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
@@ -26,6 +28,9 @@ public class SolrEndpointDescription implements EndpointDescriptionProvider {
 	private static final Logger LOG = Logger.getLogger(InterruptedNamingException.class);
 
 	@Inject
+	ManagedExecutor managedExecutor;
+
+	@Inject
 	HttpSolrClient client;
 
 	@Inject
@@ -33,6 +38,9 @@ public class SolrEndpointDescription implements EndpointDescriptionProvider {
 
 	@Inject
 	protected SolrConfigMapping.Fields fields;
+
+	@Inject
+	SRUDiagnosticContext diagnosticContext;
 
 	ObjectFactory endpointDescriptionObjectFactory = new ObjectFactory();
 
@@ -52,7 +60,12 @@ public class SolrEndpointDescription implements EndpointDescriptionProvider {
 				.map(this::transformResponse)
 				.ifNoItem()
 				.after(Duration.ofSeconds(config.timeout()))
-				.fail()
+				.recoverWithItem(() -> {
+					DiagnosticComplexType diags = new DiagnosticComplexType();
+					diags.setMessage("Solr not responding");
+					diagnosticContext.add(diags);
+					return new EndpointDescription();
+				})
 				.onFailure(SolrException.class)
 				.invoke(e -> {
 					LOG.errorf("failed get endpoint description data from Solr: %s", e.getMessage());
@@ -65,7 +78,8 @@ public class SolrEndpointDescription implements EndpointDescriptionProvider {
 		Resources resources = endpointDescriptionObjectFactory.createResources();
 		for (SolrDocument doc : response.getResults()) {
 			Resource r = endpointDescriptionObjectFactory.createResource();
-			r.setPid((String) doc.getFieldValue(fields.pidField()));
+			String pid = (String) doc.getFieldValue(fields.pidField());
+			r.setPid(pid);
 			r.setLandingPageURI((String) doc.getFieldValue(fields.landingPageUri()));
 			Resource.Languages languages = new Resource.Languages();
 			Collection<?> langs = doc.getFieldValues(fields.languages());
@@ -78,6 +92,9 @@ public class SolrEndpointDescription implements EndpointDescriptionProvider {
 			resources.getResource().add(r);
 			List<SolrDocument> properties = doc.getChildDocuments();
 			if (properties == null) {
+				DiagnosticComplexType diag = new DiagnosticComplexType();
+				diag.setMessage("no metadata for resource " + pid);
+				diagnosticContext.add(diag);
 				LOG.debugf("no resource properties for %s", doc.getFieldValue("id"));
 			} else {
 				LOG.debugf("resource properties for %s", doc.getFieldValue("id"));
