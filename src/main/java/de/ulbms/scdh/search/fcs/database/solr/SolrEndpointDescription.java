@@ -5,6 +5,7 @@ import de.ulbms.scdh.search.fcs.model.endpoint.*;
 import de.ulbms.scdh.search.sru.SRUDiagnosticContext;
 import de.ulbms.scdh.search.sru.model.diagnostic.DiagnosticComplexType;
 import io.smallrye.mutiny.Uni;
+import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
 import java.time.Duration;
 import java.util.Collection;
@@ -22,7 +23,7 @@ import org.jboss.logging.Logger;
 /**
  * This is an {@link EndpointDescriptionProvider} accumulates the resource metadata from the Solr backend.
  */
-// @RequestScoped
+@RequestScoped
 public class SolrEndpointDescription implements EndpointDescriptionProvider {
 
 	private static final Logger LOG = Logger.getLogger(InterruptedNamingException.class);
