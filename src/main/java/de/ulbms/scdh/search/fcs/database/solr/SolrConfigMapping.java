@@ -30,13 +30,19 @@ public interface SolrConfigMapping {
 		String collection();
 	}
 
-	interface EndpointDescription {
+	interface Query {
 
 		@WithDefault("_type:Resource")
 		String q();
 
 		@WithDefault("*,[child childFilter=_type:ResourceProperty]")
 		String fl();
+	}
+
+	interface EndpointDescription {
+
+		// @WithDefault("q=_type:Resource&fl=*,[child childFilter=_type:ResourceProperty]")
+		Query query();
 
 		@WithDefault("10")
 		long timeout();

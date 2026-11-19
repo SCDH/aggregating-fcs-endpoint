@@ -5,16 +5,16 @@ import de.ulbms.scdh.search.fcs.model.endpoint.*;
 import de.ulbms.scdh.search.sru.SRUDiagnosticContext;
 import de.ulbms.scdh.search.sru.model.diagnostic.DiagnosticComplexType;
 import io.smallrye.mutiny.Uni;
+import io.smallrye.mutiny.tuples.Tuple2;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
 import java.util.Collection;
 import java.util.List;
 import javax.naming.InterruptedNamingException;
-import org.apache.solr.client.solrj.impl.HttpSolrClient;
 import org.apache.solr.client.solrj.request.QueryRequest;
-import org.apache.solr.client.solrj.request.SolrQuery;
 import org.apache.solr.client.solrj.response.QueryResponse;
 import org.apache.solr.common.SolrDocument;
+import org.apache.solr.common.util.NamedList;
 import org.eclipse.microprofile.context.ManagedExecutor;
 import org.jboss.logging.Logger;
 
@@ -30,10 +30,7 @@ public class SolrEndpointDescription implements EndpointDescriptionProvider {
 	ManagedExecutor managedExecutor;
 
 	@Inject
-	HttpSolrClient client;
-
-	@Inject
-	ClientProvider clientProvider;
+	SolrClientRegistry clients;
 
 	@Inject
 	SRUDiagnosticContext diagnosticContext;
@@ -41,37 +38,42 @@ public class SolrEndpointDescription implements EndpointDescriptionProvider {
 	@Inject
 	SolrDiagnosticMapper diagnosticMapper;
 
+	@Inject
+	SolrQueryAdapter queryAdapter;
+
 	ObjectFactory endpointDescriptionObjectFactory = new ObjectFactory();
 
 	@Override
 	public Uni<List<Resource>> getAsync() {
-		if (clientProvider.getConfig().collections().stream().findFirst().isEmpty()) {
+		// 1. trigger requests against each Solr
+		List<Uni<Tuple2<NamedList<Object>, SolrConfigMapping.Collection>>> unis =
+				clients.getEndpointDescriptionSources().stream()
+						.map(target -> {
+							QueryRequest request = new QueryRequest(queryAdapter.get(
+									target.config().endpointDescription().query()));
+							return Uni.createFrom()
+									.completionStage(() -> target.client()
+											.requestAsync(
+													request, target.config().name()))
+									.emitOn(managedExecutor)
+									.map(r -> Tuple2.of(r, target.config()));
+						})
+						.toList();
+		// 2. handling of edge cases
+		if (unis.isEmpty()) {
+			LOG.debug("no dynamic endpoint descriptions from Solr");
 			return Uni.createFrom().item(List.of());
 		}
-		SolrConfigMapping.Collection collection =
-				clientProvider.getConfig().collections().stream().findFirst().get();
-		SolrQuery query = new SolrQuery(
-				"q",
-				collection.endpointDescription().q(),
-				"fl",
-				collection.endpointDescription().fl());
-		query.setRows(10);
-		QueryRequest request = new QueryRequest(query);
-		LOG.debugf("Solr query for endpoint description: %s", query.toQueryString());
-
-		// Because requestAsync(...) returns a standard Java CompletableFuture, we can bridge it
-		// directly into SmallRye Mutiny using Uni.createFrom().completionStage(...).
-		// This keeps the code free from blocking IO.
-		return Uni.createFrom()
-				.completionStage(() -> client.requestAsync(request))
-				.emitOn(managedExecutor) // subsequent steps on thread managed by quarkus
-				.map(QueryResponse::new)
-				.map(r -> transformResponse(r, collection))
-				.onFailure()
-				.recoverWithItem(e -> {
-					diagnosticContext.add(diagnosticMapper.map("", e));
-					return List.of();
-				});
+		// 3. combine all Unis concurrently and flatten the results
+		return Uni.combine()
+				.all()
+				.unis(unis)
+				.with(results -> results.stream()
+						.map(r -> (Tuple2<NamedList<Object>, SolrConfigMapping.Collection>) r)
+						.map(t -> t.mapItem1(QueryResponse::new))
+						.map(t -> transformResponse(t.getItem1(), t.getItem2()))
+						.flatMap(List::stream)
+						.toList());
 	}
 
 	protected List<Resource> transformResponse(QueryResponse response, SolrConfigMapping.Collection collection) {
