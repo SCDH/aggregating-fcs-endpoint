@@ -4,6 +4,7 @@ import de.ulbms.scdh.search.fcs.database.EndpointDescriptionProvider;
 import de.ulbms.scdh.search.fcs.model.endpoint.*;
 import de.ulbms.scdh.search.sru.SRUDiagnosticContext;
 import de.ulbms.scdh.search.sru.model.diagnostic.DiagnosticComplexType;
+import io.smallrye.mutiny.Multi;
 import io.smallrye.mutiny.Uni;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
@@ -42,40 +43,30 @@ public class SolrEndpointDescription implements EndpointDescriptionProvider {
 	ObjectFactory endpointDescriptionObjectFactory = new ObjectFactory();
 
 	@Override
-	public Uni<List<Resource>> getAsync() {
-		// 1. trigger requests against each Solr
-		List<Uni<List<Resource>>> unis = clients.getEndpointDescriptionSources().stream()
-				.map(target -> {
-					QueryRequest request = new QueryRequest(queryAdapter.get(
-							target.config().endpointDescription().query()));
-					return Uni.createFrom()
-							.completionStage(() -> target.client()
-									.requestAsync(request, target.config().name()))
-							.emitOn(managedExecutor)
-							.map(QueryResponse::new)
-							.map(r -> transformResponse(r, target.config()))
-							.onFailure()
-							.recoverWithItem(e -> {
-								target.config().resources().forEach(resourceId -> {
-									diagnosticContext.add(diagnosticMapper.map(resourceId, e));
-								});
-								return List.of();
-							});
-				})
-				.toList();
-		// 2. handling of edge cases
-		if (unis.isEmpty()) {
-			LOG.debug("no dynamic endpoint descriptions from Solr");
-			return Uni.createFrom().item(List.of());
-		}
-		// 3. combine all Unis concurrently and flatten the results
-		return Uni.combine()
-				.all()
-				.unis(unis)
-				.with(results -> results.stream()
-						.map(result -> (List<Resource>) result)
-						.flatMap(List::stream)
-						.toList());
+	public Multi<List<Resource>> getAsync() {
+		return Multi.createFrom()
+				.iterable(clients.getEndpointDescriptionSources())
+				// starts in parallel a Uni pipeline for each resource target
+				.onItem()
+				.transformToUniAndMerge(this::executeSingle);
+	}
+
+	private Uni<List<Resource>> executeSingle(SolrClientRegistry.ResourceTarget target) {
+		QueryRequest request = new QueryRequest(
+				queryAdapter.get(target.config().endpointDescription().query()));
+		return Uni.createFrom()
+				.completionStage(() ->
+						target.client().requestAsync(request, target.config().name()))
+				.emitOn(managedExecutor)
+				.map(QueryResponse::new)
+				.map(r -> transformResponse(r, target.config()))
+				.onFailure()
+				.recoverWithItem(e -> {
+					target.config().resources().forEach(resourceId -> {
+						diagnosticContext.add(diagnosticMapper.map(resourceId, e));
+					});
+					return List.of();
+				});
 	}
 
 	protected List<Resource> transformResponse(QueryResponse response, SolrConfigMapping.Collection collection) {

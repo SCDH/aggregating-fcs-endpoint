@@ -8,6 +8,7 @@ import de.ulbms.scdh.search.sru.model.response.ExplainResponseDefinition;
 import de.ulbms.scdh.search.sru.model.response.ExtensionDefinition;
 import de.ulbms.scdh.search.sru.model.response.ObjectFactory;
 import io.quarkus.arc.All;
+import io.smallrye.mutiny.Multi;
 import io.smallrye.mutiny.Uni;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
@@ -35,33 +36,43 @@ public class Explain extends de.ulbms.scdh.search.sru.operations.Explain {
 		if (!fcsDescription) {
 			return super.explainAsync(request);
 		}
-		// 1. trigger async methods in alls providers
-		List<Uni<List<Resource>>> unis = endpointDescriptionProviders.stream()
-				.map(EndpointDescriptionProvider::getAsync)
-				.toList();
-		// 2. handling of edge cases
-		if (unis.isEmpty()) {
-			return super.explainAsync(request);
-		}
-		// 3. combine all Unis concurrently and flatten the result
-		return Uni.combine()
-				.all()
-				.unis(unis)
-				.with(results -> results.stream()
+		return Multi.createFrom()
+				.iterable(endpointDescriptionProviders)
+				.onItem()
+				.transformToMultiAndMerge(provider -> provider.getAsync())
+				.collect()
+				.asList()
+				.map(results -> results.stream()
 						.map(result -> (List<Resource>) result)
 						.flatMap(List::stream)
 						.toList())
-				.map(desc -> {
-					// 4. put parts of the endpoint description together
-					ExplainResponseDefinition explainResponseDefinition = createExplainResponse(request);
-					ExtensionDefinition extension = responseObjectFactory.createExtensionDefinition();
-					EndpointDescription endpointDescription = new EndpointDescription();
-					Resources resources = new Resources();
-					endpointDescription.setResources(resources);
-					extension.getAny().add(endpointDescription);
-					resources.getResource().addAll(desc);
-					explainResponseDefinition.setExtraResponseData(extension);
-					return responseObjectFactory.createExplainResponse(explainResponseDefinition);
-				});
+				.map(resources -> toXml(resources, request));
+	}
+
+	public Multi<JAXBElement<ExplainResponseDefinition>> stream(Request request, boolean fcsDescription) {
+		if (!fcsDescription) {
+			return super.explainAsync(request).toMulti();
+		}
+		return Multi.createFrom()
+				.iterable(endpointDescriptionProviders)
+				.onItem()
+				.transformToMultiAndMerge(provider -> provider.getAsync())
+				.map(results -> results.stream()
+						.map(result -> (List<Resource>) result)
+						.flatMap(List::stream)
+						.toList())
+				.map(resources -> toXml(resources, request));
+	}
+
+	protected JAXBElement<ExplainResponseDefinition> toXml(List<Resource> batch, Request request) {
+		ExplainResponseDefinition explainResponseDefinition = createExplainResponse(request);
+		ExtensionDefinition extension = responseObjectFactory.createExtensionDefinition();
+		EndpointDescription endpointDescription = new EndpointDescription();
+		Resources resources = new Resources();
+		endpointDescription.setResources(resources);
+		extension.getAny().add(endpointDescription);
+		resources.getResource().addAll(batch);
+		explainResponseDefinition.setExtraResponseData(extension);
+		return responseObjectFactory.createExplainResponse(explainResponseDefinition);
 	}
 }

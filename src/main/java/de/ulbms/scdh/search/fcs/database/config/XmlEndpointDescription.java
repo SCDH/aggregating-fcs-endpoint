@@ -4,6 +4,7 @@ import de.ulbms.scdh.search.fcs.database.EndpointDescriptionProvider;
 import de.ulbms.scdh.search.fcs.model.endpoint.EndpointDescription;
 import de.ulbms.scdh.search.fcs.model.endpoint.Resource;
 import io.quarkus.runtime.Startup;
+import io.smallrye.mutiny.Multi;
 import io.smallrye.mutiny.Uni;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.xml.bind.JAXBElement;
@@ -60,7 +61,7 @@ public class XmlEndpointDescription implements EndpointDescriptionProvider {
 	 * {@inheritDoc}
 	 */
 	@Override
-	public Uni<List<Resource>> getAsync() {
-		return Uni.createFrom().item(resources);
+	public Multi<List<Resource>> getAsync() {
+		return Uni.createFrom().item(resources).toMulti();
 	}
 }

@@ -1,7 +1,7 @@
 package de.ulbms.scdh.search.fcs.database;
 
 import de.ulbms.scdh.search.fcs.model.endpoint.Resource;
-import io.smallrye.mutiny.Uni;
+import io.smallrye.mutiny.Multi;
 import java.util.List;
 
 /**
@@ -13,7 +13,8 @@ import java.util.List;
 public interface EndpointDescriptionProvider {
 
 	/**
-	 * Provides the actual <code>ed:EndpointDescription</code> element.
+	 * Provides a batch of <code>ed:Resource</code> elements in each returned {@link Multi},
+	 * representing the resources from one backend unit. A streaming service would send a package for each batch.
 	 */
-	Uni<List<Resource>> getAsync();
+	Multi<List<Resource>> getAsync();
 }
