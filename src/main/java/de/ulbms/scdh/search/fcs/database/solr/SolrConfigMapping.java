@@ -88,6 +88,12 @@ public interface SolrConfigMapping {
 
 		Set<String> resources();
 
+		/**
+		 * Whether the collection dynamically provides resources for the endpoint description
+		 */
+		@WithDefault("false")
+		boolean dynamicResources();
+
 		EndpointDescription endpointDescription();
 
 		Fields endpointDescriptionFields();

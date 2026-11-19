@@ -5,8 +5,10 @@ import jakarta.annotation.PreDestroy;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.io.IOException;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
 import org.apache.solr.client.solrj.impl.HttpSolrClient;
 import org.jboss.logging.Logger;
 
@@ -16,13 +18,15 @@ public class SolrClientRegistry {
 
 	private static final Logger LOG = Logger.getLogger(SolrClientRegistry.class);
 
-	public record ResourceTarget(HttpSolrClient client, String collection, String queryTemplate) {}
+	public record ResourceTarget(HttpSolrClient client, SolrConfigMapping.Collection config) {}
 	;
 
 	// one real clients per Solr base URL
 	private final Map<String, HttpSolrClient> clientsByUrl = new ConcurrentHashMap<>();
 
 	private final Map<String, ResourceTarget> clientsByResource = new ConcurrentHashMap<>();
+
+	private final List<ResourceTarget> endpointDescriptionClients = new CopyOnWriteArrayList<>();
 
 	@Inject
 	public SolrClientRegistry(SolrConfigMapping config) {
@@ -39,9 +43,10 @@ public class SolrClientRegistry {
 					clientsByUrl.put(cfg.baseUrl(), client);
 					for (SolrConfigMapping.Collection collection : cfg.collections()) {
 						for (String resourceId : collection.resources()) {
-							clientsByResource.put(
-									resourceId,
-									new ResourceTarget(client, collection.name(), collection.queryTemplate()));
+							clientsByResource.put(resourceId, new ResourceTarget(client, collection));
+						}
+						if (collection.dynamicResources()) {
+							endpointDescriptionClients.add(new ResourceTarget(client, collection));
 						}
 					}
 				}
@@ -55,6 +60,13 @@ public class SolrClientRegistry {
 			LOG.errorf("unknown resource: %s");
 		}
 		return target;
+	}
+
+	/**
+	 * Returns all {@link ResourceTarget}s which are a source of dynamic endpoint descriptions.
+	 */
+	public List<ResourceTarget> getEndpointDescriptionSources() {
+		return List.copyOf(endpointDescriptionClients);
 	}
 
 	@PreDestroy
