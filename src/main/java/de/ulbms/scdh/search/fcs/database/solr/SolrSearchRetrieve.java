@@ -3,6 +3,7 @@ package de.ulbms.scdh.search.fcs.database.solr;
 import de.ulbms.scdh.search.fcs.database.SearchRetrieveProvider;
 import de.ulbms.scdh.search.fcs.model.resource.ResourceType;
 import de.ulbms.scdh.search.sru.SRUDiagnosticContext;
+import de.ulbms.scdh.search.sru.SearchBatch;
 import de.ulbms.scdh.search.sru.query.CQLQueryParser;
 import io.smallrye.mutiny.Multi;
 import io.smallrye.mutiny.Uni;
@@ -30,7 +31,7 @@ public class SolrSearchRetrieve implements SearchRetrieveProvider {
 	SolrClientRegistry clients;
 
 	@Override
-	public Multi<List<ResourceType>> asyncBasicSearch(CQLQueryParser.CQLQuery query) {
+	public Multi<SearchBatch<ResourceType>> asyncBasicSearch(CQLQueryParser.CQLQuery query) {
 		return Multi.createFrom()
 				.iterable(clients.getEndpointDescriptionSources())
 				// run all search in parallel, each in its own async Uni pipeline
@@ -38,7 +39,7 @@ public class SolrSearchRetrieve implements SearchRetrieveProvider {
 				.transformToUniAndMerge(t -> executeSingle(query, t));
 	}
 
-	private Uni<List<ResourceType>> executeSingle(
+	private Uni<SearchBatch<ResourceType>> executeSingle(
 			CQLQueryParser.CQLQuery query, SolrClientRegistry.ResourceTarget target) {
 		QueryRequest request = new QueryRequest(toSolr(query, target.config()));
 
@@ -53,7 +54,7 @@ public class SolrSearchRetrieve implements SearchRetrieveProvider {
 					target.config().resources().forEach(resourceId -> {
 						diagnosticContext.add(diagnosticMapper.map(resourceId, e));
 					});
-					return List.of();
+					return new SearchBatch<>("", 0, List.of());
 				});
 	}
 
@@ -62,9 +63,10 @@ public class SolrSearchRetrieve implements SearchRetrieveProvider {
 		return new QueryRequest();
 	}
 
-	protected List<ResourceType> transformResponse(QueryResponse response, SolrConfigMapping.Collection collection) {
+	protected SearchBatch<ResourceType> transformResponse(
+			QueryResponse response, SolrConfigMapping.Collection collection) {
 		// TODO
-		return List.of();
+		return new SearchBatch<>("", 0, List.of());
 	}
 
 	protected SolrQuery toSolr(CQLQueryParser.CQLQuery cql, SolrConfigMapping.Collection collection) {

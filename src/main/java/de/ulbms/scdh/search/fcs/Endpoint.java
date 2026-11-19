@@ -29,6 +29,8 @@ public class Endpoint {
 			@QueryParam("version") @DefaultValue("2.0") String version,
 			@QueryParam("query") String query,
 			@QueryParam("queryType") String queryType,
+			@QueryParam("startRecord") @DefaultValue("1") int startRecord,
+			@QueryParam("maximumRecords") @DefaultValue("10") int maximumRecords,
 			@QueryParam("x-fcs-endpoint-description") @DefaultValue("false") boolean fcsDescription) {
 		if ("explain".equals(operation)) {
 			return explain.explainAsync(request, fcsDescription).map(RestResponse::ok)
@@ -39,7 +41,9 @@ public class Endpoint {
 			;
 		}
 		if ("searchRetrieve".equals(operation)) {
-			return searchRetrieve.searchCollect(query, queryType, version).map(RestResponse::ok);
+			return searchRetrieve
+					.searchCollect(query, queryType, version, startRecord, maximumRecords)
+					.map(RestResponse::ok);
 		}
 		return Uni.createFrom().failure(BadRequestException::new);
 	}
