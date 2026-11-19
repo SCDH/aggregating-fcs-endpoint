@@ -2,7 +2,7 @@ package de.ulbms.scdh.search.fcs.database;
 
 import de.ulbms.scdh.search.fcs.model.resource.ResourceType;
 import de.ulbms.scdh.search.sru.query.CQLQueryParser;
-import io.smallrye.mutiny.Uni;
+import io.smallrye.mutiny.Multi;
 import java.util.List;
 
 public interface SearchRetrieveProvider {
@@ -10,8 +10,7 @@ public interface SearchRetrieveProvider {
 	/**
 	 * Runs a basic search in the resource given by ID.
 	 * @param query - the parsed CQL query
-	 * @param resourceId - the resource's ID
-	 * @return A list of {@link ResourceType} objects representing <code>fcs:Resource</code> elements.
+	 * @return A list of {@link ResourceType} objects representing a batch <code>fcs:Resource</code> elements from one search backend (or top-level resource).
 	 */
-	Uni<List<ResourceType>> asyncBasicSearch(CQLQueryParser.CQLQuery query, String resourceId);
+	Multi<List<ResourceType>> asyncBasicSearch(CQLQueryParser.CQLQuery query);
 }

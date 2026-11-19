@@ -39,9 +39,7 @@ public class Endpoint {
 			;
 		}
 		if ("searchRetrieve".equals(operation)) {
-			return searchRetrieve
-					.asyncSearchRetrieve(request, query, queryType, version)
-					.map(RestResponse::ok);
+			return searchRetrieve.searchCollect(query, queryType, version).map(RestResponse::ok);
 		}
 		return Uni.createFrom().failure(BadRequestException::new);
 	}
