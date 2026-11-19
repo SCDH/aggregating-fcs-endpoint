@@ -28,6 +28,8 @@ public class SolrClientRegistry {
 
 	private final List<ResourceTarget> endpointDescriptionClients = new CopyOnWriteArrayList<>();
 
+	private final List<ResourceTarget> allTargets = new CopyOnWriteArrayList<>();
+
 	@Inject
 	public SolrClientRegistry(SolrConfigMapping config) {
 		if (config.databases() == null) {
@@ -42,11 +44,13 @@ public class SolrClientRegistry {
 					LOG.debugf("Solr client created for %s", cfg.baseUrl());
 					clientsByUrl.put(cfg.baseUrl(), client);
 					for (SolrConfigMapping.Collection collection : cfg.collections()) {
+						ResourceTarget target = new ResourceTarget(client, collection);
+						allTargets.add(target);
 						for (String resourceId : collection.resources()) {
-							clientsByResource.put(resourceId, new ResourceTarget(client, collection));
+							clientsByResource.put(resourceId, target);
 						}
 						if (collection.dynamicResources()) {
-							endpointDescriptionClients.add(new ResourceTarget(client, collection));
+							endpointDescriptionClients.add(target);
 						}
 					}
 				}
@@ -67,6 +71,13 @@ public class SolrClientRegistry {
 	 */
 	public List<ResourceTarget> getEndpointDescriptionSources() {
 		return List.copyOf(endpointDescriptionClients);
+	}
+
+	/**
+	 * Returns all {@link ResourceTarget}s.
+	 */
+	public List<ResourceTarget> getAllTargets() {
+		return List.copyOf(allTargets);
 	}
 
 	@PreDestroy
