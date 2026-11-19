@@ -5,7 +5,6 @@ import de.ulbms.scdh.search.fcs.model.endpoint.*;
 import de.ulbms.scdh.search.sru.SRUDiagnosticContext;
 import de.ulbms.scdh.search.sru.model.diagnostic.DiagnosticComplexType;
 import io.smallrye.mutiny.Uni;
-import io.smallrye.mutiny.tuples.Tuple2;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
 import java.util.Collection;
@@ -14,7 +13,6 @@ import javax.naming.InterruptedNamingException;
 import org.apache.solr.client.solrj.request.QueryRequest;
 import org.apache.solr.client.solrj.response.QueryResponse;
 import org.apache.solr.common.SolrDocument;
-import org.apache.solr.common.util.NamedList;
 import org.eclipse.microprofile.context.ManagedExecutor;
 import org.jboss.logging.Logger;
 
@@ -46,19 +44,25 @@ public class SolrEndpointDescription implements EndpointDescriptionProvider {
 	@Override
 	public Uni<List<Resource>> getAsync() {
 		// 1. trigger requests against each Solr
-		List<Uni<Tuple2<NamedList<Object>, SolrConfigMapping.Collection>>> unis =
-				clients.getEndpointDescriptionSources().stream()
-						.map(target -> {
-							QueryRequest request = new QueryRequest(queryAdapter.get(
-									target.config().endpointDescription().query()));
-							return Uni.createFrom()
-									.completionStage(() -> target.client()
-											.requestAsync(
-													request, target.config().name()))
-									.emitOn(managedExecutor)
-									.map(r -> Tuple2.of(r, target.config()));
-						})
-						.toList();
+		List<Uni<List<Resource>>> unis = clients.getEndpointDescriptionSources().stream()
+				.map(target -> {
+					QueryRequest request = new QueryRequest(queryAdapter.get(
+							target.config().endpointDescription().query()));
+					return Uni.createFrom()
+							.completionStage(() -> target.client()
+									.requestAsync(request, target.config().name()))
+							.emitOn(managedExecutor)
+							.map(QueryResponse::new)
+							.map(r -> transformResponse(r, target.config()))
+							.onFailure()
+							.recoverWithItem(e -> {
+								target.config().resources().forEach(resourceId -> {
+									diagnosticContext.add(diagnosticMapper.map(resourceId, e));
+								});
+								return List.of();
+							});
+				})
+				.toList();
 		// 2. handling of edge cases
 		if (unis.isEmpty()) {
 			LOG.debug("no dynamic endpoint descriptions from Solr");
@@ -69,9 +73,7 @@ public class SolrEndpointDescription implements EndpointDescriptionProvider {
 				.all()
 				.unis(unis)
 				.with(results -> results.stream()
-						.map(r -> (Tuple2<NamedList<Object>, SolrConfigMapping.Collection>) r)
-						.map(t -> t.mapItem1(QueryResponse::new))
-						.map(t -> transformResponse(t.getItem1(), t.getItem2()))
+						.map(result -> (List<Resource>) result)
 						.flatMap(List::stream)
 						.toList());
 	}
