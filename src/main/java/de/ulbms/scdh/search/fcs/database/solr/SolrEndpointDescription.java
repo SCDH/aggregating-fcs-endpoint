@@ -5,6 +5,7 @@ import de.ulbms.scdh.search.fcs.model.endpoint.*;
 import de.ulbms.scdh.search.sru.SRUDiagnosticContext;
 import de.ulbms.scdh.search.sru.model.diagnostic.DiagnosticComplexType;
 import io.smallrye.mutiny.Uni;
+import io.smallrye.mutiny.tuples.Tuple2;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
 import java.util.Collection;
@@ -15,6 +16,7 @@ import org.apache.solr.client.solrj.request.QueryRequest;
 import org.apache.solr.client.solrj.request.SolrQuery;
 import org.apache.solr.client.solrj.response.QueryResponse;
 import org.apache.solr.common.SolrDocument;
+import org.apache.solr.common.util.NamedList;
 import org.eclipse.microprofile.context.ManagedExecutor;
 import org.jboss.logging.Logger;
 
@@ -36,6 +38,9 @@ public class SolrEndpointDescription implements EndpointDescriptionProvider {
 	ClientProvider clientProvider;
 
 	@Inject
+	SolrClientRegistry clients;
+
+	@Inject
 	SRUDiagnosticContext diagnosticContext;
 
 	@Inject
@@ -45,6 +50,34 @@ public class SolrEndpointDescription implements EndpointDescriptionProvider {
 
 	@Override
 	public Uni<List<Resource>> getAsync() {
+		// 1. trigger requests against each Solr
+		List<Uni<Tuple2<NamedList<Object>, SolrConfigMapping.Collection>>> unis = clients
+				.getEndpointDescriptionSources().stream().map(target -> {
+					SolrQuery query = new SolrQuery(target.config().endpointDescription().query());
+					QueryRequest request = new QueryRequest(query);
+					return Uni.createFrom().completionStage(() -> target.client().requestAsync(request, target.config().name()))
+							.emitOn(managedExecutor)
+						.map(r -> Tuple2.of(r, target.config()));
+				}).toList();
+		// 2. handling of edge cases
+		if (unis.isEmpty()) {
+			return Uni.createFrom().item(List.of());
+		}
+		// 3. combine all Unis concurrently and flatten the results
+		return Uni.combine()
+				.all().unis(unis)
+				.with(results -> results.stream()
+						.map(r -> (List<Object>) r)
+						.flatMap(List::stream)
+						.toList())
+				.map(QueryResponse::new)
+				.map(r -> transformResponse(r, )
+		)
+
+
+
+
+
 		if (clientProvider.getConfig().collections().stream().findFirst().isEmpty()) {
 			return Uni.createFrom().item(List.of());
 		}
@@ -64,7 +97,8 @@ public class SolrEndpointDescription implements EndpointDescriptionProvider {
 		// This keeps the code free from blocking IO.
 		return Uni.createFrom()
 				.completionStage(() -> client.requestAsync(request))
-				.emitOn(managedExecutor) // subsequent steps on thread managed by quarkus
+				.emitOn(managedExecutor)
+				.map(t -> t)// subsequent steps on thread managed by quarkus
 				.map(QueryResponse::new)
 				.map(r -> transformResponse(r, collection))
 				.onFailure()
