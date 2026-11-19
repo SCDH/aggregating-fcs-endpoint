@@ -33,10 +33,7 @@ public class SolrEndpointDescription implements EndpointDescriptionProvider {
 	HttpSolrClient client;
 
 	@Inject
-	protected SolrConfigMapping.Database.SolrConfig.EndpointDescription config;
-
-	@Inject
-	protected SolrConfigMapping.Database.SolrConfig.Fields fields;
+	ClientProvider clientProvider;
 
 	@Inject
 	SRUDiagnosticContext diagnosticContext;
@@ -48,7 +45,16 @@ public class SolrEndpointDescription implements EndpointDescriptionProvider {
 
 	@Override
 	public Uni<List<Resource>> getAsync() {
-		SolrQuery query = new SolrQuery("q", config.q(), "fl", config.fl());
+		if (clientProvider.getConfig().collections().stream().findFirst().isEmpty()) {
+			return Uni.createFrom().item(List.of());
+		}
+		SolrConfigMapping.Collection collection =
+				clientProvider.getConfig().collections().stream().findFirst().get();
+		SolrQuery query = new SolrQuery(
+				"q",
+				collection.endpointDescription().q(),
+				"fl",
+				collection.endpointDescription().fl());
 		query.setRows(10);
 		QueryRequest request = new QueryRequest(query);
 		LOG.debugf("Solr query for endpoint description: %s", query.toQueryString());
@@ -60,7 +66,7 @@ public class SolrEndpointDescription implements EndpointDescriptionProvider {
 				.completionStage(() -> client.requestAsync(request))
 				.emitOn(managedExecutor) // subsequent steps on thread managed by quarkus
 				.map(QueryResponse::new)
-				.map(this::transformResponse)
+				.map(r -> transformResponse(r, collection))
 				.onFailure()
 				.recoverWithItem(e -> {
 					diagnosticContext.add(diagnosticMapper.map("", e));
@@ -68,7 +74,9 @@ public class SolrEndpointDescription implements EndpointDescriptionProvider {
 				});
 	}
 
-	protected List<Resource> transformResponse(QueryResponse response) {
+	protected List<Resource> transformResponse(QueryResponse response, SolrConfigMapping.Collection collection) {
+		SolrConfigMapping.Fields fields = collection.endpointDescriptionFields();
+		SolrConfigMapping.EndpointDescription config = collection.endpointDescription();
 		return response.getResults().stream()
 				.map(doc -> {
 					Resource resource = endpointDescriptionObjectFactory.createResource();

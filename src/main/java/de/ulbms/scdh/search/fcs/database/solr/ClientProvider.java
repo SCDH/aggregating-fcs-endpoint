@@ -15,18 +15,16 @@ import org.apache.solr.client.solrj.impl.HttpSolrClient;
 @ApplicationScoped
 public class ClientProvider {
 
-	private final SolrConfigMapping solrConfigMapping;
-
 	private HttpSolrClient.BuilderBase<?, ?> builder;
 
+	private final SolrConfigMapping.SolrConfig config;
+
 	public ClientProvider(SolrConfigMapping solrConfigMapping) {
-		this.solrConfigMapping = solrConfigMapping;
+		config = solrConfigMapping.databases().get("local").solr();
 		this.createClient();
 	}
 
 	protected void createClient() {
-		SolrConfigMapping.Database.SolrConfig config =
-				solrConfigMapping.databases().get("local").solr();
 		builder = HttpSolrClient.builder(config.baseUrl());
 		builder.withDefaultCollection(config.collection());
 	}
@@ -38,5 +36,12 @@ public class ClientProvider {
 
 	public void closeClient(@Disposes HttpSolrClient client) throws IOException {
 		client.close();
+	}
+
+	/**
+	 * Returns the configuration from which the provided client was made.
+	 */
+	public SolrConfigMapping.SolrConfig getConfig() {
+		return config;
 	}
 }

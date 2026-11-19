@@ -32,12 +32,12 @@ public class SolrClientRegistry {
 			for (String databaseId : config.databases().keySet()) {
 				SolrConfigMapping.Database db = config.databases().get(databaseId);
 				if (db.type() != null && "solr".equals(db.type())) {
-					SolrConfigMapping.Database.SolrConfig cfg = db.solr();
+					SolrConfigMapping.SolrConfig cfg = db.solr();
 					HttpSolrClient.BuilderBase<?, ?> builder = HttpSolrClient.builder(cfg.baseUrl());
 					HttpSolrClient client = builder.build();
 					LOG.debugf("Solr client created for %s", cfg.baseUrl());
 					clientsByUrl.put(cfg.baseUrl(), client);
-					for (SolrConfigMapping.Database.SolrConfig.Collection collection : cfg.collections()) {
+					for (SolrConfigMapping.Collection collection : cfg.collections()) {
 						for (String resourceId : collection.resources()) {
 							clientsByResource.put(
 									resourceId,

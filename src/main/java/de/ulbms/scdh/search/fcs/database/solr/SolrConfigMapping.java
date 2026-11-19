@@ -17,77 +17,79 @@ public interface SolrConfigMapping {
 		String type();
 
 		SolrConfig solr();
+	}
 
-		interface SolrConfig {
+	interface SolrConfig {
 
-			@WithDefault("http://localhost:8983/solr")
-			String baseUrl();
+		@WithDefault("http://localhost:8983/solr")
+		String baseUrl();
 
-			Set<Collection> collections();
+		Set<Collection> collections();
 
-			interface Collection {
+		@WithDefault("fcs")
+		String collection();
+	}
 
-				@WithDefault("fcs")
-				String name();
+	interface EndpointDescription {
 
-				@WithDefault("?q={{query}}&fl=*,[child childFilter=_type:ResourceProperty]")
-				String queryTemplate();
+		@WithDefault("_type:Resource")
+		String q();
 
-				Set<String> resources();
-			}
+		@WithDefault("*,[child childFilter=_type:ResourceProperty]")
+		String fl();
 
-			@WithDefault("fcs")
-			String collection();
+		@WithDefault("10")
+		long timeout();
 
-			@ConfigMapping(prefix = "solr.endpoint-description")
-			interface EndpointDescription {
+		@WithDefault("ResourceProperty")
+		String resourcePropertyType();
 
-				@WithDefault("_type:Resource")
-				String q();
+		@WithDefault("title")
+		String titleKey();
 
-				@WithDefault("*,[child childFilter=_type:ResourceProperty]")
-				String fl();
+		@WithDefault("description")
+		String descriptionKey();
 
-				@WithDefault("10")
-				long timeout();
+		@WithDefault("author")
+		String authorKey();
+	}
 
-				@WithDefault("ResourceProperty")
-				String resourcePropertyType();
+	interface Fields {
 
-				@WithDefault("title")
-				String titleKey();
+		@WithDefault("_type")
+		String type();
 
-				@WithDefault("description")
-				String descriptionKey();
+		@WithDefault("_key")
+		String key();
 
-				@WithDefault("author")
-				String authorKey();
-			}
+		@WithDefault("_value")
+		String value();
 
-			@ConfigMapping(prefix = "solr.fields")
-			interface Fields {
+		@WithDefault("_lang")
+		String lang();
 
-				@WithDefault("_type")
-				String type();
+		@WithDefault("fcs-pid")
+		String pidField();
 
-				@WithDefault("_key")
-				String key();
+		@WithDefault("fcs-landing-page-uri")
+		String landingPageUri();
 
-				@WithDefault("_value")
-				String value();
+		@WithDefault("fcs-languages")
+		String languages();
+	}
 
-				@WithDefault("_lang")
-				String lang();
+	interface Collection {
 
-				@WithDefault("fcs-pid")
-				String pidField();
+		@WithDefault("fcs")
+		String name();
 
-				@WithDefault("fcs-landing-page-uri")
-				String landingPageUri();
+		@WithDefault("?q={{query}}&fl=*,[child childFilter=_type:ResourceProperty]")
+		String queryTemplate();
 
-				@WithDefault("fcs-languages")
-				String languages();
-			}
-		}
+		Set<String> resources();
+
+		EndpointDescription endpointDescription();
+
+		Fields endpointDescriptionFields();
 	}
 }
