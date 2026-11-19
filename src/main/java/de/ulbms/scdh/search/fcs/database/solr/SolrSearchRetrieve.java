@@ -5,7 +5,6 @@ import de.ulbms.scdh.search.fcs.model.resource.ResourceType;
 import de.ulbms.scdh.search.sru.SRUDiagnosticContext;
 import de.ulbms.scdh.search.sru.query.CQLQueryParser;
 import io.smallrye.mutiny.Uni;
-import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.util.List;
 import org.apache.solr.client.solrj.impl.HttpSolrClient;
@@ -13,7 +12,7 @@ import org.apache.solr.client.solrj.request.QueryRequest;
 import org.apache.solr.client.solrj.response.QueryResponse;
 import org.eclipse.microprofile.context.ManagedExecutor;
 
-@ApplicationScoped
+// @ApplicationScoped
 public class SolrSearchRetrieve implements SearchRetrieveProvider {
 
 	@Inject
