@@ -6,7 +6,6 @@ import de.ulbms.scdh.search.sru.SRUDiagnosticContext;
 import de.ulbms.scdh.search.sru.adapter.solr.SolrClientRegistry;
 import de.ulbms.scdh.search.sru.adapter.solr.SolrConfigMapping;
 import de.ulbms.scdh.search.sru.adapter.solr.SolrDiagnosticMapper;
-import de.ulbms.scdh.search.sru.adapter.solr.SolrQueryAdapter;
 import de.ulbms.scdh.search.sru.model.diagnostic.DiagnosticComplexType;
 import io.smallrye.mutiny.Multi;
 import io.smallrye.mutiny.Uni;
@@ -16,6 +15,7 @@ import java.util.Collection;
 import java.util.List;
 import javax.naming.InterruptedNamingException;
 import org.apache.solr.client.solrj.request.QueryRequest;
+import org.apache.solr.client.solrj.request.SolrQuery;
 import org.apache.solr.client.solrj.response.QueryResponse;
 import org.apache.solr.common.SolrDocument;
 import org.eclipse.microprofile.context.ManagedExecutor;
@@ -41,9 +41,6 @@ public class SolrEndpointDescription implements EndpointDescriptionProvider {
 	@Inject
 	SolrDiagnosticMapper diagnosticMapper;
 
-	@Inject
-	SolrQueryAdapter queryAdapter;
-
 	ObjectFactory endpointDescriptionObjectFactory = new ObjectFactory();
 
 	@Override
@@ -57,7 +54,7 @@ public class SolrEndpointDescription implements EndpointDescriptionProvider {
 
 	private Uni<List<Resource>> executeSingle(SolrClientRegistry.ResourceTarget target) {
 		QueryRequest request = new QueryRequest(
-				queryAdapter.get(target.config().endpointDescription().query()));
+				getSolrQuery(target.config().endpointDescription().query()));
 		return Uni.createFrom()
 				.completionStage(() ->
 						target.client().requestAsync(request, target.config().name()))
@@ -126,5 +123,12 @@ public class SolrEndpointDescription implements EndpointDescriptionProvider {
 					return resource;
 				})
 				.toList();
+	}
+
+	public SolrQuery getSolrQuery(SolrConfigMapping.Query config) {
+		SolrQuery query = new SolrQuery();
+		query.set("q", config.q());
+		query.set("fl", config.fl());
+		return query;
 	}
 }
