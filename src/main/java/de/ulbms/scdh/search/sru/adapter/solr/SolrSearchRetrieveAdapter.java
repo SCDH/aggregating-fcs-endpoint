@@ -2,11 +2,15 @@ package de.ulbms.scdh.search.sru.adapter.solr;
 
 import de.ulbms.scdh.search.sru.SRUDiagnosticContext;
 import de.ulbms.scdh.search.sru.SearchBatch;
+import de.ulbms.scdh.search.sru.adapter.DataView;
 import de.ulbms.scdh.search.sru.adapter.SearchRetrieveAdapter;
+import de.ulbms.scdh.search.sru.model.diagnostic.DiagnosticComplexType;
 import de.ulbms.scdh.search.sru.query.CQLQueryParser;
+import io.quarkus.arc.All;
 import io.smallrye.mutiny.Multi;
 import io.smallrye.mutiny.Uni;
 import jakarta.inject.Inject;
+import jakarta.ws.rs.core.UriInfo;
 import java.util.List;
 import org.apache.solr.client.solrj.request.QueryRequest;
 import org.apache.solr.client.solrj.request.SolrQuery;
@@ -27,6 +31,13 @@ public class SolrSearchRetrieveAdapter implements SearchRetrieveAdapter {
 	@Inject
 	SolrClientRegistry clients;
 
+	@Inject
+	@All
+	List<DataView<QueryResponse, SolrConfigMapping.Collection>> dataViews;
+
+	@Inject
+	UriInfo uriInfo;
+
 	/**
 	 * A hook for managing which Solr targets will be requested.
 	 */
@@ -36,15 +47,23 @@ public class SolrSearchRetrieveAdapter implements SearchRetrieveAdapter {
 
 	@Override
 	public final Multi<SearchBatch> asyncBasicSearch(CQLQueryParser.CQLQuery query) {
+		DataView<QueryResponse, SolrConfigMapping.Collection> dataView = getDataView();
+		if (dataView == null) {
+			// no data view -> no resulting search batch; diagnostics are added in getDataView()
+			return Multi.createFrom().empty();
+		}
 		return Multi.createFrom()
 				.iterable(filterTargets())
 				// run all search requests in parallel, each in its own async Uni pipeline, which emits a Multi with
 				// 1 item or zero items on failure. transformToMultiAndMerge merges them, i.e. flattens the item list.
 				.onItem()
-				.transformToMultiAndMerge(t -> executeSingle(query, t));
+				.transformToMultiAndMerge(t -> executeSingle(query, dataView, t));
 	}
 
-	private Multi<SearchBatch> executeSingle(CQLQueryParser.CQLQuery query, SolrClientRegistry.ResourceTarget target) {
+	private Multi<SearchBatch> executeSingle(
+			CQLQueryParser.CQLQuery query,
+			DataView<QueryResponse, SolrConfigMapping.Collection> dataView,
+			SolrClientRegistry.ResourceTarget target) {
 		QueryRequest request = new QueryRequest(toSolr(query, target.config()));
 
 		return Uni.createFrom()
@@ -54,7 +73,7 @@ public class SolrSearchRetrieveAdapter implements SearchRetrieveAdapter {
 				.emitOn(managedExecutor)
 				// read response and transform result
 				.map(QueryResponse::new)
-				.map(r -> transformResponse(r, target.config()))
+				.map(r -> dataView.toXml(r, target.config()))
 				// to Multi for the sake of error handling: on error: zero items, no error: 1 item
 				.toMulti()
 				// diagnostics as side on failure
@@ -69,14 +88,13 @@ public class SolrSearchRetrieveAdapter implements SearchRetrieveAdapter {
 				.recoverWithCompletion();
 	}
 
-	protected QueryRequest toSolr(CQLQueryParser.CQLQuery query, String resourceId) {
-		// TODO
-		return new QueryRequest();
-	}
-
-	protected SearchBatch transformResponse(QueryResponse response, SolrConfigMapping.Collection collection) {
-		// TODO
-		return new SearchBatch("", 0, List.of());
+	protected DataView<QueryResponse, SolrConfigMapping.Collection> getDataView() {
+		if (!dataViews.isEmpty()) {
+			return dataViews.getFirst();
+		}
+		DiagnosticComplexType diag = new DiagnosticComplexType();
+		diagnosticContext.add(diag);
+		return null;
 	}
 
 	protected SolrQuery toSolr(CQLQueryParser.CQLQuery cql, SolrConfigMapping.Collection collection) {
