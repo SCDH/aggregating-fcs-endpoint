@@ -11,7 +11,7 @@ public interface QueryBuilder<S extends Query<?>, T, C> {
 
 	Class<S> fromClass();
 
-	//T build(S sourceQuery, SolrConfigMapping.Collection configuration);
+	// T build(S sourceQuery, SolrConfigMapping.Collection configuration);
 
 	T build(Query<?> sourceQuery, SolrConfigMapping.Collection configuration);
 }

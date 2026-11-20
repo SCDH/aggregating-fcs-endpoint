@@ -39,6 +39,12 @@ public interface SolrConfigMapping {
 		String fl();
 	}
 
+	interface HitsField {
+
+		@WithDefault("fcs-dataview-hits")
+		String q();
+	}
+
 	interface EndpointDescription {
 
 		// @WithDefault("q=_type:Resource&fl=*,[child childFilter=_type:ResourceProperty]")
@@ -89,10 +95,9 @@ public interface SolrConfigMapping {
 		@WithDefault("fcs")
 		String name();
 
-		@WithDefault("?q={{query}}&fl=*,[child childFilter=_type:ResourceProperty]")
-		String queryTemplate();
-
 		Query query();
+
+		HitsField hitsField();
 
 		Set<String> resources();
 

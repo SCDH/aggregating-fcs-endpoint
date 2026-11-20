@@ -1,11 +1,18 @@
 package de.ulbms.scdh.search.sru.adapter.solr;
 
+import de.ulbms.scdh.search.sru.SRUDiagnosticContext;
 import de.ulbms.scdh.search.sru.adapter.QueryBuilder;
+import de.ulbms.scdh.search.sru.model.diagnostic.DiagnosticComplexType;
 import de.ulbms.scdh.search.sru.query.CQLQueryParser;
 import de.ulbms.scdh.search.sru.query.Query;
 import eu.clarin.sru.server.SRUConstants;
+import io.quarkus.logging.Log;
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.inject.Inject;
+import java.util.Set;
 import org.apache.solr.client.solrj.request.SolrQuery;
+import org.jboss.logging.Logger;
+import org.z3950.zing.cql.*;
 
 /**
  * The {@link SolrCqlAdapter} converts a CQL query to a Solr query.
@@ -13,7 +20,12 @@ import org.apache.solr.client.solrj.request.SolrQuery;
 @ApplicationScoped
 public class SolrCqlAdapter implements QueryBuilder<CQLQueryParser.CQLQuery, SolrQuery, SolrConfigMapping.Collection> {
 
+	private static final Logger LOG = Logger.getLogger(SolrCqlAdapter.class);
+
 	public static final String SOLR_QUERY_TYPE = "solr";
+
+	@Inject
+	SRUDiagnosticContext diagnosticContext;
 
 	@Override
 	public String from() {
@@ -32,10 +44,102 @@ public class SolrCqlAdapter implements QueryBuilder<CQLQueryParser.CQLQuery, Sol
 
 	@Override
 	public SolrQuery build(Query<?> sourceQuery, SolrConfigMapping.Collection collectionConfig) {
-		SolrConfigMapping.Query config = collectionConfig.query();
+		// Is the data view type also required?
 		SolrQuery query = new SolrQuery();
-		query.set("q", config.q());
-		query.set("fl", config.fl());
+		String converted;
+		if (sourceQuery instanceof CQLQueryParser.CQLQuery cql) {
+			converted = convertCQLtoSolrQuery(cql.parsedQuery(), collectionConfig);
+			// convertCQLtoSolrQuery(((CQLQueryParser.CQLQuery) sourceQuery).parsedQuery());
+		} else {
+			addDiagnostic(SRUConstants.SRU_QUERY_SYNTAX_ERROR, "the wrong parser!", collectionConfig.resources());
+			throw new RuntimeException("parser error");
+		}
+		query.set("q", converted);
+		// query.set("fl", config.fl());
+		LOG.debugf("solr query: %s", query);
 		return query;
+	}
+
+	/**
+	 * adapted <code>de.saw_leipzig.textplus.webservices.fcs.lexfcs_solr_endpoint.query.CQLToSolrConverter</code>
+	 * @see <a href="https://github.com/saw-leipzig/lexfcs-endpoint/blob/main/lexfcs-solr-endpoint/src/main/java/de/saw_leipzig/textplus/webservices/fcs/lexfcs_solr_endpoint/query/CQLToSolrConverter.java">sources on GitHub</a>
+	 */
+	private String convertCQLtoSolrQuery(final CQLNode node, SolrConfigMapping.Collection config) {
+		// LOGGER.debug("Query dump:\n{}", node.toXCQL());
+		StringBuilder sb = new StringBuilder();
+		convertCQLtoSolrSingle(node, sb, config);
+		return sb.toString();
+	}
+
+	/**
+	 * adapted <code>de.saw_leipzig.textplus.webservices.fcs.lexfcs_solr_endpoint.query.CQLToSolrConverter</code>
+	 * @see <a href="https://github.com/saw-leipzig/lexfcs-endpoint/blob/main/lexfcs-solr-endpoint/src/main/java/de/saw_leipzig/textplus/webservices/fcs/lexfcs_solr_endpoint/query/CQLToSolrConverter.java">sources on GitHub</a>
+	 */
+	private void convertCQLtoSolrSingle(final CQLNode node, StringBuilder sb, SolrConfigMapping.Collection config) {
+		if (node instanceof CQLTermNode) {
+			final var tn = ((CQLTermNode) node);
+			if (tn.getIndex() != null && !"cql.serverChoice".equalsIgnoreCase(tn.getIndex())) {
+				addDiagnostic(
+						SRUConstants.SRU_CANNOT_PROCESS_QUERY_REASON_UNKNOWN,
+						"Queries with queryType 'cql' do not support index/relation on '"
+								+ node.getClass().getSimpleName() + "' by this FCS Endpoint.",
+						config.resources());
+			}
+			//// sb.append("{!parent which=\"_type:entry\"");
+			//// sb.append(' ');
+			//// sb.append("v=\"");
+			//// sb.append("+_type:value_*");
+			//// sb.append(' ');
+			//// sb.append("+value_text:");
+			//// sb.append("\\\""); // quotes for value_text:
+			sb.append(config.hitsField().q());
+			sb.append(":");
+
+			String term = tn.getTerm();
+			term = term.replace("\\", "\\\\"); // escape backslashes
+			term = term.replace("\"", "\\\""); // escape quotes
+			term = term.replace("\\", "\\\\"); // escape backslashes again for nested v="" expression
+			// (I think, at least the quotes need to be escaped again!)
+			sb.append(term);
+
+			//// sb.append("\\\""); // quotes for value_text:
+			//// sb.append("\""); // v=
+			//// sb.append("}"); // parent block query
+		} else if (node instanceof CQLOrNode || node instanceof CQLAndNode) {
+			final CQLBooleanNode bn = (CQLBooleanNode) node;
+			if (!bn.getModifiers().isEmpty()) {
+				addDiagnostic(
+						SRUConstants.SRU_CANNOT_PROCESS_QUERY_REASON_UNKNOWN,
+						"Queries with queryType 'cql' do not support modifiers on '"
+								+ node.getClass().getSimpleName() + "' by this FCS Endpoint.",
+						config.resources());
+			}
+			sb.append("( ");
+			convertCQLtoSolrSingle(bn.getLeftOperand(), sb, config);
+			if (node instanceof CQLOrNode) {
+				sb.append(" OR ");
+			} else if (node instanceof CQLAndNode) {
+				sb.append(" AND ");
+			}
+			convertCQLtoSolrSingle(bn.getRightOperand(), sb, config);
+			sb.append(" )");
+		} else {
+			addDiagnostic(
+					SRUConstants.SRU_CANNOT_PROCESS_QUERY_REASON_UNKNOWN,
+					"Queries with queryType 'cql' do not support '"
+							+ node.getClass().getSimpleName() + "' by this FCS Endpoint.",
+					config.resources());
+		}
+	}
+
+	private void addDiagnostic(String code, String message, Set<String> details) {
+		Log.errorf("CQL query paser error: %s %s", code, message);
+		details.forEach(resourceId -> {
+			DiagnosticComplexType diags = new DiagnosticComplexType();
+			diags.setUri(code);
+			diags.setDetails(resourceId);
+			diags.setMessage(message);
+			diagnosticContext.add(diags);
+		});
 	}
 }
