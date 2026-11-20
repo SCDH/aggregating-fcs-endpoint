@@ -88,6 +88,9 @@ public interface SolrConfigMapping {
 
 		@WithDefault("fcs-languages")
 		String languages();
+
+		@WithDefault("fcs-dataview-hits")
+		String content();
 	}
 
 	interface Collection {
@@ -97,7 +100,16 @@ public interface SolrConfigMapping {
 
 		Query query();
 
+		/**
+		 * Used in CQL Query Adapter to determine, which field to search on
+		 * TODO: naming! And: Should this be decoupled from the thing below or coupled?
+		 */
 		HitsField hitsField();
+
+		/**
+		 * Used in hits dataview to determine, from which field to retrieve from
+		 */
+		Fields hitsFields();
 
 		Set<String> resources();
 
