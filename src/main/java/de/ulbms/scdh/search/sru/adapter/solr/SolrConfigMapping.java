@@ -92,6 +92,8 @@ public interface SolrConfigMapping {
 		@WithDefault("?q={{query}}&fl=*,[child childFilter=_type:ResourceProperty]")
 		String queryTemplate();
 
+		Query query();
+
 		Set<String> resources();
 
 		/**
