@@ -29,10 +29,17 @@ public class SolrSearchRetrieve implements SearchRetrieveProvider {
 	@Inject
 	SolrClientRegistry clients;
 
+	/**
+	 * A hook for managing which Solr targets will be requested.
+	 */
+	protected List<SolrClientRegistry.ResourceTarget> filterTargets() {
+		return clients.getEndpointDescriptionSources();
+	}
+
 	@Override
-	public Multi<SearchBatch> asyncBasicSearch(CQLQueryParser.CQLQuery query) {
+	public final Multi<SearchBatch> asyncBasicSearch(CQLQueryParser.CQLQuery query) {
 		return Multi.createFrom()
-				.iterable(clients.getEndpointDescriptionSources())
+				.iterable(filterTargets())
 				// run all search requests in parallel, each in its own async Uni pipeline, which emits a Multi with
 				// 1 item or zero items on failure. transformToMultiAndMerge merges them, i.e. flattens the item list.
 				.onItem()
