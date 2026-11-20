@@ -1,7 +1,6 @@
 package de.ulbms.scdh.search.fcs.operations;
 
 import de.ulbms.scdh.search.fcs.database.SearchRetrieveProvider;
-import de.ulbms.scdh.search.fcs.model.resource.ResourceType;
 import de.ulbms.scdh.search.sru.model.response.ObjectFactory;
 import de.ulbms.scdh.search.sru.model.response.RecordDefinition;
 import de.ulbms.scdh.search.sru.model.response.RecordsDefinition;
@@ -19,7 +18,7 @@ import java.util.stream.Stream;
 import org.jboss.logging.Logger;
 
 @RequestScoped
-public class SearchRetrieve extends de.ulbms.scdh.search.sru.operations.SearchRetrieve<ResourceType> {
+public class SearchRetrieve extends de.ulbms.scdh.search.sru.operations.SearchRetrieve {
 
 	private static final Logger LOG = Logger.getLogger(SearchRetrieve.class);
 
@@ -47,28 +46,29 @@ public class SearchRetrieve extends de.ulbms.scdh.search.sru.operations.SearchRe
 		}
 	}
 
-	//	public Multi<List<JAXBElement<RecordDefinition>>> streamBatches(
-	//			String rawQuery, String queryType, String version, int startRecord, int maximumRecords) {
-	//
-	//		Query<?> query = parse(queryType, version, rawQuery);
-	//
-	//		if (query instanceof CQLQueryParser.CQLQuery cqlQuery) {
-	//			return Multi.createFrom()
-	//					.iterable(searchRetrieveProviders)
-	//					.onItem()
-	//					.transformToMultiAndMerge(provider -> provider.asyncBasicSearch(cqlQuery))
-	//					.map(resources -> {
-	//						return batchToXml(resources)
-	//								.map(responseFactory::createRecord)
-	//								.toList();
-	//					});
-	//		} else {
-	//			LOG.debugf("query type %s requested", queryType);
-	//			return Uni.createFrom()
-	//					.item(List.of(responseFactory.createRecord(new RecordDefinition())))
-	//					.toMulti();
-	//		}
-	//	}
+	public Multi<List<JAXBElement<RecordDefinition>>> streamBatches(
+			String rawQuery, String queryType, String version, int startRecord, int maximumRecords) {
+
+		Query<?> query = parse(queryType, version, rawQuery);
+
+		if (query instanceof CQLQueryParser.CQLQuery cqlQuery) {
+			return Multi.createFrom()
+					.iterable(searchRetrieveProviders)
+					.onItem()
+					.transformToMultiAndMerge(provider -> provider.asyncBasicSearch(cqlQuery))
+					.map(resources -> paginate(List.of(resources), startRecord, maximumRecords))
+					.map(resources -> {
+						return batchToXml(resources)
+								.map(responseFactory::createRecord)
+								.toList();
+					});
+		} else {
+			LOG.debugf("query type %s requested", queryType);
+			return Uni.createFrom()
+					.item(List.of(responseFactory.createRecord(new RecordDefinition())))
+					.toMulti();
+		}
+	}
 
 	protected JAXBElement<SearchRetrieveResponseDefinition> toXml(PaginatedSruResult rs, Query<?> query) {
 		SearchRetrieveResponseDefinition resp = super.createResponse();

@@ -4,6 +4,7 @@ import de.ulbms.scdh.search.sru.Configuration;
 import de.ulbms.scdh.search.sru.SRUException;
 import de.ulbms.scdh.search.sru.SearchBatch;
 import de.ulbms.scdh.search.sru.model.response.ObjectFactory;
+import de.ulbms.scdh.search.sru.model.response.RecordDefinition;
 import de.ulbms.scdh.search.sru.model.response.SearchRetrieveResponseDefinition;
 import de.ulbms.scdh.search.sru.query.Query;
 import de.ulbms.scdh.search.sru.query.QueryParser;
@@ -20,7 +21,7 @@ import org.jboss.logging.Logger;
  * @typeParam <R> the type of the records returned by the searchRetrieve operation.
  */
 // @RequestScoped
-public class SearchRetrieve<R> {
+public class SearchRetrieve {
 
 	private static final Logger LOG = Logger.getLogger(SearchRetrieve.class);
 
@@ -42,15 +43,15 @@ public class SearchRetrieve<R> {
 	}
 
 	public class PositionedRecord {
-		protected PositionedRecord(int position, R resource) {
+		protected PositionedRecord(int position, RecordDefinition resource) {
 			this.position = position;
 			this.resource = resource;
 		}
 
 		final int position;
-		final R resource;
+		final RecordDefinition resource;
 
-		public R getResource() {
+		public RecordDefinition getResource() {
 			return resource;
 		}
 	}
@@ -87,7 +88,7 @@ public class SearchRetrieve<R> {
 		return query;
 	}
 
-	protected PaginatedSruResult paginate(List<SearchBatch<R>> batches, int startRecord, int maximumRecords) {
+	protected PaginatedSruResult paginate(List<SearchBatch> batches, int startRecord, int maximumRecords) {
 		// 1. sum up all hits from all backends for <sruResponse:numberOfRecords>
 		long totalHits = batches.stream().mapToLong(SearchBatch::totalHits).sum();
 
@@ -97,7 +98,7 @@ public class SearchRetrieve<R> {
 		}
 
 		// 2. sort batches deterministically, so page 1 and page 2 stay consistent
-		List<R> allFetchedRecords = batches.stream()
+		List<RecordDefinition> allFetchedRecords = batches.stream()
 				.sorted(Comparator.comparing(SearchBatch::sortKey))
 				.flatMap(batch -> batch.records().stream())
 				.toList();
@@ -112,7 +113,7 @@ public class SearchRetrieve<R> {
 		}
 
 		int toIndex = Math.min(fromIndex + maximumRecords, allFetchedRecords.size());
-		List<R> pageSlice = allFetchedRecords.subList(fromIndex, toIndex);
+		List<RecordDefinition> pageSlice = allFetchedRecords.subList(fromIndex, toIndex);
 
 		// 4. propagate 1-based <recordPosition> numbers
 		List<PositionedRecord> positionedRecords = new ArrayList<>(pageSlice.size());
