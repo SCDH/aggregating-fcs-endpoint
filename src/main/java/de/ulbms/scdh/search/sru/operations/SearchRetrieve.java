@@ -100,7 +100,10 @@ public class SearchRetrieve {
 		resp.setEchoedSearchRetrieveRequest(query.echo());
 		RecordsDefinition records = new RecordsDefinition();
 		resp.setRecords(records);
-		records.getRecord().addAll(batchToXml(rs).toList());
+		records.getRecord()
+				.addAll(rs.getRecords().stream()
+						.map(PositionedRecord::getResource)
+						.toList());
 		return responseFactory.createSearchRetrieveResponse(resp);
 	}
 
