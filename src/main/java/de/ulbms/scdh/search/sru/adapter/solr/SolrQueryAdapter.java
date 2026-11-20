@@ -1,4 +1,4 @@
-package de.ulbms.scdh.search.fcs.database.solr;
+package de.ulbms.scdh.search.sru.adapter.solr;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import org.apache.solr.client.solrj.request.SolrQuery;

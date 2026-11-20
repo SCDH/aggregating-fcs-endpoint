@@ -1,10 +1,10 @@
-package de.ulbms.scdh.search.fcs.database;
+package de.ulbms.scdh.search.sru.adapter;
 
 import de.ulbms.scdh.search.sru.SearchBatch;
 import de.ulbms.scdh.search.sru.query.CQLQueryParser;
 import io.smallrye.mutiny.Multi;
 
-public interface SearchRetrieveProvider {
+public interface SearchRetrieveAdapter {
 
 	/**
 	 * Runs a basic search against a backend.

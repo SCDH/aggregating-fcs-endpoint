@@ -1,4 +1,4 @@
-package de.ulbms.scdh.search.fcs.database.solr;
+package de.ulbms.scdh.search.sru.adapter.solr;
 
 import de.ulbms.scdh.search.sru.model.diagnostic.DiagnosticComplexType;
 import eu.clarin.sru.server.SRUConstants;

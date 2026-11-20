@@ -1,12 +1,11 @@
-package de.ulbms.scdh.search.fcs.database.solr;
+package de.ulbms.scdh.search.sru.adapter.solr;
 
-import de.ulbms.scdh.search.fcs.database.SearchRetrieveProvider;
 import de.ulbms.scdh.search.sru.SRUDiagnosticContext;
 import de.ulbms.scdh.search.sru.SearchBatch;
+import de.ulbms.scdh.search.sru.adapter.SearchRetrieveAdapter;
 import de.ulbms.scdh.search.sru.query.CQLQueryParser;
 import io.smallrye.mutiny.Multi;
 import io.smallrye.mutiny.Uni;
-import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.util.List;
 import org.apache.solr.client.solrj.request.QueryRequest;
@@ -14,8 +13,7 @@ import org.apache.solr.client.solrj.request.SolrQuery;
 import org.apache.solr.client.solrj.response.QueryResponse;
 import org.eclipse.microprofile.context.ManagedExecutor;
 
-@ApplicationScoped
-public class SolrSearchRetrieve implements SearchRetrieveProvider {
+public class SolrSearchRetrieveAdapter implements SearchRetrieveAdapter {
 
 	@Inject
 	ManagedExecutor managedExecutor;

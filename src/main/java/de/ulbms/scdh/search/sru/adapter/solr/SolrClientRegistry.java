@@ -1,4 +1,4 @@
-package de.ulbms.scdh.search.fcs.database.solr;
+package de.ulbms.scdh.search.sru.adapter.solr;
 
 import io.quarkus.runtime.Startup;
 import jakarta.annotation.PreDestroy;

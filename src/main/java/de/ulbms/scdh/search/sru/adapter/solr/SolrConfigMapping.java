@@ -1,4 +1,4 @@
-package de.ulbms.scdh.search.fcs.database.solr;
+package de.ulbms.scdh.search.sru.adapter.solr;
 
 import io.smallrye.config.ConfigMapping;
 import io.smallrye.config.WithDefault;

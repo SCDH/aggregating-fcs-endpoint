@@ -1,7 +1,7 @@
 package de.ulbms.scdh.search.fcs;
 
 import de.ulbms.scdh.search.fcs.operations.Explain;
-import de.ulbms.scdh.search.fcs.operations.SearchRetrieve;
+import de.ulbms.scdh.search.sru.operations.SearchRetrieve;
 import io.smallrye.mutiny.Uni;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.*;
