@@ -177,6 +177,17 @@ public class SearchRetrieve {
 	}
 
 	protected PaginatedSruResult paginate(List<SearchBatch> batches, int startRecord, int maximumRecords) {
+
+		LOG.debugf(
+				"paginating %s search batches of sizes: %s",
+				batches.size(),
+				String.join(
+						" ,",
+						batches.stream()
+								.map(SearchBatch::totalHits)
+								.map(String::valueOf)
+								.toList()));
+
 		// 1. sum up all hits from all backends for <sruResponse:numberOfRecords>
 		long totalHits = batches.stream().mapToLong(SearchBatch::totalHits).sum();
 
@@ -214,6 +225,7 @@ public class SearchRetrieve {
 		int nextPosCandidate = startRecord + positionedRecords.size();
 		Integer nextRecordPosition = (nextPosCandidate <= totalHits) ? nextPosCandidate : null;
 
+		LOG.debugf("returning paginated SRU results with %s positioned records", positionedRecords.size());
 		return new PaginatedSruResult(totalHits, nextRecordPosition, positionedRecords);
 	}
 }
