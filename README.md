@@ -123,14 +123,17 @@ so from architecture everything is in place for streaming result
 batches from the search backends as soon as their response is there.
 
 However, there is currently a barrier, that lies in XML. To make use
-of SRU and Clarin resources, XML serialization is based on [JAXB]()
+of SRU and Clarin resources, XML serialization is based on
+[JAXB](https://en.wikipedia.org/wiki/Jakarta_XML_Binding)
 classes compiled from SRU's and Clarin's [XSDs](src/main/xsd). This
 allowed to not bother about well-formedness and triangles and all the
-stuff. But the JAXB marshaler can only emit well-formed documents, but
-no cuts.
+stuff. But the JAXB marshaler can only emit well-formed documents, no
+cuts.
 
 So, yes, this project feels like supersonic-modern and oldish slow at
-the same time. But, XCJ/JAXB definitively speed up dev time.
+the same time. But, XCJ/JAXB definitively speeds up dev time, extends
+typesafety to constructing XML, and inherently serializes to valid XML
+responses. Which is: Nice!
 
 There is also the hurdle of diagnostics collection.
 
