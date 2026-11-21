@@ -18,7 +18,7 @@ public class XMLOutputCustomizer implements JaxbContextCustomizer {
 	protected boolean INDENT;
 
 	/**
-	 * This method customized the marshaller.
+	 * This method customizes the marshaller.
 	 */
 	@Override
 	public void customizeMarshaller(Marshaller marshaller) throws PropertyException {
@@ -37,6 +37,9 @@ public class XMLOutputCustomizer implements JaxbContextCustomizer {
 					case "http://docs.oasis-open.org/ns/search-ws/scan" -> "scan";
 					case "http://clarin.eu/fcs/endpoint-description" -> "ed";
 					case "http://explain.z3950.org/dtd/2.0/" -> "zilog";
+					case "http://clarin.eu/fcs/dataview/advanced" -> "adv";
+					case "http://clarin.eu/fcs/resource" -> "fcs";
+					case "http://clarin.eu/fcs/dataview/hits" -> "hits";
 					default -> suggestion;
 				};
 			}
