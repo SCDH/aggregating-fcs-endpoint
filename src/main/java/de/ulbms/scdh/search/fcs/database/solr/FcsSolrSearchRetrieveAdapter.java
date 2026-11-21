@@ -9,6 +9,10 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
+/**
+ * This is a slight extension of the {@link SolrSearchRetrieveAdapter}. It makes the Solr adapter capable of
+ * evaluating the <code>x-fcs-context</code> parameter.
+ */
 @ApplicationScoped
 public class FcsSolrSearchRetrieveAdapter extends SolrSearchRetrieveAdapter {
 

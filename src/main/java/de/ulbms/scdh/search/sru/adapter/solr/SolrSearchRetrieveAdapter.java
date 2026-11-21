@@ -12,13 +12,23 @@ import io.quarkus.arc.All;
 import io.smallrye.mutiny.Multi;
 import io.smallrye.mutiny.Uni;
 import jakarta.inject.Inject;
-import jakarta.ws.rs.core.UriInfo;
 import java.util.List;
 import org.apache.solr.client.solrj.request.QueryRequest;
 import org.apache.solr.client.solrj.request.SolrQuery;
 import org.apache.solr.client.solrj.response.QueryResponse;
 import org.eclipse.microprofile.context.ManagedExecutor;
 
+/**
+ * The {@link SolrSearchRetrieveAdapter} is the workhorse for 1. translating and 2. distributing an FCS searchRetrieve
+ * request to the configured Solr instances and collections, then 3. receiving their responses and translating them
+ * to a dataview (representation), and finally 4. sending the resulting {@link SearchBatch}s back to the calling
+ * {@link de.ulbms.scdh.search.sru.operations.SearchRetrieve} operation bean.<p/>
+ *
+ * For concrete operations this bean needs a {@link QueryBuilder} for translating the SRU request into the backend
+ * language and a {@link DataView} for translating the backends response to an SRU response. The bean manager injects
+ * these dependencies.
+ */
+// @ApplicationScoped
 public class SolrSearchRetrieveAdapter implements SearchRetrieveAdapter {
 
 	@Inject
@@ -36,9 +46,6 @@ public class SolrSearchRetrieveAdapter implements SearchRetrieveAdapter {
 	@Inject
 	@All
 	List<DataView<QueryResponse, SolrConfigMapping.Collection>> dataViews;
-
-	@Inject
-	UriInfo uriInfo;
 
 	@Inject
 	@All
@@ -81,14 +88,7 @@ public class SolrSearchRetrieveAdapter implements SearchRetrieveAdapter {
 			SolrClientRegistry.ResourceTarget target) {
 
 		// make query for the specific backend
-		QueryRequest request;
-		// if (query instanceof Query<?> query1) {
-		request = new QueryRequest(queryBuilder.build(query, target.config()));
-		// } else {
-		// TODO: diags
-		//	return Multi.createFrom().empty();
-		// }
-		// new QueryRequest(new SolrQuery("*:*"));
+		QueryRequest request = new QueryRequest(queryBuilder.build(query, target.config()));
 
 		// fire request and transform result asynchronously
 		return Uni.createFrom()
