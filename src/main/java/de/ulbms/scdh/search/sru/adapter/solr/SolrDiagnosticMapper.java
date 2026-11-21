@@ -30,26 +30,26 @@ public class SolrDiagnosticMapper {
 			if (isTimeoutOrConnectIssue(e.getCause())) {
 				return buildDiagnostic(
 						SRUConstants.SRU_RECORD_TEMPORARILY_UNAVAILABLE,
-						"Resource '" + resourceId + "' is temporarily unreachable (timeout/connection error).",
-						e.getMessage());
+						resourceId,
+						"Resource '" + resourceId + "' is temporarily unreachable (timeout/connection error).");
 			}
 			return buildDiagnostic(
 					SRUConstants.SRU_GENERAL_SYSTEM_ERROR,
-					"Solr server error on resource " + resourceId + ": " + e.getMessage(),
-					e.getMessage());
+					resourceId,
+					"Solr server error on resource " + resourceId + ": " + e.getMessage());
 		}
 
 		if (isTimeoutOrConnectIssue(root)) {
 			return buildDiagnostic(
 					SRUConstants.SRU_RECORD_TEMPORARILY_UNAVAILABLE,
-					"Timeout querying resource '" + resourceId + "'.",
-					root.getMessage());
+					resourceId,
+					"Timeout querying resource '" + resourceId + "'.");
 		}
 
 		return buildDiagnostic(
 				SRUConstants.SRU_GENERAL_SYSTEM_ERROR,
-				"Unexpected error querying resource '" + resourceId + "': " + root.getMessage(),
-				root.getMessage());
+				resourceId,
+				"Unexpected error querying resource '" + resourceId + "': " + root.getMessage());
 	}
 
 	/**
@@ -62,20 +62,20 @@ public class SolrDiagnosticMapper {
 		if (code == SolrException.ErrorCode.BAD_REQUEST.code) {
 			return buildDiagnostic(
 					SRUConstants.SRU_QUERY_SYNTAX_ERROR,
-					"Query not supported or invalid on resource '" + resourceId + "': " + mesg,
-					mesg);
+					resourceId,
+					"Query not supported or invalid on resource '" + resourceId + "': " + mesg);
 		}
 		if (code == SolrException.ErrorCode.SERVICE_UNAVAILABLE.code
 				|| code == SolrException.ErrorCode.SERVER_ERROR.code) {
 			return buildDiagnostic(
 					SRUConstants.SRU_RECORD_TEMPORARILY_UNAVAILABLE,
-					"Solr backend error (HTTP " + code + ") on resource '" + resourceId + "'.",
-					mesg);
+					resourceId,
+					"Solr backend error (HTTP " + code + ") on resource '" + resourceId + "'.");
 		}
 		return buildDiagnostic(
 				SRUConstants.SRU_GENERAL_SYSTEM_ERROR,
-				"Solr returned HTTP " + code + " for resource '" + resourceId + "': " + mesg,
-				mesg);
+				resourceId,
+				"Solr returned HTTP " + code + " for resource '" + resourceId + "': " + mesg);
 	}
 
 	private Throwable unwrap(Throwable throwable) {
