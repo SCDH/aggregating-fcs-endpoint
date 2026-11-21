@@ -1,7 +1,6 @@
 package de.ulbms.scdh.search.fcs;
 
 import de.ulbms.scdh.search.sru.Configuration;
-import de.ulbms.scdh.search.sru.SRUCharacterEscapeHandler;
 import io.quarkus.jaxb.runtime.JaxbContextCustomizer;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
@@ -46,13 +45,5 @@ public class XMLOutputCustomizer implements JaxbContextCustomizer {
 				};
 			}
 		});
-		// do not escape highlighted hits
-		if (config.xml().customEscape() && config.searchRetrieve().highlighting()) {
-			marshaller.setProperty(
-					"org.glassfish.jaxb.characterEscapeHandler",
-					new SRUCharacterEscapeHandler(
-							config.searchRetrieve().highlightingPre(),
-							config.searchRetrieve().highlightingPost()));
-		}
 	}
 }

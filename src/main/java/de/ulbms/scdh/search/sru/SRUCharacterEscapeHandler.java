@@ -7,7 +7,9 @@ import org.glassfish.jaxb.core.marshaller.CharacterEscapeHandler;
 /**
  * This is a JAXB character escape handler, that escapes everything, but the configured highlighting tags
  * <code>pre</code> and <code>post</code> passed into the constructor.
- * the constructor.
+ * the constructor.<p/>
+ *
+ * This is currently NOT used, because it must be considered to brittle.
  */
 public class SRUCharacterEscapeHandler implements CharacterEscapeHandler {
 

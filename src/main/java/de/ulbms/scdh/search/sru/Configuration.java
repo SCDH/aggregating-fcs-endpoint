@@ -51,9 +51,6 @@ public interface Configuration {
 
 		@WithDefault("true")
 		boolean indent();
-
-		@WithDefault("false")
-		boolean customEscape();
 	}
 
 	@ConfigMapping(prefix = "explain")
