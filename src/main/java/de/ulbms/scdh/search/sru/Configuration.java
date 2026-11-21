@@ -1,6 +1,7 @@
 package de.ulbms.scdh.search.sru;
 
 import io.smallrye.config.ConfigMapping;
+import io.smallrye.config.WithDefault;
 import java.util.Map;
 
 /**
@@ -12,7 +13,18 @@ import java.util.Map;
  * @see <a href="https://quarkus.io/guides/config-reference/#configmapping">Quarkus Documentation</a>
  * @see <a href="https://smallrye.io/smallrye-config/Main/config/mappings/">SmallRye Config Mappings</a>
  */
+@ConfigMapping
 public interface Configuration {
+
+	SRU sru();
+
+	Server server();
+
+	Xml xml();
+
+	Explain explain();
+
+	SearchRetrieve searchRetrieve();
 
 	@ConfigMapping(prefix = "sru")
 	interface SRU {
@@ -32,6 +44,16 @@ public interface Configuration {
 		int sslPort();
 
 		String database();
+	}
+
+	@ConfigMapping(prefix = "xml")
+	interface Xml {
+
+		@WithDefault("true")
+		boolean indent();
+
+		@WithDefault("false")
+		boolean customEscape();
 	}
 
 	@ConfigMapping(prefix = "explain")
@@ -60,5 +82,18 @@ public interface Configuration {
 
 			Map<String, Map<String, String>> author();
 		}
+	}
+
+	@ConfigMapping(prefix = "search-retrieve")
+	interface SearchRetrieve {
+
+		@WithDefault("true")
+		boolean highlighting();
+
+		@WithDefault("<hits:Hit>")
+		String highlightingPre();
+
+		@WithDefault("</hits:Hit>")
+		String highlightingPost();
 	}
 }

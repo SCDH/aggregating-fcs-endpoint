@@ -1,10 +1,12 @@
 package de.ulbms.scdh.search.fcs;
 
+import de.ulbms.scdh.search.sru.Configuration;
+import de.ulbms.scdh.search.sru.SRUCharacterEscapeHandler;
 import io.quarkus.jaxb.runtime.JaxbContextCustomizer;
+import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import jakarta.xml.bind.Marshaller;
 import jakarta.xml.bind.PropertyException;
-import org.eclipse.microprofile.config.inject.ConfigProperty;
 import org.glassfish.jaxb.runtime.marshaller.NamespacePrefixMapper;
 
 /**
@@ -14,8 +16,8 @@ import org.glassfish.jaxb.runtime.marshaller.NamespacePrefixMapper;
 @Singleton
 public class XMLOutputCustomizer implements JaxbContextCustomizer {
 
-	@ConfigProperty(name = "xml.indent", defaultValue = "false")
-	protected boolean INDENT;
+	@Inject
+	Configuration config;
 
 	/**
 	 * This method customizes the marshaller.
@@ -23,7 +25,7 @@ public class XMLOutputCustomizer implements JaxbContextCustomizer {
 	@Override
 	public void customizeMarshaller(Marshaller marshaller) throws PropertyException {
 		// indentation
-		marshaller.setProperty(Marshaller.JAXB_FORMATTED_OUTPUT, INDENT);
+		marshaller.setProperty(Marshaller.JAXB_FORMATTED_OUTPUT, config.xml().indent());
 		// namespace prefixes
 		marshaller.setProperty("org.glassfish.jaxb.namespacePrefixMapper", new NamespacePrefixMapper() {
 			@Override
@@ -44,5 +46,13 @@ public class XMLOutputCustomizer implements JaxbContextCustomizer {
 				};
 			}
 		});
+		// do not escape highlighted hits
+		if (config.xml().customEscape() && config.searchRetrieve().highlighting()) {
+			marshaller.setProperty(
+					"org.glassfish.jaxb.characterEscapeHandler",
+					new SRUCharacterEscapeHandler(
+							config.searchRetrieve().highlightingPre(),
+							config.searchRetrieve().highlightingPost()));
+		}
 	}
 }
