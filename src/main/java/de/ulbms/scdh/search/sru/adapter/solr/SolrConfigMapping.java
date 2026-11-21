@@ -80,7 +80,7 @@ public interface SolrConfigMapping {
 		@WithDefault("_lang")
 		String lang();
 
-		@WithDefault("fcs-pid")
+		@WithDefault("id")
 		String pidField();
 
 		@WithDefault("fcs-landing-page-uri")
