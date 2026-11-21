@@ -48,17 +48,29 @@ public class SolrHits implements DataView<QueryResponse, SolrConfigMapping.Colle
 			records.add(record);
 			record.setRecordSchema(Constants.CLARIN_FCS_RECORD_SCHEMA);
 			record.setRecordXMLEscaping(RecordXMLEscapingDefinition.XML);
+			String pid = (String) doc.getFieldValue(fields.pidField());
 
 			ResourceType resource = new ResourceType();
-			resource.setPid((String) doc.getFieldValue(fields.pidField()));
+			resource.setPid(pid);
 			ResourceType.ResourceFragment fragment = new ResourceType.ResourceFragment();
 			resource.getResourceFragment().add(fragment);
-			for (Object hit : doc.getFieldValues(fields.content())) {
+
+			// get highlighted results or fall back to simple document field
+			List<String> highlighted;
+			try {
+				highlighted = response.getHighlighting().get(pid).get(fields.content());
+			} catch (Exception e) {
+				highlighted = doc.getFieldValues(fields.content()).stream()
+						.map(String::valueOf)
+						.toList();
+			}
+			// the content field may be a multi values field
+			for (String hit : highlighted) {
 				DataViewType dataView = new DataViewType();
 				fragment.getDataView().add(dataView);
 				dataView.setType(Constants.MIMETYPE_HITS);
 				Result result = new Result();
-				result.getContent().add(fcsHitsFactory.createResultHit((String) hit));
+				result.getContent().add(fcsHitsFactory.createResultHit(hit));
 				dataView.setAny(result);
 			}
 

@@ -1,5 +1,6 @@
 package de.ulbms.scdh.search.sru.adapter.solr;
 
+import de.ulbms.scdh.search.sru.Configuration;
 import de.ulbms.scdh.search.sru.SRUDiagnosticContext;
 import de.ulbms.scdh.search.sru.adapter.QueryBuilder;
 import de.ulbms.scdh.search.sru.model.diagnostic.DiagnosticComplexType;
@@ -27,6 +28,9 @@ public class SolrCqlAdapter implements QueryBuilder<CQLQueryParser.CQLQuery, Sol
 	@Inject
 	SRUDiagnosticContext diagnosticContext;
 
+	@Inject
+	Configuration surConfig;
+
 	@Override
 	public String from() {
 		return SRUConstants.SRU_QUERY_TYPE_CQL;
@@ -43,20 +47,28 @@ public class SolrCqlAdapter implements QueryBuilder<CQLQueryParser.CQLQuery, Sol
 	}
 
 	@Override
-	public SolrQuery build(Query<?> sourceQuery, SolrConfigMapping.Collection collectionConfig) {
+	public SolrQuery build(Query<?> sourceQuery, SolrConfigMapping.Collection config) {
 		// Is the data view type also required?
 		SolrQuery query = new SolrQuery();
 		String converted;
 		if (sourceQuery instanceof CQLQueryParser.CQLQuery cql) {
-			converted = convertCQLtoSolrQuery(cql.parsedQuery(), collectionConfig);
-			// convertCQLtoSolrQuery(((CQLQueryParser.CQLQuery) sourceQuery).parsedQuery());
+			converted = convertCQLtoSolrQuery(cql.parsedQuery(), config);
+			query.set("q", converted);
+			// query.set("fl", config.fl());
+			query.set("hl", String.valueOf(surConfig.searchRetrieve().highlighting()));
+			query.set("hl.fl", config.hitsField().q());
+			query.set("hl.simple.pre", surConfig.searchRetrieve().highlightingPre());
+			query.set("hl.simple.post", surConfig.searchRetrieve().highlightingPost());
+			if (cql.parsedQuery() instanceof CQLTermNode) {
+				query.set("hl.q", converted);
+			} else {
+				query.set("hl.q", config.hitsField().q() + ":" + converted);
+			}
+			LOG.debugf("solr query: %s", query);
 		} else {
-			addDiagnostic(SRUConstants.SRU_QUERY_SYNTAX_ERROR, "the wrong parser!", collectionConfig.resources());
+			addDiagnostic(SRUConstants.SRU_QUERY_SYNTAX_ERROR, "the wrong parser!", config.resources());
 			throw new RuntimeException("parser error");
 		}
-		query.set("q", converted);
-		// query.set("fl", config.fl());
-		LOG.debugf("solr query: %s", query);
 		return query;
 	}
 
