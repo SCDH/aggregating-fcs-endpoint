@@ -17,6 +17,8 @@ import io.smallrye.mutiny.Uni;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.xml.bind.JAXBElement;
+
+import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -98,6 +100,7 @@ public class SearchRetrieve {
 	protected JAXBElement<SearchRetrieveResponseDefinition> toXml(PaginatedSruResult rs, Query<?> query) {
 		SearchRetrieveResponseDefinition resp = createResponse();
 		resp.setEchoedSearchRetrieveRequest(query.echo());
+		resp.setNumberOfRecords(BigInteger.valueOf(rs.totalNumberOfRecords));
 		RecordsDefinition records = new RecordsDefinition();
 		resp.setRecords(records);
 		records.getRecord()
