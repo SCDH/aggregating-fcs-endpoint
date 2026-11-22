@@ -29,8 +29,8 @@ processing the responses asynchronously and in parallel.
     collected into single FCS response
 - support for other backends with low code effort
 - Capabilities
-  - Basic Search and Hits dataview
-  - Advanced Search and Advanced data views (planned)
+  - Basic Search (CQL conformance level 2) and Hits dataview
+  - Advanced Search and Advanced dataview (planned)
 
 **State**: dev
 
@@ -91,6 +91,23 @@ If you want to learn more about building native executables, please consult <htt
 ## Details
 
 ### Q&A
+
+#### Why another implementation?
+
+More and simpler configuration is required.
+
+#### Why is this not based on the Clarin reference implementation?
+
+In fact, this package has dependencies on Clarin's `sru-server` and `fcs-simple-endpoint`. But, yes, only some basic
+constants are used. Correct, yes, this implementation does not take on Servlets. –– This leads to the point: The
+project at hand uses Quarkus, a modern supersonic Java framework, that combines modern development features with current
+deployment requirements: We can ship a tiny distro-less docker container optimized for deployment on kubernets,
+consisting of not more than a linux kernel and the service compiled to a native executable: no JVM, no Servlet-container.
+Say: We minimize the attack surface. Moreover: Quarkus is built around a reactive core, with non-blocking, async
+processing, and writing managed beans brings a nice declaritive style and unprecedented extensiblilty.
+
+And, ey, there are more awesome resources than these Servlet reference packages. Clarin and SRU also provide XML Schema
+Definitions, that allowed us to offload tons of development burden on.  
 
 #### How to attach another type search backend, say, ES?
 
