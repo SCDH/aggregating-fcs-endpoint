@@ -1,8 +1,14 @@
 package de.ulbms.scdh.search.sru.adapter;
 
-import de.ulbms.scdh.search.sru.adapter.solr.SolrConfigMapping;
 import de.ulbms.scdh.search.sru.query.Query;
 
+/**
+ * An implementation of the {@link QueryBuilder} interface translates SRU/FCS queries, e.g. CQL, to backend requests,
+ * e.g. a Solr query.
+ * @param <S> - The source query language, e.g., CQL
+ * @param <T> - The target query language on the backend, e.g., Solr query language or SQL
+ * @param <C> - A configuration object, the type of which is determined by the {@link SearchRetrieveAdapter} implementation
+ */
 public interface QueryBuilder<S extends Query<?>, T, C> {
 
 	String from();
@@ -11,7 +17,7 @@ public interface QueryBuilder<S extends Query<?>, T, C> {
 
 	Class<S> fromClass();
 
-	// T build(S sourceQuery, SolrConfigMapping.Collection configuration);
+	// T build(S sourceQuery, C configuration); // doesn't compile due to capture-problems
 
-	T build(Query<?> sourceQuery, SolrConfigMapping.Collection configuration);
+	T build(Query<?> sourceQuery, C configuration);
 }
