@@ -1,7 +1,5 @@
 package de.ulbms.scdh.search.sru.operations;
 
-import de.ulbms.scdh.search.sru.Configuration;
-import de.ulbms.scdh.search.sru.SRUException;
 import de.ulbms.scdh.search.sru.SearchBatch;
 import de.ulbms.scdh.search.sru.adapter.SearchRetrieveAdapter;
 import de.ulbms.scdh.search.sru.model.response.ObjectFactory;
@@ -9,7 +7,6 @@ import de.ulbms.scdh.search.sru.model.response.RecordDefinition;
 import de.ulbms.scdh.search.sru.model.response.RecordsDefinition;
 import de.ulbms.scdh.search.sru.model.response.SearchRetrieveResponseDefinition;
 import de.ulbms.scdh.search.sru.query.Query;
-import de.ulbms.scdh.search.sru.query.QueryParser;
 import io.quarkus.arc.All;
 import io.smallrye.mutiny.Multi;
 import io.smallrye.mutiny.Uni;
@@ -35,16 +32,9 @@ import org.jboss.logging.Logger;
  * @param <C> - A query type as a search capability.
  */
 // @ApplicationScoped // note that parametrized classes can only be declared as @Singleton
-public abstract class SearchRetrieve<C> {
+public abstract class SearchRetrieve<C> extends SearchRetrieveBase {
 
 	private static final Logger LOG = Logger.getLogger(SearchRetrieve.class);
-
-	@Inject
-	Configuration.SRU sruConfig;
-
-	@Inject
-	@All
-	List<QueryParser<?>> queryParsers;
 
 	@Inject
 	@All
@@ -104,13 +94,6 @@ public abstract class SearchRetrieve<C> {
 		});
 	}
 
-	protected Uni<JAXBElement<SearchRetrieveResponseDefinition>> emptyResult(Query<?> query) {
-		return Uni.createFrom().item(createResponse()).map(r -> {
-			r.setEchoedSearchRetrieveRequest(query.echo());
-			return responseFactory.createSearchRetrieveResponse(r);
-		});
-	}
-
 	public class PaginatedSruResult {
 		protected PaginatedSruResult(
 				long totalNumberOfRecords, Integer nextRecordPosition, List<PositionedRecord> records) {
@@ -140,29 +123,6 @@ public abstract class SearchRetrieve<C> {
 		public RecordDefinition getResource() {
 			return resource;
 		}
-	}
-
-	public SearchRetrieveResponseDefinition createResponse() {
-		SearchRetrieveResponseDefinition responseDefinition = responseFactory.createSearchRetrieveResponseDefinition();
-		responseDefinition.setVersion(sruConfig.version());
-		return responseDefinition;
-	}
-
-	protected Query<?> parse(String queryType, String version, String rwwQuery) {
-		LOG.infof("query parsers: %s", queryParsers.size());
-
-		Query<?> query = null;
-		for (QueryParser<?> parser : queryParsers) {
-			if (queryType.equals(parser.getQueryType())) {
-				query = parser.parse(version, rwwQuery);
-				break;
-			}
-		}
-		if (query == null) {
-			LOG.infof("unknown query type: %s", queryType);
-			throw new SRUException("unknown query parser: " + queryType, 10);
-		}
-		return query;
 	}
 
 	protected PaginatedSruResult paginate(List<SearchBatch> batches, int startRecord, int maximumRecords) {
