@@ -51,6 +51,8 @@ public class Endpoint {
 
 	ObjectFactory responseFactory = new ObjectFactory();
 
+	// still a bit sloppy
+
 	@GET
 	public Uni<RestResponse<?>> get(
 			@QueryParam("operation") String operation,
@@ -106,6 +108,13 @@ public class Endpoint {
 					.map(r -> responseFactory.createSearchRetrieveResponse(r))
 					.map(RestResponse::ok);
 		}
-		return Uni.createFrom().failure(BadRequestException::new);
+		DiagnosticComplexType diag = new DiagnosticComplexType();
+		diag.setUri(SRUConstants.SRU_UNSUPPORTED_OPERATION);
+		diag.setMessage("unsupported operation '" + operation + "'");
+		diagnosticContext.add(diag);
+		return Uni.createFrom()
+				.item(emtpySearchRetrieve.createResponse())
+				.map(r -> responseFactory.createSearchRetrieveResponse(r))
+				.map(RestResponse::ok);
 	}
 }
