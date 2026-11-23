@@ -5,7 +5,6 @@ import de.ulbms.scdh.search.sru.SRUDiagnosticContext;
 import de.ulbms.scdh.search.sru.adapter.QueryBuilder;
 import de.ulbms.scdh.search.sru.model.diagnostic.DiagnosticComplexType;
 import de.ulbms.scdh.search.sru.query.CQLQueryParser;
-import de.ulbms.scdh.search.sru.query.Query;
 import eu.clarin.sru.server.SRUConstants;
 import io.quarkus.logging.Log;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -47,7 +46,7 @@ public class SolrCqlAdapter implements QueryBuilder<CQLQueryParser.CQLQuery, Sol
 	}
 
 	@Override
-	public SolrQuery build(Query<?> sourceQuery, SolrConfigMapping.Collection config) {
+	public SolrQuery build(CQLQueryParser.CQLQuery sourceQuery, SolrConfigMapping.Collection config) {
 		// Is the data view type also required?
 		SolrQuery query = new SolrQuery();
 		String converted;

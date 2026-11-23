@@ -6,7 +6,6 @@ import de.ulbms.scdh.search.sru.adapter.DataView;
 import de.ulbms.scdh.search.sru.adapter.QueryBuilder;
 import de.ulbms.scdh.search.sru.adapter.SearchRetrieveAdapter;
 import de.ulbms.scdh.search.sru.model.diagnostic.DiagnosticComplexType;
-import de.ulbms.scdh.search.sru.query.CQLQueryParser;
 import de.ulbms.scdh.search.sru.query.Query;
 import io.quarkus.arc.All;
 import io.smallrye.mutiny.Multi;
@@ -17,6 +16,7 @@ import org.apache.solr.client.solrj.request.QueryRequest;
 import org.apache.solr.client.solrj.request.SolrQuery;
 import org.apache.solr.client.solrj.response.QueryResponse;
 import org.eclipse.microprofile.context.ManagedExecutor;
+import org.jboss.logging.Logger;
 
 /**
  * The {@link SolrSearchRetrieveAdapter} is the workhorse for 1. translating and 2. distributing an FCS searchRetrieve
@@ -30,6 +30,8 @@ import org.eclipse.microprofile.context.ManagedExecutor;
  */
 // @ApplicationScoped
 public class SolrSearchRetrieveAdapter implements SearchRetrieveAdapter {
+
+	private static final Logger LOG = Logger.getLogger(SolrSearchRetrieveAdapter.class);
 
 	@Inject
 	ManagedExecutor managedExecutor;
@@ -59,7 +61,7 @@ public class SolrSearchRetrieveAdapter implements SearchRetrieveAdapter {
 	}
 
 	@Override
-	public final Multi<SearchBatch> asyncBasicSearch(CQLQueryParser.CQLQuery query) {
+	public final Multi<SearchBatch> asyncBasicSearch(Query<?> query) {
 		// get dataview
 		DataView<QueryResponse, SolrConfigMapping.Collection> dataView = getDataView();
 		if (dataView == null) {
@@ -78,12 +80,16 @@ public class SolrSearchRetrieveAdapter implements SearchRetrieveAdapter {
 				// run all search requests in parallel, each in its own async Uni pipeline, which emits a Multi with
 				// 1 item or zero items on failure. transformToMultiAndMerge merges them, i.e. flattens the item list.
 				.onItem()
-				.transformToMultiAndMerge(t -> executeSingle(query, queryBuilder, dataView, t));
+				.transformToMultiAndMerge(t -> executeSingle(
+						query,
+						(QueryBuilder<Query<?>, SolrQuery, SolrConfigMapping.Collection>) queryBuilder,
+						dataView,
+						t));
 	}
 
 	private Multi<SearchBatch> executeSingle(
-			CQLQueryParser.CQLQuery query,
-			QueryBuilder<? extends Query<?>, SolrQuery, SolrConfigMapping.Collection> queryBuilder,
+			Query<?> query,
+			QueryBuilder<Query<?>, SolrQuery, SolrConfigMapping.Collection> queryBuilder,
 			DataView<QueryResponse, SolrConfigMapping.Collection> dataView,
 			SolrClientRegistry.ResourceTarget target) {
 
@@ -122,11 +128,10 @@ public class SolrSearchRetrieveAdapter implements SearchRetrieveAdapter {
 		return null;
 	}
 
-	protected QueryBuilder<? extends Query<?>, SolrQuery, SolrConfigMapping.Collection> getQueryBuilder(
-			Query<?> query) {
+	protected QueryBuilder<Query<?>, SolrQuery, SolrConfigMapping.Collection> getQueryBuilder(Query<?> query) {
 		for (QueryBuilder<? extends Query<?>, SolrQuery, SolrConfigMapping.Collection> queryBuilder : queryBuilders) {
 			if (query.getClass().isAssignableFrom(queryBuilder.fromClass())) {
-				return queryBuilder;
+				return (QueryBuilder<Query<?>, SolrQuery, SolrConfigMapping.Collection>) queryBuilder;
 			}
 		}
 		// not found! add diags TODO

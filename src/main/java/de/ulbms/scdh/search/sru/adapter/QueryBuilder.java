@@ -11,13 +11,29 @@ import de.ulbms.scdh.search.sru.query.Query;
  */
 public interface QueryBuilder<S extends Query<?>, T, C> {
 
+	/**
+	 * Returns the query language to convert from.
+	 * @return - a string like <code>cql</code>
+	 */
 	String from();
 
+	/**
+	 * Returns the query language to convert to.
+	 * @return - a string like <code>solr</code>
+	 */
 	String to();
 
+	/**
+	 * The class of the query language to convert from.
+	 * @return - a class
+	 */
 	Class<S> fromClass();
 
-	// T build(S sourceQuery, C configuration); // doesn't compile due to capture-problems
-
-	T build(Query<?> sourceQuery, C configuration);
+	/**
+	 * Builds the query in the target form the query in the source language
+	 * @param sourceQuery - the source query
+	 * @param configuration - a configuration
+	 * @return - the query in the target language
+	 */
+	T build(S sourceQuery, C configuration);
 }

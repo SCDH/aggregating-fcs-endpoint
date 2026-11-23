@@ -3,6 +3,7 @@ package de.ulbms.scdh.search.sru.adapter;
 import de.ulbms.scdh.search.sru.SearchBatch;
 import de.ulbms.scdh.search.sru.adapter.solr.SolrSearchRetrieveAdapter;
 import de.ulbms.scdh.search.sru.query.CQLQueryParser;
+import de.ulbms.scdh.search.sru.query.Query;
 import io.smallrye.mutiny.Multi;
 
 /**
@@ -37,5 +38,7 @@ public interface SearchRetrieveAdapter {
 	 * @param query - the parsed CQL query
 	 * @return A {@link SearchBatch} with a list <code>sruResponse:Record</code> elements and additional data from the search
 	 */
-	Multi<SearchBatch> asyncBasicSearch(CQLQueryParser.CQLQuery query);
+	Multi<SearchBatch> asyncBasicSearch(Query<?> query);
+
+	// Multi<SearchBatch> asyncBasicSearch(Query<T> query);
 }
