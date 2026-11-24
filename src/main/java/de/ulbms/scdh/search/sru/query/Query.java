@@ -2,15 +2,37 @@ package de.ulbms.scdh.search.sru.query;
 
 import de.ulbms.scdh.search.sru.model.response.EchoedSearchRetrieveRequestDefinition;
 
+/**
+ * A {@link Query} is a record of a user query coming in on the SRU endpoint. The record stores the raw unparsed query
+ * String, which was passed in as a request parameter, the parsed query, the SRU version (which may modify the parsed
+ * query) and may provide an echo of the query in parsed form.
+ *
+ * @param <T> - The type of the parsed query.
+ */
 public interface Query<T> {
 
+	/**
+	 * The query type passed in as queryType parameter.
+	 */
 	String queryType();
 
+	/**
+	 * The raw, unparsed query.
+	 */
 	String rawQuery();
 
+	/**
+	 * The SRU version requested.
+	 */
 	String version();
 
+	/**
+	 * The parsed query.
+	 */
 	T parsedQuery();
 
+	/**
+	 * An echo of the query for the SRU response.
+	 */
 	EchoedSearchRetrieveRequestDefinition echo();
 }
