@@ -36,6 +36,33 @@ public class SRUDiagnosticContext {
 	}
 
 	/**
+	 * Adds a new diagnosis to the SRU diagnostics context for the current request.
+	 * @param uri - the diagnostics' URI
+	 * @param details - the diagnostics' details
+	 * @param message - the diagnostics' message
+	 */
+	public void add(String uri, String details, String message) {
+		DiagnosticComplexType diag = new DiagnosticComplexType();
+		diag.setUri(uri);
+		diag.setDetails(details);
+		diag.setMessage(message);
+		diagnostics.add(diag);
+	}
+
+	/**
+	 * Adds a new diagnosis to the SRU diagnostics context for the current request. Use this, if details are left
+	 * emtpy for the diagnosis.
+	 * @param uri - the diagnostics' URI
+	 * @param message - the diagnostics' message
+	 */
+	public void add(String uri, String message) {
+		DiagnosticComplexType diag = new DiagnosticComplexType();
+		diag.setUri(uri);
+		diag.setMessage(message);
+		diagnostics.add(diag);
+	}
+
+	/**
 	 * Returns an unmodifiable copy of the current list of diagnosis for the request.
 	 */
 	public List<DiagnosticComplexType> getDiagnostics() {

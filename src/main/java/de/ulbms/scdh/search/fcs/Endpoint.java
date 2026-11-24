@@ -2,7 +2,6 @@ package de.ulbms.scdh.search.fcs;
 
 import de.ulbms.scdh.search.fcs.operations.Explain;
 import de.ulbms.scdh.search.sru.SRUDiagnosticContext;
-import de.ulbms.scdh.search.sru.model.diagnostic.DiagnosticComplexType;
 import de.ulbms.scdh.search.sru.model.response.ObjectFactory;
 import de.ulbms.scdh.search.sru.operations.SearchRetrieveEmpty;
 import de.ulbms.scdh.search.sru.qualifier.Empty;
@@ -79,20 +78,18 @@ public class Endpoint {
 				}
 			}
 			LOG.debugf("unknown queryType %s", queryType);
-			DiagnosticComplexType diag = new DiagnosticComplexType();
-			diag.setUri(SRUConstants.SRU_UNSUPPORTED_PARAMETER_VALUE);
-			diag.setDetails("queryType");
-			diag.setMessage("no parser for query type '" + queryType + "'");
-			diagnosticContext.add(diag);
+			diagnosticContext.add(
+					SRUConstants.SRU_UNSUPPORTED_PARAMETER_VALUE,
+					"queryType",
+					"no parser for query type '" + queryType + "'");
 			return Uni.createFrom()
 					.item(emtpySearchRetrieve.createResponse())
 					.map(r -> responseFactory.createSearchRetrieveResponse(r))
 					.map(RestResponse::ok);
 		}
-		DiagnosticComplexType diag = new DiagnosticComplexType();
-		diag.setUri(SRUConstants.SRU_UNSUPPORTED_OPERATION);
-		diag.setMessage("unsupported operation '" + operation + "'");
-		diagnosticContext.add(diag);
+
+		// operation not supported
+		diagnosticContext.add(SRUConstants.SRU_UNSUPPORTED_OPERATION, "unsupported operation '" + operation + "'");
 		return Uni.createFrom()
 				.item(emtpySearchRetrieve.createResponse())
 				.map(r -> responseFactory.createSearchRetrieveResponse(r))
