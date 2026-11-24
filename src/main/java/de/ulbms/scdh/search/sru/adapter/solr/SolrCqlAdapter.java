@@ -8,7 +8,6 @@ import de.ulbms.scdh.search.sru.query.CQLQueryParser;
 import eu.clarin.sru.server.SRUConstants;
 import io.quarkus.logging.Log;
 import jakarta.enterprise.context.ApplicationScoped;
-import jakarta.inject.Inject;
 import java.util.Set;
 import org.apache.solr.client.solrj.request.SolrQuery;
 import org.jboss.logging.Logger;
@@ -24,11 +23,13 @@ public class SolrCqlAdapter implements QueryBuilder<CQLQueryParser.CQLQuery, Sol
 
 	public static final String SOLR_QUERY_TYPE = "solr";
 
-	@Inject
-	SRUDiagnosticContext diagnosticContext;
+	private final SRUDiagnosticContext diagnosticContext;
+	private final Configuration surConfig;
 
-	@Inject
-	Configuration surConfig;
+	public SolrCqlAdapter(SRUDiagnosticContext diagnosticContext, Configuration surConfig) {
+		this.diagnosticContext = diagnosticContext;
+		this.surConfig = surConfig;
+	}
 
 	@Override
 	public String from() {

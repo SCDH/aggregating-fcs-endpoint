@@ -12,7 +12,6 @@ import de.ulbms.scdh.search.sru.model.response.RecordXMLEscapingDefinition;
 import de.ulbms.scdh.search.sru.model.response.StringOrXmlFragmentDefinition;
 import eu.clarin.sru.server.fcs.Constants;
 import jakarta.enterprise.context.ApplicationScoped;
-import jakarta.inject.Inject;
 import jakarta.xml.bind.*;
 import java.io.StringReader;
 import java.util.ArrayList;
@@ -30,11 +29,13 @@ public class SolrHits implements DataView<QueryResponse, SolrConfigMapping.Colle
 
 	private static final Logger LOG = Logger.getLogger(SolrHits.class);
 
-	@Inject
-	JAXBContext jaxbContext;
+	private final JAXBContext jaxbContext;
+	private final Configuration sruConfig;
 
-	@Inject
-	Configuration sruConfig;
+	public SolrHits(JAXBContext jaxbContext, Configuration sruConfig) {
+		this.jaxbContext = jaxbContext;
+		this.sruConfig = sruConfig;
+	}
 
 	@Override
 	public String identifier() {

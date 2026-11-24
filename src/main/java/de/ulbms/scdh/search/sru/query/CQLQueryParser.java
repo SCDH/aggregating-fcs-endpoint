@@ -28,11 +28,14 @@ public class CQLQueryParser implements QueryParser<CQLNode> {
 
 	public static final String CQL_QUERY_TYPE = "cql";
 
-	@Inject
-	SearchRetrieve handler;
+	private final SearchRetrieve handler;
+	private final Unmarshaller unmarshaller;
 
 	@Inject
-	Unmarshaller unmarshaller;
+	public CQLQueryParser(SearchRetrieve handler, Unmarshaller unmarshaller) {
+		this.handler = handler;
+		this.unmarshaller = unmarshaller;
+	}
 
 	@Override
 	public String getQueryType() {
