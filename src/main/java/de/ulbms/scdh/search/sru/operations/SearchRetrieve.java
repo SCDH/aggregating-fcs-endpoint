@@ -29,8 +29,6 @@ import org.jboss.logging.Logger;
  * to the wire. The {@link SearchRetrieve#streamBatches(Query, String, int, int)} also fires requests to
  * all backends, but would send each response immediately to the wire, resulting in a streaming endpoint. Note,
  * however that the currently used serialization to XML based on JAXB is not suitable for streaming.<p/>
- *
- * @param <C> - A query type as a search capability.
  */
 // note that parametrized classes can only be declared as @Singleton
 @ApplicationScoped
