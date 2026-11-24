@@ -39,7 +39,13 @@ public interface Query<T> {
 
 	/**
 	 * Returns the {@link SearchRetrieve} handler for processing the query. This handler is a capability in the sense
-	 * of Clarin FCS.
+	 * of Clarin FCS.<p/>
+	 *
+	 * Architectural notice: By injecting the {@link SearchRetrieve} operation bean into the query, a concrete query
+	 * type can be passed to it. And exactly this is required for bean lookup in the processing downstream of
+	 * {@link SearchRetrieve}. The alternative would be to re-engineer the type of the concrete query, which entails
+	 * compile-time no-op code like self-casting.
+	 *
 	 * @return - the right {@link SearchRetrieve} for processing query type <code>T</code>.
 	 */
 	SearchRetrieve getHandler();
