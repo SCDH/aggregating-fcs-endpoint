@@ -4,6 +4,7 @@ import de.ulbms.scdh.search.sru.model.response.EchoedSearchRetrieveRequestDefini
 import de.ulbms.scdh.search.sru.model.xcql.SearchClauseDefinition;
 import de.ulbms.scdh.search.sru.model.xcql.TripleDefinition;
 import de.ulbms.scdh.search.sru.model.xcql.XcqlDefinition;
+import de.ulbms.scdh.search.sru.operations.SearchRetrieve;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import jakarta.xml.bind.JAXBElement;
@@ -28,6 +29,9 @@ public class CQLQueryParser implements QueryParser<CQLNode> {
 	public static final String CQL_QUERY_TYPE = "cql";
 
 	@Inject
+	SearchRetrieve<CQLQuery> handler;
+
+	@Inject
 	Unmarshaller unmarshaller;
 
 	@Override
@@ -46,7 +50,7 @@ public class CQLQueryParser implements QueryParser<CQLNode> {
 		org.z3950.zing.cql.CQLParser parser = new org.z3950.zing.cql.CQLParser(compat);
 		try {
 			CQLNode parsed = parser.parse(query);
-			return new CQLQuery(query, parsed, version, parseXcql(parsed));
+			return new CQLQuery(handler, query, parsed, version, parseXcql(parsed));
 		} catch (CQLParseException e) {
 			LOG.errorf("bad cql query: %s", e.getMessage());
 			throw new ParserException(e.getMessage());
@@ -88,6 +92,8 @@ public class CQLQueryParser implements QueryParser<CQLNode> {
 
 	public static class CQLQuery implements Query<CQLNode> {
 
+		private final SearchRetrieve<CQLQuery> handler;
+
 		private final String rawQuery;
 
 		private final CQLNode parsedQuery;
@@ -96,8 +102,13 @@ public class CQLQueryParser implements QueryParser<CQLNode> {
 
 		private final TripleDefinition xcql;
 
-		private CQLQuery(String rawQuery, CQLNode parsedQuery, String version, TripleDefinition xcql) {
-
+		private CQLQuery(
+				SearchRetrieve<CQLQuery> handler,
+				String rawQuery,
+				CQLNode parsedQuery,
+				String version,
+				TripleDefinition xcql) {
+			this.handler = handler;
 			this.rawQuery = rawQuery;
 			this.parsedQuery = parsedQuery;
 			this.version = version;
@@ -135,6 +146,11 @@ public class CQLQueryParser implements QueryParser<CQLNode> {
 			parsed.setTriple(xcql);
 			echo.getXQuery().add(parsed);
 			return echo;
+		}
+
+		@Override
+		public SearchRetrieve<CQLQuery> getHandler() {
+			return handler;
 		}
 	}
 }

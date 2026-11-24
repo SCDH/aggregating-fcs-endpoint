@@ -4,7 +4,6 @@ import de.ulbms.scdh.search.fcs.operations.Explain;
 import de.ulbms.scdh.search.sru.SRUDiagnosticContext;
 import de.ulbms.scdh.search.sru.model.diagnostic.DiagnosticComplexType;
 import de.ulbms.scdh.search.sru.model.response.ObjectFactory;
-import de.ulbms.scdh.search.sru.operations.SearchRetrieve;
 import de.ulbms.scdh.search.sru.operations.SearchRetrieveBase;
 import de.ulbms.scdh.search.sru.qualifier.Empty;
 import de.ulbms.scdh.search.sru.query.QueryParser;
@@ -30,10 +29,6 @@ public class Endpoint {
 
 	@Inject
 	Explain explain;
-
-	@Inject
-	@All
-	List<SearchRetrieve<?>> capabilities;
 
 	@Empty
 	@Inject
@@ -72,29 +67,15 @@ public class Endpoint {
 		}
 		if ("searchRetrieve".equals(operation)) {
 			LOG.debugf(
-					"searchRetrieve operation with queryType %s: testing %s query parsers and %s capabilities",
-					queryType, queryParsers.size(), capabilities.size());
+					"searchRetrieve operation with queryType %s: testing %s query parsers",
+					queryType, queryParsers.size());
 			for (var parser : queryParsers) {
 				if (queryType.equals(parser.getQueryType())) {
 					var parsedQuery = parser.parse(version, query);
-					for (SearchRetrieve<?> searchRetrieve : capabilities) {
-						if (searchRetrieve.getCapability().isAssignableFrom(parsedQuery.getClass())) {
-							return searchRetrieve
-									.searchCollect(
-											// self-cast required due to capture Query<?>
-											parsedQuery.getClass().cast(parsedQuery),
-											version,
-											startRecord,
-											maximumRecords)
-									.map(RestResponse::ok);
-						}
-					}
-					LOG.debugf("no capability related to queryType %s", queryType);
-					DiagnosticComplexType diag = new DiagnosticComplexType();
-					diag.setUri(SRUConstants.SRU_UNSUPPORTED_PARAMETER_VALUE);
-					diag.setDetails("queryType");
-					diag.setMessage("no capability related to query type '" + queryType + "'");
-					diagnosticContext.add(diag);
+					return parsedQuery
+							.getHandler()
+							.searchCollect(parsedQuery, version, startRecord, maximumRecords)
+							.map(RestResponse::ok);
 				}
 			}
 			LOG.debugf("unknown queryType %s", queryType);

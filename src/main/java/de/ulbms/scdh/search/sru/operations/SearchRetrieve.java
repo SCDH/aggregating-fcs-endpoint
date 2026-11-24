@@ -31,8 +31,8 @@ import org.jboss.logging.Logger;
  *
  * @param <C> - A query type as a search capability.
  */
-// @ApplicationScoped // note that parametrized classes can only be declared as @Singleton
-public abstract class SearchRetrieve<C> extends SearchRetrieveBase {
+// note that parametrized classes can only be declared as @Singleton
+public class SearchRetrieve<C extends Query<?>> extends SearchRetrieveBase {
 
 	private static final Logger LOG = Logger.getLogger(SearchRetrieve.class);
 
@@ -40,10 +40,8 @@ public abstract class SearchRetrieve<C> extends SearchRetrieveBase {
 	@All
 	List<SearchRetrieveAdapter> searchRetrieveProviders;
 
-	public abstract Class<C> getCapability();
-
 	public Uni<JAXBElement<SearchRetrieveResponseDefinition>> searchCollect(
-			Query<C> query, String version, int startRecord, int maximumRecords) {
+			Query<?> query, String version, int startRecord, int maximumRecords) {
 		LOG.debugf("searchCollect wie %s providers", searchRetrieveProviders.size());
 		return Multi.createFrom()
 				.iterable(searchRetrieveProviders)
@@ -56,7 +54,7 @@ public abstract class SearchRetrieve<C> extends SearchRetrieveBase {
 	}
 
 	public Multi<List<JAXBElement<RecordDefinition>>> streamBatches(
-			Query<C> query, String version, int startRecord, int maximumRecords) {
+			Query<?> query, String version, int startRecord, int maximumRecords) {
 		return Multi.createFrom()
 				.iterable(searchRetrieveProviders)
 				.onItem()

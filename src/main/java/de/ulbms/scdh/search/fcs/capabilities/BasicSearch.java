@@ -8,10 +8,4 @@ import jakarta.enterprise.context.ApplicationScoped;
  * Clarin FCS Basic Search is an SRU {@link SearchRetrieve} with a CQL query.
  */
 @ApplicationScoped
-public class BasicSearch extends SearchRetrieve<CQLQueryParser.CQLQuery> {
-
-	@Override
-	public Class<CQLQueryParser.CQLQuery> getCapability() {
-		return CQLQueryParser.CQLQuery.class;
-	}
-}
+public class BasicSearch extends SearchRetrieve<CQLQueryParser.CQLQuery> {}

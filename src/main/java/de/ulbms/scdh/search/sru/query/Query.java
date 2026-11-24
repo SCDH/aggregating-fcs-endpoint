@@ -1,6 +1,7 @@
 package de.ulbms.scdh.search.sru.query;
 
 import de.ulbms.scdh.search.sru.model.response.EchoedSearchRetrieveRequestDefinition;
+import de.ulbms.scdh.search.sru.operations.SearchRetrieve;
 
 /**
  * A {@link Query} is a record of a user query coming in on the SRU endpoint. The record stores the raw unparsed query
@@ -35,4 +36,11 @@ public interface Query<T> {
 	 * An echo of the query for the SRU response.
 	 */
 	EchoedSearchRetrieveRequestDefinition echo();
+
+	/**
+	 * Returns the {@link SearchRetrieve} handler for processing the query. This handler is a capability in the sense
+	 * of Clarin FCS.
+	 * @return - the right {@link SearchRetrieve} for processing query type <code>T</code>.
+	 */
+	SearchRetrieve<? extends Query<T>> getHandler();
 }
