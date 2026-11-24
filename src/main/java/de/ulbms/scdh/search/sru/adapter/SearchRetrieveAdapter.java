@@ -2,7 +2,6 @@ package de.ulbms.scdh.search.sru.adapter;
 
 import de.ulbms.scdh.search.sru.SearchBatch;
 import de.ulbms.scdh.search.sru.adapter.solr.SolrSearchRetrieveAdapter;
-import de.ulbms.scdh.search.sru.query.CQLQueryParser;
 import de.ulbms.scdh.search.sru.query.Query;
 import io.smallrye.mutiny.Multi;
 
@@ -10,7 +9,7 @@ import io.smallrye.mutiny.Multi;
  * Implementations of the {@link SolrSearchRetrieveAdapter} are the workhorses of the SRU <code>searchRetrieve</code>
  * operation.<p/>
  *
- * The {@link SearchRetrieveAdapter#asyncBasicSearch(CQLQueryParser.CQLQuery)} has to 1. translate the SRU request to
+ * The {@link SearchRetrieveAdapter#searchRetrieve(Query)} has to 1. translate the SRU request to
  * a language that the backend understands, then 2. dispatch the query to the backend, 3. receive its response, 4.
  * translate it back to SRU XML and to return the resulting {@link SearchBatch} record back to the calling
  * {@link de.ulbms.scdh.search.sru.operations.SearchRetrieve} operation bean.<p/>
@@ -38,7 +37,7 @@ public interface SearchRetrieveAdapter {
 	 * @param query - the parsed CQL query
 	 * @return A {@link SearchBatch} with a list <code>sruResponse:Record</code> elements and additional data from the search
 	 */
-	Multi<SearchBatch> asyncBasicSearch(Query<?> query);
+	Multi<SearchBatch> searchRetrieve(Query<?> query);
 
 	// Multi<SearchBatch> asyncBasicSearch(Query<T> query);
 }

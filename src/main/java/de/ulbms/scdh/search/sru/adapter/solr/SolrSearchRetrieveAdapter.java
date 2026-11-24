@@ -61,7 +61,7 @@ public class SolrSearchRetrieveAdapter implements SearchRetrieveAdapter {
 	}
 
 	@Override
-	public final Multi<SearchBatch> asyncBasicSearch(Query<?> query) {
+	public final Multi<SearchBatch> searchRetrieve(Query<?> query) {
 		// get dataview
 		DataView<QueryResponse, SolrConfigMapping.Collection> dataView = getDataView();
 		if (dataView == null) {

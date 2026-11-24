@@ -48,7 +48,7 @@ public abstract class SearchRetrieve<C> extends SearchRetrieveBase {
 		return Multi.createFrom()
 				.iterable(searchRetrieveProviders)
 				.onItem()
-				.transformToMultiAndMerge(provider -> provider.asyncBasicSearch(query))
+				.transformToMultiAndMerge(provider -> provider.searchRetrieve(query))
 				.collect()
 				.asList()
 				.map(batches -> paginate(batches, startRecord, maximumRecords))
@@ -60,7 +60,7 @@ public abstract class SearchRetrieve<C> extends SearchRetrieveBase {
 		return Multi.createFrom()
 				.iterable(searchRetrieveProviders)
 				.onItem()
-				.transformToMultiAndMerge(provider -> provider.asyncBasicSearch(query))
+				.transformToMultiAndMerge(provider -> provider.searchRetrieve(query))
 				.map(resources -> paginate(List.of(resources), startRecord, maximumRecords))
 				.map(resources -> {
 					return batchToXml(resources)
