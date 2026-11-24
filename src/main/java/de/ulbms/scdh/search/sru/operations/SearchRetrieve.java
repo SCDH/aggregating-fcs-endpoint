@@ -32,7 +32,7 @@ import org.jboss.logging.Logger;
  */
 // note that parametrized classes can only be declared as @Singleton
 @ApplicationScoped
-public class SearchRetrieve extends SearchRetrieveBase {
+public class SearchRetrieve extends SearchRetrieveEmpty {
 
 	private static final Logger LOG = Logger.getLogger(SearchRetrieve.class);
 

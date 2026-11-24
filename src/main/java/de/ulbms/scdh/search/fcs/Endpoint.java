@@ -4,7 +4,7 @@ import de.ulbms.scdh.search.fcs.operations.Explain;
 import de.ulbms.scdh.search.sru.SRUDiagnosticContext;
 import de.ulbms.scdh.search.sru.model.diagnostic.DiagnosticComplexType;
 import de.ulbms.scdh.search.sru.model.response.ObjectFactory;
-import de.ulbms.scdh.search.sru.operations.SearchRetrieveBase;
+import de.ulbms.scdh.search.sru.operations.SearchRetrieveEmpty;
 import de.ulbms.scdh.search.sru.qualifier.Empty;
 import de.ulbms.scdh.search.sru.query.QueryParser;
 import eu.clarin.sru.server.SRUConstants;
@@ -32,7 +32,7 @@ public class Endpoint {
 
 	@Empty
 	@Inject
-	SearchRetrieveBase emtpySearchRetrieve;
+	SearchRetrieveEmpty emtpySearchRetrieve;
 
 	@Inject
 	@All

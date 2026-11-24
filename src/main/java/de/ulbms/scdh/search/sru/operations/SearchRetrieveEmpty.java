@@ -12,12 +12,12 @@ import jakarta.xml.bind.JAXBElement;
 
 /**
  * This serves as a base for the {@link SearchRetrieve} providing it with basic methods for building the response.
- * But it is also a managed bean own its own and provides the {@link SearchRetrieveBase#emptyResult(Query)} for
+ * But it is also a managed bean own its own and provides the {@link SearchRetrieveEmpty#emptyResult(Query)} for
  * constructing a response with an empty result, e.g. for fatal errors with diagnostics only.
  */
 @Empty
 @ApplicationScoped
-public class SearchRetrieveBase {
+public class SearchRetrieveEmpty {
 
 	@Inject
 	Configuration.SRU sruConfig;
