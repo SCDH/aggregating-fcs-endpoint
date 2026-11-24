@@ -29,7 +29,7 @@ public class CQLQueryParser implements QueryParser<CQLNode> {
 	public static final String CQL_QUERY_TYPE = "cql";
 
 	@Inject
-	SearchRetrieve<CQLQuery> handler;
+	SearchRetrieve handler;
 
 	@Inject
 	Unmarshaller unmarshaller;
@@ -92,7 +92,7 @@ public class CQLQueryParser implements QueryParser<CQLNode> {
 
 	public static class CQLQuery implements Query<CQLNode> {
 
-		private final SearchRetrieve<CQLQuery> handler;
+		private final SearchRetrieve handler;
 
 		private final String rawQuery;
 
@@ -103,11 +103,7 @@ public class CQLQueryParser implements QueryParser<CQLNode> {
 		private final TripleDefinition xcql;
 
 		private CQLQuery(
-				SearchRetrieve<CQLQuery> handler,
-				String rawQuery,
-				CQLNode parsedQuery,
-				String version,
-				TripleDefinition xcql) {
+				SearchRetrieve handler, String rawQuery, CQLNode parsedQuery, String version, TripleDefinition xcql) {
 			this.handler = handler;
 			this.rawQuery = rawQuery;
 			this.parsedQuery = parsedQuery;
@@ -149,7 +145,7 @@ public class CQLQueryParser implements QueryParser<CQLNode> {
 		}
 
 		@Override
-		public SearchRetrieve<CQLQuery> getHandler() {
+		public SearchRetrieve getHandler() {
 			return handler;
 		}
 	}

@@ -42,5 +42,5 @@ public interface Query<T> {
 	 * of Clarin FCS.
 	 * @return - the right {@link SearchRetrieve} for processing query type <code>T</code>.
 	 */
-	SearchRetrieve<? extends Query<T>> getHandler();
+	SearchRetrieve getHandler();
 }

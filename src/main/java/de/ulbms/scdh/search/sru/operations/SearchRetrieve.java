@@ -10,6 +10,7 @@ import de.ulbms.scdh.search.sru.query.Query;
 import io.quarkus.arc.All;
 import io.smallrye.mutiny.Multi;
 import io.smallrye.mutiny.Uni;
+import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.xml.bind.JAXBElement;
 import java.math.BigInteger;
@@ -32,7 +33,8 @@ import org.jboss.logging.Logger;
  * @param <C> - A query type as a search capability.
  */
 // note that parametrized classes can only be declared as @Singleton
-public class SearchRetrieve<C extends Query<?>> extends SearchRetrieveBase {
+@ApplicationScoped
+public class SearchRetrieve extends SearchRetrieveBase {
 
 	private static final Logger LOG = Logger.getLogger(SearchRetrieve.class);
 
