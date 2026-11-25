@@ -10,9 +10,6 @@ import de.ulbms.scdh.search.sru.Configuration;
 import de.ulbms.scdh.search.sru.SRUDiagnosticContext;
 import de.ulbms.scdh.search.sru.SearchBatch;
 import de.ulbms.scdh.search.sru.query.CQLQueryParser;
-import io.smallrye.config.PropertiesConfigSource;
-import io.smallrye.config.SmallRyeConfig;
-import io.smallrye.config.SmallRyeConfigBuilder;
 import io.smallrye.mutiny.Multi;
 import io.smallrye.mutiny.helpers.test.AssertSubscriber;
 import java.util.List;
@@ -33,7 +30,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 @ExtendWith(MockitoExtension.class)
-public class SolrSearchRetrieveAdapterTest {
+public class SolrSearchRetrieveAdapterTest extends TestBase {
 
 	private static final Logger LOG = Logger.getLogger(SolrSearchRetrieveAdapterTest.class);
 
@@ -109,21 +106,5 @@ public class SolrSearchRetrieveAdapterTest {
 		List<SearchBatch> batches = subscriber.awaitCompletion().getItems();
 		assertEquals(0, diagnosticContext.getDiagnostics().size());
 		assertEquals(1, batches.size());
-	}
-
-	private SolrConfigMapping.Collection createTestCollectionConfig(Map<String, String> overrides) {
-		SmallRyeConfig config = new SmallRyeConfigBuilder()
-				.withMapping(SolrConfigMapping.Collection.class, "test.collection")
-				.withSources(new PropertiesConfigSource(overrides, "test-source"))
-				.build();
-		return config.getConfigMapping(SolrConfigMapping.Collection.class, "test.collection");
-	}
-
-	private Configuration createTestSruConfig(Map<String, String> overrides) {
-		SmallRyeConfig config = new SmallRyeConfigBuilder()
-				.withMapping(Configuration.class, "search-retrieve")
-				.withSources(new PropertiesConfigSource(overrides, "test-source"))
-				.build();
-		return config.getConfigMapping(Configuration.class, "search-retrieve");
 	}
 }
