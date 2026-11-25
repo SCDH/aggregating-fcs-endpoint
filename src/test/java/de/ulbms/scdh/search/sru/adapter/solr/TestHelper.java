@@ -14,6 +14,7 @@ public class TestHelper {
 		doc0.setField(
 				"fcs-dataview-hits",
 				"Die hochrechteckige Platte wurde im Juni 2005 im Bereich <hits:Hit>Fischmarkt</hits:Hit>/Semlower Tor gefunden. Sie ist an der oberen Schmalseite geringfügig verkürzt, weshalb die ursprünglich dort angebrachte Schriftleiste fehlt. ");
+		doc0.setField("fcs-landing-page-uri", "https://dio.de/280/");
 		docs.add(doc0);
 		return docs;
 	}

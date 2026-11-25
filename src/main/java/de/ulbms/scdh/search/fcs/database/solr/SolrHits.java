@@ -74,6 +74,7 @@ public class SolrHits implements DataView<QueryResponse, SolrConfigMapping.Colle
 			String pid = (String) doc.getFieldValue(fields.pidField());
 			ResourceType resource = new ResourceType();
 			resource.setPid(pid);
+			resource.setRef((String) doc.getFieldValue(fields.landingPageUri()));
 			ResourceType.ResourceFragment fragment = new ResourceType.ResourceFragment();
 			resource.getResourceFragment().add(fragment);
 
