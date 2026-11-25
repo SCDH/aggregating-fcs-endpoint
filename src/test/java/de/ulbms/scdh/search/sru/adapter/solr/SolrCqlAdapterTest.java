@@ -1,0 +1,108 @@
+package de.ulbms.scdh.search.sru.adapter.solr;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import de.ulbms.scdh.search.sru.JAXBHelper;
+import de.ulbms.scdh.search.sru.SRUDiagnosticContext;
+import de.ulbms.scdh.search.sru.query.CQLQueryParser;
+import jakarta.xml.bind.JAXBException;
+import java.util.Map;
+import java.util.concurrent.atomic.AtomicReference;
+import org.apache.solr.client.solrj.request.SolrQuery;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.Test;
+
+public class SolrCqlAdapterTest extends TestBase {
+
+	SRUDiagnosticContext diagnosticContext;
+	CQLQueryParser parser;
+
+	@BeforeEach
+	public void setup() throws JAXBException {
+		diagnosticContext = new SRUDiagnosticContext();
+		parser = new CQLQueryParser(null, JAXBHelper.createJAXBContext().createUnmarshaller());
+	}
+
+	@Test
+	public void testSingleWord() {
+		String query = "Fischmarkt";
+		SolrConfigMapping.Collection collectionConfig =
+				createTestCollectionConfig(Map.of("test.collection.resources", "u"));
+		CQLQueryParser.CQLQuery cql = (CQLQueryParser.CQLQuery) parser.parse("2.0", query);
+		SolrCqlAdapter adapter = new SolrCqlAdapter(diagnosticContext, createTestSruConfig(BASIC_CONFIG_PROPERTIES));
+		SolrQuery solrQuery = adapter.build(cql, collectionConfig);
+		assertEquals(collectionConfig.hitsField().q() + ":" + query, solrQuery.get("q"));
+	}
+
+	@Test
+	public void testAndWord() {
+		String query = "Fischmarkt AND Kutter";
+		SolrConfigMapping.Collection collectionConfig =
+				createTestCollectionConfig(Map.of("test.collection.resources", "u"));
+		CQLQueryParser.CQLQuery cql = (CQLQueryParser.CQLQuery) parser.parse("2.0", query);
+		SolrCqlAdapter adapter = new SolrCqlAdapter(diagnosticContext, createTestSruConfig(BASIC_CONFIG_PROPERTIES));
+		SolrQuery solrQuery = adapter.build(cql, collectionConfig);
+		assertEquals(
+				"( " + collectionConfig.hitsField().q() + ":Fischmarkt AND "
+						+ collectionConfig.hitsField().q() + ":Kutter )",
+				solrQuery.get("q"));
+	}
+
+	@Test
+	public void testOrWord() {
+		String query = "Fischmarkt OR Kutter";
+		SolrConfigMapping.Collection collectionConfig =
+				createTestCollectionConfig(Map.of("test.collection.resources", "u"));
+		CQLQueryParser.CQLQuery cql = (CQLQueryParser.CQLQuery) parser.parse("2.0", query);
+		SolrCqlAdapter adapter = new SolrCqlAdapter(diagnosticContext, createTestSruConfig(BASIC_CONFIG_PROPERTIES));
+		SolrQuery solrQuery = adapter.build(cql, collectionConfig);
+		assertEquals(
+				"( " + collectionConfig.hitsField().q() + ":Fischmarkt OR "
+						+ collectionConfig.hitsField().q() + ":Kutter )",
+				solrQuery.get("q"));
+	}
+
+	@Disabled
+	@Test
+	public void testSingleNotWord() {
+		String query = "NOT Fischmarkt";
+		SolrConfigMapping.Collection collectionConfig =
+				createTestCollectionConfig(Map.of("test.collection.resources", "u"));
+		CQLQueryParser.CQLQuery cql = (CQLQueryParser.CQLQuery) parser.parse("2.0", query);
+		SolrCqlAdapter adapter = new SolrCqlAdapter(diagnosticContext, createTestSruConfig(BASIC_CONFIG_PROPERTIES));
+		SolrQuery solrQuery = adapter.build(cql, collectionConfig);
+		assertEquals(collectionConfig.hitsField().q() + ":NOT " + query, solrQuery.get("q"));
+	}
+
+	@Test
+	public void testComplexWord() {
+		String query = "(Fischmarkt OR Kutter) AND Panzerkreuzer";
+		SolrConfigMapping.Collection collectionConfig =
+				createTestCollectionConfig(Map.of("test.collection.resources", "u"));
+		CQLQueryParser.CQLQuery cql = (CQLQueryParser.CQLQuery) parser.parse("2.0", query);
+		SolrCqlAdapter adapter = new SolrCqlAdapter(diagnosticContext, createTestSruConfig(BASIC_CONFIG_PROPERTIES));
+		SolrQuery solrQuery = adapter.build(cql, collectionConfig);
+		assertEquals(
+				"( ( " + collectionConfig.hitsField().q() + ":Fischmarkt OR "
+						+ collectionConfig.hitsField().q() + ":Kutter ) AND "
+						+ collectionConfig.hitsField().q() + ":Panzerkreuzer )",
+				solrQuery.get("q"));
+	}
+
+	@Test
+	public void testComplexNotWord() {
+		String query = "(Fischmarkt OR Kutter) AND NOT Panzerkreuzer";
+		SolrConfigMapping.Collection collectionConfig =
+				createTestCollectionConfig(Map.of("test.collection.resources", "u"));
+		CQLQueryParser.CQLQuery cql = (CQLQueryParser.CQLQuery) parser.parse("2.0", query);
+		SolrCqlAdapter adapter = new SolrCqlAdapter(diagnosticContext, createTestSruConfig(BASIC_CONFIG_PROPERTIES));
+		AtomicReference<SolrQuery> solrQuery = new AtomicReference<>();
+		assertDoesNotThrow(() -> solrQuery.set(adapter.build(cql, collectionConfig)));
+		assertEquals(
+				"( ( " + collectionConfig.hitsField().q() + ":Fischmarkt OR "
+						+ collectionConfig.hitsField().q() + ":Kutter ) AND "
+						+ collectionConfig.hitsField().q() + ":NOT Panzerkreuzer )",
+				solrQuery.get().get("q"));
+	}
+}
