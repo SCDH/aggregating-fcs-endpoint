@@ -47,7 +47,7 @@ public class SolrSearchRetrieveAdapter implements SearchRetrieveAdapter {
 
 	@Inject
 	@All
-	List<DataView<QueryResponse, SolrConfigMapping.Collection>> dataViews;
+	protected List<DataView<QueryResponse, SolrConfigMapping.Collection>> dataViews;
 
 	@Inject
 	@All

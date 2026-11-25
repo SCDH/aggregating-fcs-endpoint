@@ -37,12 +37,16 @@ public interface Configuration {
 	@ConfigMapping(prefix = "server")
 	interface Server {
 
+		@WithDefault("http://localhost")
 		String host();
 
+		@WithDefault("8080")
 		int port();
 
+		@WithDefault("443")
 		int sslPort();
 
+		@WithDefault("")
 		String database();
 	}
 
