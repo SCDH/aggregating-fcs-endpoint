@@ -30,7 +30,7 @@ public class SolrHitsTest extends TestBase {
 		NamedList<Object> responsePayload = new SimpleOrderedMap<>();
 		responsePayload.add("response", TestHelper.mockedDocs());
 		AtomicReference<SearchBatch> batch = new AtomicReference<>();
-		assertDoesNotThrow(() -> batch.set(dataview.toXml(new QueryResponse(responsePayload), collectionConfig)));
+		assertDoesNotThrow(() -> batch.set(dataview.toBatch(new QueryResponse(responsePayload), collectionConfig)));
 		assertEquals(1, batch.get().totalHits());
 		assertEquals(1, batch.get().records().size());
 		assertInstanceOf(RecordDefinition.class, batch.get().records().getFirst());
@@ -128,7 +128,7 @@ public class SolrHitsTest extends TestBase {
 		NamedList<Object> responsePayload = new SimpleOrderedMap<>();
 		responsePayload.add("response", new SolrDocumentList());
 		AtomicReference<SearchBatch> batch = new AtomicReference<>();
-		assertDoesNotThrow(() -> batch.set(dataview.toXml(new QueryResponse(responsePayload), collectionConfig)));
+		assertDoesNotThrow(() -> batch.set(dataview.toBatch(new QueryResponse(responsePayload), collectionConfig)));
 		assertEquals(0, batch.get().totalHits());
 		assertEquals(0, batch.get().records().size());
 	}

@@ -2,6 +2,7 @@ package de.ulbms.scdh.search.sru.adapter;
 
 import de.ulbms.scdh.search.sru.SearchBatch;
 import de.ulbms.scdh.search.sru.model.response.RecordDefinition;
+import java.util.List;
 
 /**
  * Conceptionally a {@link DataView}, in SRU also known as record schema, is the representation of a search item.<p/>
@@ -27,5 +28,13 @@ public interface DataView<T, P> {
 	/**
 	 * This does the actual transformation.
 	 */
-	SearchBatch toXml(T item, P configuration);
+	SearchBatch toBatch(T item, P configuration);
+
+	/**
+	 * This does the actual transformation.
+	 * @param item - the query response with all the matches
+	 * @param configuration - the backend configuration
+	 * @return a sequence of <code>&lt;sru:Record&gt;</code> elements
+	 */
+	List<RecordDefinition> toXml(T item, P configuration);
 }

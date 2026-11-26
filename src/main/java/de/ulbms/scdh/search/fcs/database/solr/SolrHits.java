@@ -54,7 +54,12 @@ public class SolrHits implements DataView<QueryResponse, SolrConfigMapping.Colle
 			new de.ulbms.scdh.search.fcs.model.hits.ObjectFactory();
 
 	@Override
-	public SearchBatch toXml(QueryResponse response, SolrConfigMapping.Collection configuration) {
+	public SearchBatch toBatch(QueryResponse response, SolrConfigMapping.Collection configuration) {
+		return new SearchBatch(null, response.getResults().getNumFound(), toXml(response, configuration));
+	}
+
+	@Override
+	public List<RecordDefinition> toXml(QueryResponse response, SolrConfigMapping.Collection configuration) {
 		SolrConfigMapping.Fields fields = configuration.hitsFields();
 		List<RecordDefinition> records = new ArrayList<>();
 		// Making a new marshaller from the JAXB Context is in-expensive. It's threadsafe to re-use it in a local loop.
@@ -109,7 +114,7 @@ public class SolrHits implements DataView<QueryResponse, SolrConfigMapping.Colle
 			r.getContent().add(fcsResourceFactory.createResource(resource));
 			record.setRecordData(r);
 		}
-		return new SearchBatch(null, response.getResults().getNumFound(), records);
+		return records;
 	}
 
 	private DataViewType mkDataView(String hit) {

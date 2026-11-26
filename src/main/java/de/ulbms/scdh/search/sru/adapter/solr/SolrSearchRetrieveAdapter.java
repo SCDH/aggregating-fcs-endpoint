@@ -104,7 +104,7 @@ public class SolrSearchRetrieveAdapter implements SearchRetrieveAdapter {
 				.emitOn(managedExecutor)
 				// read response and transform result
 				.map(QueryResponse::new)
-				.map(r -> dataView.toXml(r, target.config()))
+				.map(r -> dataView.toBatch(r, target.config()))
 				// to Multi for the sake of error handling: on error: zero items, no error: 1 item
 				.toMulti()
 				// diagnostics as side on failure
