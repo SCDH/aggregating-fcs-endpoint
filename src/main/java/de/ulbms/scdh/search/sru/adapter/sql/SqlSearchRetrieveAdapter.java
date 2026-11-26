@@ -1,0 +1,109 @@
+package de.ulbms.scdh.search.sru.adapter.sql;
+
+import de.ulbms.scdh.search.sru.SearchBatch;
+import de.ulbms.scdh.search.sru.adapter.DataView;
+import de.ulbms.scdh.search.sru.adapter.QueryBuilder;
+import de.ulbms.scdh.search.sru.adapter.SearchRetrieveAdapter;
+import de.ulbms.scdh.search.sru.model.response.RecordDefinition;
+import de.ulbms.scdh.search.sru.query.Query;
+import io.quarkus.arc.properties.IfBuildProperty;
+import io.smallrye.mutiny.Multi;
+import io.smallrye.mutiny.Uni;
+import io.vertx.mutiny.sqlclient.Row;
+import io.vertx.mutiny.sqlclient.RowSet;
+import io.vertx.mutiny.sqlclient.Tuple;
+import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.enterprise.inject.Instance;
+import jakarta.inject.Inject;
+import java.util.List;
+import java.util.Objects;
+
+/**
+ * The {@link SqlSearchRetrieveAdapter} fires requests to all configured SQL data sources in parallel and merges their
+ * responses back together again.
+ */
+@IfBuildProperty(name = "sru.sql.enabled", stringValue = "true")
+@ApplicationScoped
+public class SqlSearchRetrieveAdapter implements SearchRetrieveAdapter {
+
+	final SqlBackendRegistry backendRegistry;
+	final Instance<QueryBuilder<Query<?>, SqlQuerySpec, SqlConfigMapping.Backend>> queryBuilders;
+	final Instance<DataView<RowSet<Row>, SqlConfigMapping.Backend>> dataViews;
+
+	@Inject
+	public SqlSearchRetrieveAdapter(
+			SqlBackendRegistry backendRegistry,
+			Instance<QueryBuilder<Query<?>, SqlQuerySpec, SqlConfigMapping.Backend>> queryBuilders,
+			Instance<DataView<RowSet<Row>, SqlConfigMapping.Backend>> dataViews) {
+		this.backendRegistry = backendRegistry;
+		this.queryBuilders = queryBuilders;
+		this.dataViews = dataViews;
+	}
+
+	@Override
+	public Multi<SearchBatch> searchRetrieve(Query<?> query) {
+		return Multi.createFrom()
+				.iterable(backendRegistry.all())
+				.onItem()
+				.transformToMultiAndMerge(target -> executeSingle(query, target));
+	}
+
+	protected Multi<SearchBatch> executeSingle(Query<?> query, SqlBackendRegistry.SqlTarget target) {
+		SqlQuerySpec spec = getQueryBuilder(query).build(query, target.config());
+		Tuple tuple = Tuple.tuple(spec.parameters());
+
+		Long pageSite = 25L;
+		Long offset = 0L;
+
+		Uni<Long> countUni = target.pool()
+				.preparedQuery("SELECT COUNT(*) FROM "
+						+ target.config().basicSearch().table()
+						+ " WHERE " + spec.whereClause())
+				.execute(tuple)
+				.onItem()
+				.transform(rows -> rows.stream().iterator().hasNext()
+						? rows.stream().iterator().next().getLong(0)
+						: 0L);
+		Uni<List<RecordDefinition>> recordsUni = target.pool()
+				.preparedQuery("SELECT " + target.config().basicSearch().select() + " FROM "
+						+ target.config().basicSearch().table()
+						+ " WHERE " + spec.whereClause()
+						+ " LIMIT ? OFFSET ?")
+				.execute(tuple.addLong(pageSite).addLong(offset))
+				.onItem()
+				.transform(rows -> Objects.requireNonNull(getDataView()).toXml(rows, target.config()));
+
+		return Uni.combine()
+				.all()
+				.unis(countUni, recordsUni)
+				.asTuple()
+				.onItem()
+				.transform(t -> new SearchBatch(target.name(), t.getItem1(), t.getItem2()))
+				.toMulti();
+	}
+
+	protected final QueryBuilder<Query<?>, SqlQuerySpec, SqlConfigMapping.Backend> getQueryBuilder(Query<?> query) {
+		for (QueryBuilder<? extends Query<?>, SqlQuerySpec, SqlConfigMapping.Backend> queryBuilder : queryBuilders) {
+			if (query.getClass().isAssignableFrom(queryBuilder.fromClass())) {
+				return (QueryBuilder<Query<?>, SqlQuerySpec, SqlConfigMapping.Backend>) queryBuilder;
+			}
+		}
+		// not found!
+		return null;
+	}
+
+	protected final DataView<RowSet<Row>, SqlConfigMapping.Backend> getDataView() {
+		if (dataViews.isResolvable() && dataViews.stream().findFirst().isPresent()) {
+			return dataViews.stream().findFirst().get();
+		}
+		return null;
+	}
+
+	private Tuple appendPaging(Tuple baseParams, int limit, int offset) {
+		Tuple copy = Tuple.tuple();
+		for (int i = 0; i < baseParams.size(); i++) {
+			copy.addValue(baseParams.getValue(i));
+		}
+		return copy.addInteger(limit).addInteger(offset);
+	}
+}
