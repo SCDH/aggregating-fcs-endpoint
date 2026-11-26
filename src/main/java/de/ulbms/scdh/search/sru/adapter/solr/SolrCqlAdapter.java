@@ -88,8 +88,8 @@ public class SolrCqlAdapter implements QueryBuilder<CQLQueryParser.CQLQuery, Sol
 	 * @see <a href="https://github.com/saw-leipzig/lexfcs-endpoint/blob/main/lexfcs-solr-endpoint/src/main/java/de/saw_leipzig/textplus/webservices/fcs/lexfcs_solr_endpoint/query/CQLToSolrConverter.java">sources on GitHub</a>
 	 */
 	private void convertCQLtoSolrSingle(final CQLNode node, StringBuilder sb, SolrConfigMapping.Collection config) {
-		if (node instanceof CQLTermNode) {
-			final var tn = ((CQLTermNode) node);
+		if (node instanceof CQLTermNode tn) {
+			// final var tn = ((CQLTermNode) node);
 			if (tn.getIndex() != null && !"cql.serverChoice".equalsIgnoreCase(tn.getIndex())) {
 				addDiagnostic(
 						SRUConstants.SRU_CANNOT_PROCESS_QUERY_REASON_UNKNOWN,
@@ -117,21 +117,26 @@ public class SolrCqlAdapter implements QueryBuilder<CQLQueryParser.CQLQuery, Sol
 			//// sb.append("\\\""); // quotes for value_text:
 			//// sb.append("\""); // v=
 			//// sb.append("}"); // parent block query
-		} else if (node instanceof CQLOrNode || node instanceof CQLAndNode) {
-			final CQLBooleanNode bn = (CQLBooleanNode) node;
+		} else if (node instanceof CQLBooleanNode bn) {
 			if (!bn.getModifiers().isEmpty()) {
 				addDiagnostic(
 						SRUConstants.SRU_CANNOT_PROCESS_QUERY_REASON_UNKNOWN,
 						"Queries with queryType 'cql' do not support modifiers on '"
-								+ node.getClass().getSimpleName() + "' by this FCS Endpoint.",
+								+ node.getClass().getSimpleName() + "' by this FCS endpoint.",
 						config.resources());
 			}
 			sb.append("( ");
 			convertCQLtoSolrSingle(bn.getLeftOperand(), sb, config);
-			if (node instanceof CQLOrNode) {
-				sb.append(" OR ");
-			} else if (node instanceof CQLAndNode) {
-				sb.append(" AND ");
+			switch (node) {
+				case CQLOrNode n -> sb.append(" OR ");
+				case CQLAndNode n -> sb.append(" AND ");
+				case CQLNotNode n -> sb.append(" NOT ");
+				default ->
+					addDiagnostic(
+							SRUConstants.SRU_QUERY_FEATURE_UNSUPPORTED,
+							"Queries with queryType 'cql' do not support boolean operator '"
+									+ node.getClass().getSimpleName() + "' by this FCS endpoint",
+							config.resources());
 			}
 			convertCQLtoSolrSingle(bn.getRightOperand(), sb, config);
 			sb.append(" )");
