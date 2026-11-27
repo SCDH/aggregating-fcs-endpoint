@@ -1,12 +1,15 @@
 package de.ulbms.scdh.search.sru.adapter.sql;
 
+import de.ulbms.scdh.search.sru.SRUDiagnosticContext;
 import de.ulbms.scdh.search.sru.SearchBatch;
 import de.ulbms.scdh.search.sru.adapter.DataView;
 import de.ulbms.scdh.search.sru.adapter.QueryBuilder;
 import de.ulbms.scdh.search.sru.adapter.SearchRetrieveAdapter;
 import de.ulbms.scdh.search.sru.model.response.RecordDefinition;
 import de.ulbms.scdh.search.sru.query.Query;
+import eu.clarin.sru.server.SRUConstants;
 import io.quarkus.arc.properties.IfBuildProperty;
+import io.quarkus.logging.Log;
 import io.smallrye.mutiny.Multi;
 import io.smallrye.mutiny.Uni;
 import io.vertx.mutiny.sqlclient.Row;
@@ -17,6 +20,7 @@ import jakarta.enterprise.inject.Instance;
 import jakarta.inject.Inject;
 import java.util.List;
 import java.util.Objects;
+import org.jboss.logging.Logger;
 
 /**
  * The {@link SqlSearchRetrieveAdapter} fires requests to all configured SQL data sources in parallel and merges their
@@ -26,15 +30,20 @@ import java.util.Objects;
 @ApplicationScoped
 public class SqlSearchRetrieveAdapter implements SearchRetrieveAdapter {
 
+	private static final Logger LOG = Logger.getLogger(SqlSearchRetrieveAdapter.class);
+
+	final SRUDiagnosticContext diagnosticContext;
 	final SqlBackendRegistry backendRegistry;
-	final Instance<QueryBuilder<Query<?>, SqlQuerySpec, SqlConfigMapping.Backend>> queryBuilders;
+	final Instance<QueryBuilder<? extends Query<?>, SqlQuerySpec, SqlConfigMapping.Backend>> queryBuilders;
 	final Instance<DataView<RowSet<Row>, SqlConfigMapping.Backend>> dataViews;
 
 	@Inject
 	public SqlSearchRetrieveAdapter(
+			SRUDiagnosticContext diagnosticContext,
 			SqlBackendRegistry backendRegistry,
-			Instance<QueryBuilder<Query<?>, SqlQuerySpec, SqlConfigMapping.Backend>> queryBuilders,
+			Instance<QueryBuilder<? extends Query<?>, SqlQuerySpec, SqlConfigMapping.Backend>> queryBuilders,
 			Instance<DataView<RowSet<Row>, SqlConfigMapping.Backend>> dataViews) {
+		this.diagnosticContext = diagnosticContext;
 		this.backendRegistry = backendRegistry;
 		this.queryBuilders = queryBuilders;
 		this.dataViews = dataViews;
@@ -42,14 +51,27 @@ public class SqlSearchRetrieveAdapter implements SearchRetrieveAdapter {
 
 	@Override
 	public Multi<SearchBatch> searchRetrieve(Query<?> query) {
+		// get common query builder
+		QueryBuilder<Query<?>, SqlQuerySpec, SqlConfigMapping.Backend> queryBuilder = getQueryBuilder(query);
+		if (queryBuilder == null) {
+			LOG.errorf("bean lookup error: missing SQL QueryBuilder for %s", query.queryType());
+			diagnosticContext.add(
+					SRUConstants.SRU_CANNOT_PROCESS_QUERY_REASON_UNKNOWN,
+					"missing adapter for " + query.queryType() + " to SQL");
+			return Multi.createFrom().empty();
+		}
+		// fire requests in parallel
 		return Multi.createFrom()
 				.iterable(backendRegistry.all())
 				.onItem()
-				.transformToMultiAndMerge(target -> executeSingle(query, target));
+				.transformToMultiAndMerge(target -> executeSingle(query, target, queryBuilder));
 	}
 
-	protected Multi<SearchBatch> executeSingle(Query<?> query, SqlBackendRegistry.SqlTarget target) {
-		SqlQuerySpec spec = getQueryBuilder(query).build(query, target.config());
+	protected Multi<SearchBatch> executeSingle(
+			Query<?> query,
+			SqlBackendRegistry.SqlTarget target,
+			QueryBuilder<Query<?>, SqlQuerySpec, SqlConfigMapping.Backend> queryBuilder) {
+		SqlQuerySpec spec = queryBuilder.build(query, target.config());
 		Tuple tuple = Tuple.tuple(spec.parameters());
 
 		Long pageSite = 25L;
@@ -84,6 +106,7 @@ public class SqlSearchRetrieveAdapter implements SearchRetrieveAdapter {
 
 	protected final QueryBuilder<Query<?>, SqlQuerySpec, SqlConfigMapping.Backend> getQueryBuilder(Query<?> query) {
 		for (QueryBuilder<? extends Query<?>, SqlQuerySpec, SqlConfigMapping.Backend> queryBuilder : queryBuilders) {
+			Log.debugf("testing %s", queryBuilder.getClass().getSimpleName());
 			if (query.getClass().isAssignableFrom(queryBuilder.fromClass())) {
 				return (QueryBuilder<Query<?>, SqlQuerySpec, SqlConfigMapping.Backend>) queryBuilder;
 			}
