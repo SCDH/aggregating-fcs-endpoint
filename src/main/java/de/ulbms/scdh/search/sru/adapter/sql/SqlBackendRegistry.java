@@ -24,25 +24,25 @@ public class SqlBackendRegistry {
 
 	private static final Logger LOG = Logger.getLogger(SqlBackendRegistry.class);
 
-	public record SqlTarget(String name, Pool pool, SqlConfigMapping.Backend config) {}
+	public record SqlTarget<P extends Pool>(String name, P pool, SqlConfigMapping.Backend config) {}
 
-	final Map<String, SqlTarget> targetsByName = new HashMap<>();
+	final Map<String, SqlTarget<? extends Pool>> targetsByName = new HashMap<>();
 
 	@Inject
-	public SqlBackendRegistry(@Any InjectableInstance<Pool> pools, SqlConfigMapping config) {
-		for (InstanceHandle<Pool> handle : pools.handles()) {
+	public SqlBackendRegistry(@Any InjectableInstance<? extends Pool> pools, SqlConfigMapping config) {
+		for (InstanceHandle<? extends Pool> handle : pools.handles()) {
 			if (!handle.getBean().isActive()) {
 				continue;
 			}
 			resolveDatasourceName(handle).ifPresent(name -> {
 				SqlConfigMapping.Backend target = config.backends().get(name);
-				targetsByName.put(name, new SqlTarget(name, handle.get(), target));
+				targetsByName.put(name, new SqlTarget<>(name, handle.get(), target));
 				LOG.infof("SQL connector '%s': %s", name, handle.get());
 			});
 		}
 	}
 
-	private Optional<String> resolveDatasourceName(InstanceHandle<Pool> handle) {
+	private Optional<String> resolveDatasourceName(InstanceHandle<? extends Pool> handle) {
 		if (handle.getBean() == null) {
 			return Optional.empty();
 		}
@@ -54,14 +54,14 @@ public class SqlBackendRegistry {
 		return Optional.of("default");
 	}
 
-	public SqlTarget getTargetByName(String name) {
+	public SqlTarget<? extends Pool> getTargetByName(String name) {
 		if (targetsByName.containsKey(name)) {
 			return targetsByName.get(name);
 		}
 		return null;
 	}
 
-	public List<SqlTarget> all() {
+	public List<SqlTarget<? extends Pool>> all() {
 		return List.copyOf(targetsByName.values());
 	}
 }

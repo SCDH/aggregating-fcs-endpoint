@@ -12,6 +12,7 @@ import io.quarkus.arc.properties.IfBuildProperty;
 import io.quarkus.logging.Log;
 import io.smallrye.mutiny.Multi;
 import io.smallrye.mutiny.Uni;
+import io.vertx.mutiny.sqlclient.Pool;
 import io.vertx.mutiny.sqlclient.Row;
 import io.vertx.mutiny.sqlclient.RowSet;
 import io.vertx.mutiny.sqlclient.Tuple;
@@ -35,14 +36,14 @@ public class SqlSearchRetrieveAdapter implements SearchRetrieveAdapter {
 	final SRUDiagnosticContext diagnosticContext;
 	final SqlBackendRegistry backendRegistry;
 	final Instance<QueryBuilder<? extends Query<?>, SqlQuerySpec, SqlConfigMapping.Backend>> queryBuilders;
-	final Instance<DataView<RowSet<Row>, SqlConfigMapping.Backend>> dataViews;
+	final Instance<DataView<RowSet<? extends Row>, SqlConfigMapping.Backend>> dataViews;
 
 	@Inject
 	public SqlSearchRetrieveAdapter(
 			SRUDiagnosticContext diagnosticContext,
 			SqlBackendRegistry backendRegistry,
 			Instance<QueryBuilder<? extends Query<?>, SqlQuerySpec, SqlConfigMapping.Backend>> queryBuilders,
-			Instance<DataView<RowSet<Row>, SqlConfigMapping.Backend>> dataViews) {
+			Instance<DataView<RowSet<? extends Row>, SqlConfigMapping.Backend>> dataViews) {
 		this.diagnosticContext = diagnosticContext;
 		this.backendRegistry = backendRegistry;
 		this.queryBuilders = queryBuilders;
@@ -69,7 +70,7 @@ public class SqlSearchRetrieveAdapter implements SearchRetrieveAdapter {
 
 	protected Multi<SearchBatch> executeSingle(
 			Query<?> query,
-			SqlBackendRegistry.SqlTarget target,
+			SqlBackendRegistry.SqlTarget<? extends Pool> target,
 			QueryBuilder<Query<?>, SqlQuerySpec, SqlConfigMapping.Backend> queryBuilder) {
 		SqlQuerySpec spec = queryBuilder.build(query, target.config());
 		Tuple tuple = Tuple.tuple(spec.parameters());
