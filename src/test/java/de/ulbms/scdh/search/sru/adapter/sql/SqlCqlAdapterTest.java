@@ -36,7 +36,7 @@ public class SqlCqlAdapterTest extends TestBase {
 		SqlCqlAdapter adapter = new SqlCqlAdapter(diagnosticContext);
 		SqlQuerySpec spec = adapter.build(cql, config);
 		assertEquals("u LIKE ? ESCAPE '\\\\'", spec.whereClause());
-		assertEquals(List.of("%Fischmarkt\\%"), spec.parameters());
+		assertEquals(List.of("'%Fischmarkt%'"), spec.parameters());
 		assertEquals(2, spec.nextWildcard());
 	}
 
@@ -54,7 +54,7 @@ public class SqlCqlAdapterTest extends TestBase {
 		SqlCqlAdapter adapter = new SqlCqlAdapter(diagnosticContext);
 		SqlQuerySpec spec = adapter.build(cql, config);
 		assertEquals("(u LIKE ? ESCAPE '\\\\' AND u LIKE ? ESCAPE '\\\\')", spec.whereClause());
-		assertEquals(List.of("%Fischmarkt\\%", "%Kutter\\%"), spec.parameters());
+		assertEquals(List.of("'%Fischmarkt%'", "'%Kutter%'"), spec.parameters());
 		assertEquals(3, spec.nextWildcard());
 	}
 }

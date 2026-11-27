@@ -94,7 +94,7 @@ public class SqlCqlAdapter implements QueryBuilder<CQLQueryParser.CQLQuery, SqlQ
 					"Queries with queryType 'cql' do not support index/relation on '"
 							+ termNode.getClass().getSimpleName() + "' by this FCS Endpoint.");
 		}
-		params.add("%" + escapeLike(termNode.getTerm() + "%"));
+		params.add("'%" + escapeLike(termNode.getTerm()) + "%'");
 		sb.append(config.basicSearch().column() + " LIKE ");
 		sb.addWildcard();
 		sb.append(" ESCAPE '\\\\'");
