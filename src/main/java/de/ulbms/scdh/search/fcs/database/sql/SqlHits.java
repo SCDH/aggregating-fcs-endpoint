@@ -9,6 +9,7 @@ import io.vertx.mutiny.sqlclient.Row;
 import io.vertx.mutiny.sqlclient.RowSet;
 import jakarta.enterprise.context.ApplicationScoped;
 import java.util.List;
+import org.jboss.logging.Logger;
 
 /**
  * The {@link SqlHits} bean is a <code>application/x-clarin-fcs-hits+xml</code> {@link DataView} for
@@ -16,6 +17,9 @@ import java.util.List;
  * */
 @ApplicationScoped
 public class SqlHits implements DataView<RowSet<Row>, SqlConfigMapping.Backend> {
+
+	private static final Logger LOG = Logger.getLogger(SqlHits.class);
+
 	@Override
 	public String identifier() {
 		return Constants.NS_HITS;
@@ -33,8 +37,11 @@ public class SqlHits implements DataView<RowSet<Row>, SqlConfigMapping.Backend> 
 	}
 
 	@Override
-	public List<RecordDefinition> toXml(RowSet<Row> item, SqlConfigMapping.Backend configuration) {
-		// TODO
+	public List<RecordDefinition> toXml(RowSet<Row> rows, SqlConfigMapping.Backend configuration) {
+		LOG.debugf("transforming %s rows from SQL", rows.size());
+		for (var row : rows) {
+			LOG.debugf("row: %s", row.deepToString());
+		}
 		return List.of();
 	}
 }

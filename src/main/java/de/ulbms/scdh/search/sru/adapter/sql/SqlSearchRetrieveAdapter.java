@@ -73,28 +73,48 @@ public class SqlSearchRetrieveAdapter implements SearchRetrieveAdapter {
 			SqlBackendRegistry.SqlTarget<? extends Pool> target,
 			QueryBuilder<Query<?>, SqlQuerySpec, SqlConfigMapping.Backend> queryBuilder) {
 		SqlQuerySpec spec = queryBuilder.build(query, target.config());
-		Tuple tuple = Tuple.tuple(spec.parameters());
 
 		Long pageSite = 25L;
 		Long offset = 0L;
 
+		String countSql =
+				"SELECT COUNT(*) FROM " + target.config().basicSearch().table() + " WHERE " + spec.whereClause() + ";";
+		LOG.debugf(
+				"SQL for count query: %s  -- to be parameterized with: %s",
+				countSql, Tuple.tuple(spec.parameters()).deepToString());
 		Uni<Long> countUni = target.pool()
-				.preparedQuery("SELECT COUNT(*) FROM "
-						+ target.config().basicSearch().table()
-						+ " WHERE " + spec.whereClause())
-				.execute(tuple)
+				.preparedQuery(countSql)
+				.execute(Tuple.tuple(spec.parameters())) // <--- this emits a failure
 				.onItem()
-				.transform(rows -> rows.stream().iterator().hasNext()
-						? rows.stream().iterator().next().getLong(0)
-						: 0L);
+				.invoke(ignore -> LOG.debugf("instance of %s", ignore.getClass().getName()))
+				.onItem()
+				.transform(this::getCount)
+				.onFailure()
+				.invoke(e -> {
+					LOG.errorf("error in count query: %s", e.getMessage());
+				})
+				.onFailure()
+				.recoverWithItem(0L);
+
+		String recordSql = "SELECT " + target.config().basicSearch().select() + " FROM "
+				+ target.config().basicSearch().table()
+				+ " WHERE " + spec.whereClause()
+				+ " LIMIT ? OFFSET ? ;";
+		LOG.debugf(
+				"SQL for record query: %s  -- to be parametrized with: %s",
+				recordSql,
+				Tuple.tuple(spec.parameters()).addLong(pageSite).addLong(offset).deepToString());
 		Uni<List<RecordDefinition>> recordsUni = target.pool()
-				.preparedQuery("SELECT " + target.config().basicSearch().select() + " FROM "
-						+ target.config().basicSearch().table()
-						+ " WHERE " + spec.whereClause()
-						+ " LIMIT ? OFFSET ?")
-				.execute(tuple.addLong(pageSite).addLong(offset))
+				.preparedQuery(recordSql)
+				.execute(Tuple.tuple(spec.parameters()).addLong(pageSite).addLong(offset))
 				.onItem()
-				.transform(rows -> Objects.requireNonNull(getDataView()).toXml(rows, target.config()));
+				.transform(rows -> Objects.requireNonNull(getDataView()).toXml(rows, target.config()))
+				.onFailure()
+				.invoke(e -> {
+					LOG.errorf("error in records query: %s", e.getMessage());
+				})
+				.onFailure()
+				.recoverWithItem(List.of());
 
 		return Uni.combine()
 				.all()
@@ -116,7 +136,7 @@ public class SqlSearchRetrieveAdapter implements SearchRetrieveAdapter {
 		return null;
 	}
 
-	protected final DataView<RowSet<Row>, SqlConfigMapping.Backend> getDataView() {
+	protected final DataView<RowSet<? extends Row>, SqlConfigMapping.Backend> getDataView() {
 		if (dataViews.isResolvable() && dataViews.stream().findFirst().isPresent()) {
 			return dataViews.stream().findFirst().get();
 		}
@@ -129,5 +149,20 @@ public class SqlSearchRetrieveAdapter implements SearchRetrieveAdapter {
 			copy.addValue(baseParams.getValue(i));
 		}
 		return copy.addInteger(limit).addInteger(offset);
+	}
+
+	private Long getCount(RowSet<? extends Row> rows) {
+		// rows -> rows.stream().iterator().hasNext()
+		//						? rows.stream().iterator().next().getLong(0)
+		//						: 0L
+		LOG.debugf("count rows: %s", rows.size());
+		for (var row : rows) {
+			LOG.debugf("row class %s of size %s", row.getClass().getName(), row.size());
+			LOG.debugf("value here %s", row.get(Long.class, 0));
+			if (row.size() > 0) {
+				return row.get(Long.class, 0);
+			}
+		}
+		return 0L;
 	}
 }
