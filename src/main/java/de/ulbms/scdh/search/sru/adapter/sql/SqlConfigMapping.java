@@ -15,6 +15,11 @@ public interface SqlConfigMapping {
 		SearchSpec basicSearch();
 
 		/**
+		 * A specification of column names for the Hits dataview
+		 */
+		HitsSpec hitsSpec();
+
+		/**
 		 * The wildcard character in a prepared SQL query. This depends on the backend. <code>?</code> in mysql and
 		 * <code>$1</code> and <code>$2</code> etc. in PostgreSQL.
 		 */
@@ -49,5 +54,20 @@ public interface SqlConfigMapping {
 		 * column name in WHERE clause
 		 */
 		String column();
+	}
+
+	/**
+	 * Names of columns for the Hits dataview.
+	 */
+	interface HitsSpec {
+
+		@WithDefault("pid")
+		String pid();
+
+		@WithDefault("ref")
+		String ref();
+
+		@WithDefault("text")
+		String text();
 	}
 }

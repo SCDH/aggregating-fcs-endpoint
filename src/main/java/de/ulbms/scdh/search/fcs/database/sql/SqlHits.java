@@ -48,6 +48,7 @@ public class SqlHits implements DataView<RowSet<Row>, SqlConfigMapping.Backend> 
 	@Override
 	public List<RecordDefinition> toXml(RowSet<Row> rows, SqlConfigMapping.Backend configuration) {
 		LOG.debugf("transforming %s rows from SQL", rows.size());
+		SqlConfigMapping.HitsSpec hitsSpec = configuration.hitsSpec();
 		List<RecordDefinition> records = new ArrayList<>();
 		for (var row : rows) {
 			LOG.debugf("row: %s", row.deepToString());
@@ -55,10 +56,10 @@ public class SqlHits implements DataView<RowSet<Row>, SqlConfigMapping.Backend> 
 			records.add(record);
 			record.setRecordSchema(Constants.CLARIN_FCS_RECORD_SCHEMA);
 			record.setRecordXMLEscaping(RecordXMLEscapingDefinition.XML);
-			String pid = row.getString("pid");
+			String pid = row.getString(hitsSpec.pid());
 			ResourceType resource = new ResourceType();
 			resource.setPid(pid);
-			resource.setRef(row.getString("ref"));
+			resource.setRef(row.getString(hitsSpec.ref()));
 			ResourceType.ResourceFragment fragment = new ResourceType.ResourceFragment();
 			resource.getResourceFragment().add(fragment);
 
@@ -66,7 +67,7 @@ public class SqlHits implements DataView<RowSet<Row>, SqlConfigMapping.Backend> 
 			fragment.getDataView().add(dataView);
 			dataView.setType(Constants.MIMETYPE_HITS);
 			Result result = new Result();
-			result.getContent().add(row.getString("text"));
+			result.getContent().add(row.getString(hitsSpec.text()));
 			dataView.setAny(result);
 
 			StringOrXmlFragmentDefinition r = new StringOrXmlFragmentDefinition();
