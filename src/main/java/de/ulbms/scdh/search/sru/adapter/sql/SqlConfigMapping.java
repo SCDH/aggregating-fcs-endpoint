@@ -3,6 +3,7 @@ package de.ulbms.scdh.search.sru.adapter.sql;
 import io.smallrye.config.ConfigMapping;
 import io.smallrye.config.WithDefault;
 import java.util.Map;
+import java.util.Optional;
 
 @ConfigMapping(prefix = "sql")
 public interface SqlConfigMapping {
@@ -11,7 +12,7 @@ public interface SqlConfigMapping {
 
 	interface Backend {
 
-		ColumnSpec basicSearch();
+		SearchSpec basicSearch();
 
 		/**
 		 * The wildcard character in a prepared SQL query. This depends on the backend. <code>?</code> in mysql and
@@ -27,7 +28,12 @@ public interface SqlConfigMapping {
 		boolean wildcardsNumbered();
 	}
 
-	interface ColumnSpec {
+	interface SearchSpec {
+
+		/**
+		 * CTE in front of SELECT
+		 */
+		Optional<String> cte();
 
 		/**
 		 * table name or JOIN
