@@ -1,7 +1,7 @@
 CREATE TABLE resources (
     id INT PRIMARY KEY,
     pid VARCHAR(255) NOT NULL,
-    landing_page_uri VARCHAR(255) NOT NULL,
+    ref VARCHAR(255) NOT NULL,
     title TEXT,
     description TEXT,
     institution TEXT,
