@@ -55,7 +55,7 @@ public class SolrHits implements DataView<QueryResponse, SolrConfigMapping.Colle
 
 	@Override
 	public SearchBatch toBatch(QueryResponse response, SolrConfigMapping.Collection configuration) {
-		return new SearchBatch(null, response.getResults().getNumFound(), toXml(response, configuration));
+		return new SearchBatch("solr", response.getResults().getNumFound(), toXml(response, configuration));
 	}
 
 	@Override
