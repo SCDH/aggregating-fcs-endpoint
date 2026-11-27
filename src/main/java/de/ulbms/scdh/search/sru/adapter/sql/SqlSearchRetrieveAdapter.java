@@ -79,14 +79,10 @@ public class SqlSearchRetrieveAdapter implements SearchRetrieveAdapter {
 
 		String countSql =
 				"SELECT COUNT(*) FROM " + target.config().basicSearch().table() + " WHERE " + spec.whereClause() + ";";
-		LOG.debugf(
-				"SQL for count query: %s  -- to be parameterized with: %s",
-				countSql, Tuple.tuple(spec.parameters()).deepToString());
+		LOG.debugf("SQL for count query: %s  -- to be parameterized with: %s", countSql);
 		Uni<Long> countUni = target.pool()
-				.preparedQuery(countSql)
-				.execute(Tuple.tuple(spec.parameters())) // <--- this emits a failure
-				.onItem()
-				.invoke(ignore -> LOG.debugf("instance of %s", ignore.getClass().getName()))
+				.query(countSql)
+				.execute()
 				.onItem()
 				.transform(this::getCount)
 				.onFailure()
@@ -99,14 +95,11 @@ public class SqlSearchRetrieveAdapter implements SearchRetrieveAdapter {
 		String recordSql = "SELECT " + target.config().basicSearch().select() + " FROM "
 				+ target.config().basicSearch().table()
 				+ " WHERE " + spec.whereClause()
-				+ " LIMIT ? OFFSET ? ;";
-		LOG.debugf(
-				"SQL for record query: %s  -- to be parametrized with: %s",
-				recordSql,
-				Tuple.tuple(spec.parameters()).addLong(pageSite).addLong(offset).deepToString());
+				+ " LIMIT " + pageSite + " OFFSET " + offset + " ;";
+		LOG.debugf("SQL for record query: %s  -- to be parametrized with: %s", recordSql);
 		Uni<List<RecordDefinition>> recordsUni = target.pool()
-				.preparedQuery(recordSql)
-				.execute(Tuple.tuple(spec.parameters()).addLong(pageSite).addLong(offset))
+				.query(recordSql)
+				.execute()
 				.onItem()
 				.transform(rows -> Objects.requireNonNull(getDataView()).toXml(rows, target.config()))
 				.onFailure()

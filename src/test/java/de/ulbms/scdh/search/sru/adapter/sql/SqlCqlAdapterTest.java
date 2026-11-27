@@ -6,7 +6,6 @@ import de.ulbms.scdh.search.sru.JAXBHelper;
 import de.ulbms.scdh.search.sru.SRUDiagnosticContext;
 import de.ulbms.scdh.search.sru.query.CQLQueryParser;
 import jakarta.xml.bind.JAXBException;
-import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -35,9 +34,7 @@ public class SqlCqlAdapterTest extends TestBase {
 				" yet "));
 		SqlCqlAdapter adapter = new SqlCqlAdapter(diagnosticContext);
 		SqlQuerySpec spec = adapter.build(cql, config);
-		assertEquals("u LIKE ? ESCAPE '\\\\'", spec.whereClause());
-		assertEquals(List.of("'%Fischmarkt%'"), spec.parameters());
-		assertEquals(2, spec.nextWildcard());
+		assertEquals("u LIKE '%Fischmarkt%' ESCAPE '\\\\'", spec.whereClause());
 	}
 
 	@Test
@@ -53,8 +50,6 @@ public class SqlCqlAdapterTest extends TestBase {
 				" yet "));
 		SqlCqlAdapter adapter = new SqlCqlAdapter(diagnosticContext);
 		SqlQuerySpec spec = adapter.build(cql, config);
-		assertEquals("(u LIKE ? ESCAPE '\\\\' AND u LIKE ? ESCAPE '\\\\')", spec.whereClause());
-		assertEquals(List.of("'%Fischmarkt%'", "'%Kutter%'"), spec.parameters());
-		assertEquals(3, spec.nextWildcard());
+		assertEquals("(u LIKE '%Fischmarkt%' ESCAPE '\\\\' AND u LIKE '%Kutter%' ESCAPE '\\\\')", spec.whereClause());
 	}
 }

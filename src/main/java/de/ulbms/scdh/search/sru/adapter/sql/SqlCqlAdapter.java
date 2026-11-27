@@ -6,8 +6,6 @@ import de.ulbms.scdh.search.sru.query.CQLQueryParser;
 import eu.clarin.sru.server.SRUConstants;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.regex.Pattern;
 import org.z3950.zing.cql.*;
 
@@ -46,13 +44,12 @@ public class SqlCqlAdapter implements QueryBuilder<CQLQueryParser.CQLQuery, SqlQ
 
 	@Override
 	public SqlQuerySpec build(CQLQueryParser.CQLQuery cqlQuery, SqlConfigMapping.Backend configuration) {
-		List<Object> params = new ArrayList<>();
 		SqlQueryWriter sb = SqlQueryWriter.fromConfig(configuration);
-		renderNode(cqlQuery.parsedQuery(), configuration, params, sb);
-		return new SqlQuerySpec(sb.out(), params, sb.nextWildcardNumber());
+		renderNode(cqlQuery.parsedQuery(), configuration, sb);
+		return new SqlQuerySpec(sb.out(), sb.nextWildcardNumber());
 	}
 
-	private void renderNode(CQLNode node, SqlConfigMapping.Backend config, List<Object> params, SqlQueryWriter sb) {
+	private void renderNode(CQLNode node, SqlConfigMapping.Backend config, SqlQueryWriter sb) {
 		switch (node) {
 			case null -> sb.append("1 = 1");
 			case CQLBooleanNode boolNode -> {
@@ -63,7 +60,7 @@ public class SqlCqlAdapter implements QueryBuilder<CQLQueryParser.CQLQuery, SqlQ
 									+ node.getClass().getSimpleName() + "' by this FCS endpoint.");
 				}
 				sb.append("(");
-				renderNode(boolNode.getLeftOperand(), config, params, sb);
+				renderNode(boolNode.getLeftOperand(), config, sb);
 				switch (boolNode) {
 					case CQLAndNode ignored -> sb.append(" AND ");
 					case CQLOrNode ignored -> sb.append(" OR ");
@@ -76,27 +73,27 @@ public class SqlCqlAdapter implements QueryBuilder<CQLQueryParser.CQLQuery, SqlQ
 						throw new IllegalArgumentException();
 					}
 				}
-				renderNode(boolNode.getRightOperand(), config, params, sb);
+				renderNode(boolNode.getRightOperand(), config, sb);
 				sb.append(")");
 			}
-			case CQLTermNode termNode -> renderTerm(termNode, config, params, sb);
+			case CQLTermNode termNode -> renderTerm(termNode, config, sb);
 			default ->
 				throw new IllegalArgumentException(
 						"Unsupported CQL AST node: " + node.getClass().getName());
 		}
 	}
 
-	protected void renderTerm(
-			CQLTermNode termNode, SqlConfigMapping.Backend config, List<Object> params, SqlQueryWriter sb) {
+	protected void renderTerm(CQLTermNode termNode, SqlConfigMapping.Backend config, SqlQueryWriter sb) {
 		if (termNode.getIndex() != null && !"cql.serverChoice".equalsIgnoreCase(termNode.getIndex())) {
 			diagnosticContext.add(
 					SRUConstants.SRU_CANNOT_PROCESS_QUERY_REASON_UNKNOWN,
 					"Queries with queryType 'cql' do not support index/relation on '"
 							+ termNode.getClass().getSimpleName() + "' by this FCS Endpoint.");
 		}
-		params.add("'%" + escapeLike(termNode.getTerm()) + "%'");
 		sb.append(config.basicSearch().column() + " LIKE ");
-		sb.addWildcard();
+		// params.add("'%" + escapeLike(termNode.getTerm()) + "%'");
+		// sb.addWildcard();
+		sb.append("'%" + escapeLike(termNode.getTerm()) + "%'");
 		sb.append(" ESCAPE '\\\\'");
 	}
 
