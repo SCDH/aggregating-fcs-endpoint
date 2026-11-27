@@ -13,6 +13,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import org.jboss.logging.Logger;
 
 /**
  * The {@link SqlBackendRegistry} manages connection pools to all the configured SQL backends.
@@ -20,6 +21,8 @@ import java.util.Optional;
 @Startup
 @ApplicationScoped
 public class SqlBackendRegistry {
+
+	private static final Logger LOG = Logger.getLogger(SqlBackendRegistry.class);
 
 	public record SqlTarget(String name, Pool pool, SqlConfigMapping.Backend config) {}
 
@@ -34,6 +37,7 @@ public class SqlBackendRegistry {
 			resolveDatasourceName(handle).ifPresent(name -> {
 				SqlConfigMapping.Backend target = config.backends().get(name);
 				targetsByName.put(name, new SqlTarget(name, handle.get(), target));
+				LOG.infof("SQL connector '%s': %s", name, handle.get());
 			});
 		}
 	}
