@@ -79,7 +79,7 @@ public class SqlSearchRetrieveAdapter implements SearchRetrieveAdapter {
 
 		String countSql =
 				"SELECT COUNT(*) FROM " + target.config().basicSearch().table() + " WHERE " + spec.whereClause() + ";";
-		LOG.debugf("SQL for count query: %s  -- to be parameterized with: %s", countSql);
+		LOG.debugf("SQL for count query in %s datasource: %s", target.name(), countSql);
 		Uni<Long> countUni = target.pool()
 				.query(countSql)
 				.execute()
@@ -96,7 +96,7 @@ public class SqlSearchRetrieveAdapter implements SearchRetrieveAdapter {
 				+ target.config().basicSearch().table()
 				+ " WHERE " + spec.whereClause()
 				+ " LIMIT " + pageSite + " OFFSET " + offset + " ;";
-		LOG.debugf("SQL for record query: %s  -- to be parametrized with: %s", recordSql);
+		LOG.debugf("SQL for record query in %s datasource: %s", target.name(), recordSql);
 		Uni<List<RecordDefinition>> recordsUni = target.pool()
 				.query(recordSql)
 				.execute()
@@ -144,14 +144,11 @@ public class SqlSearchRetrieveAdapter implements SearchRetrieveAdapter {
 		return copy.addInteger(limit).addInteger(offset);
 	}
 
+	/**
+	 * Transforms the SQL response of the count query to a long integer.
+	 */
 	private Long getCount(RowSet<? extends Row> rows) {
-		// rows -> rows.stream().iterator().hasNext()
-		//						? rows.stream().iterator().next().getLong(0)
-		//						: 0L
-		LOG.debugf("count rows: %s", rows.size());
 		for (var row : rows) {
-			LOG.debugf("row class %s of size %s", row.getClass().getName(), row.size());
-			LOG.debugf("value here %s", row.get(Long.class, 0));
 			if (row.size() > 0) {
 				return row.get(Long.class, 0);
 			}
