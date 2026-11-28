@@ -1,4 +1,4 @@
-package de.ulbms.scdh.search.fcs.database;
+package de.ulbms.scdh.search.fcs.adapter;
 
 import io.smallrye.config.ConfigMapping;
 import java.util.Map;

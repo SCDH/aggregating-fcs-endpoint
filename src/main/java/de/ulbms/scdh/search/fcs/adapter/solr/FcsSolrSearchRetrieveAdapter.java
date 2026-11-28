@@ -1,4 +1,4 @@
-package de.ulbms.scdh.search.fcs.database.solr;
+package de.ulbms.scdh.search.fcs.adapter.solr;
 
 import de.ulbms.scdh.search.sru.adapter.solr.SolrClientRegistry;
 import de.ulbms.scdh.search.sru.adapter.solr.SolrSearchRetrieveAdapter;

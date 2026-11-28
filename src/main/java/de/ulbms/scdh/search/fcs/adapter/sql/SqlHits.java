@@ -1,4 +1,4 @@
-package de.ulbms.scdh.search.fcs.database.sql;
+package de.ulbms.scdh.search.fcs.adapter.sql;
 
 import de.ulbms.scdh.search.fcs.model.hits.Result;
 import de.ulbms.scdh.search.fcs.model.resource.DataViewType;

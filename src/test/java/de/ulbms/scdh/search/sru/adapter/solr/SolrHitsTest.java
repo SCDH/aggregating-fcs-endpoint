@@ -2,7 +2,7 @@ package de.ulbms.scdh.search.sru.adapter.solr;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import de.ulbms.scdh.search.fcs.database.solr.SolrHits;
+import de.ulbms.scdh.search.fcs.adapter.solr.SolrHits;
 import de.ulbms.scdh.search.fcs.model.resource.DataViewType;
 import de.ulbms.scdh.search.fcs.model.resource.ResourceType;
 import de.ulbms.scdh.search.sru.JAXBHelper;

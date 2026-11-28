@@ -5,7 +5,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
-import de.ulbms.scdh.search.fcs.database.solr.SolrHits;
+import de.ulbms.scdh.search.fcs.adapter.solr.SolrHits;
 import de.ulbms.scdh.search.sru.Configuration;
 import de.ulbms.scdh.search.sru.SRUDiagnosticContext;
 import de.ulbms.scdh.search.sru.SearchBatch;

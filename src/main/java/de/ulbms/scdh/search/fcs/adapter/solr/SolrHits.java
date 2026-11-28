@@ -1,4 +1,4 @@
-package de.ulbms.scdh.search.fcs.database.solr;
+package de.ulbms.scdh.search.fcs.adapter.solr;
 
 import de.ulbms.scdh.search.fcs.model.hits.Result;
 import de.ulbms.scdh.search.fcs.model.resource.DataViewType;

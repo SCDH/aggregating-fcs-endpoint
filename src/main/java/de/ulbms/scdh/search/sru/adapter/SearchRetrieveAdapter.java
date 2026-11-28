@@ -25,7 +25,7 @@ import io.smallrye.mutiny.Multi;
  * Some protocol extensions require additional parameters for processing a request, e.g. FCS' <code>x-fcs-context</code>.
  * Such parameters do not need to be passed into the <code>asyncSearchBasic</code> method. Instead, they can be
  * propagated to an implementor by injecting {@link jakarta.ws.rs.core.UriInfo} or similar techniques. See
- * {@link de.ulbms.scdh.search.fcs.database.solr.FcsSolrSearchRetrieveAdapter} for an example.<p/>
+ * {@link de.ulbms.scdh.search.fcs.adapter.solr.FcsSolrSearchRetrieveAdapter} for an example.<p/>
  *
  * Adding a new backend type requires implementing this interface at minimum. It's not obligatory to make use of the
  * other interfaces for {@link QueryBuilder} and {@link DataView}, but it can help structuring code.

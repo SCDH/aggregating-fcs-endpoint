@@ -1,4 +1,4 @@
-package de.ulbms.scdh.search.fcs.database;
+package de.ulbms.scdh.search.fcs.adapter;
 
 import de.ulbms.scdh.search.fcs.model.endpoint.Resource;
 import io.smallrye.mutiny.Multi;

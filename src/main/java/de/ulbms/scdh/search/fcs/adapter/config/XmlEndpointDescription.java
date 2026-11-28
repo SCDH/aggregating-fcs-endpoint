@@ -1,6 +1,6 @@
-package de.ulbms.scdh.search.fcs.database.config;
+package de.ulbms.scdh.search.fcs.adapter.config;
 
-import de.ulbms.scdh.search.fcs.database.EndpointDescriptionProvider;
+import de.ulbms.scdh.search.fcs.adapter.EndpointDescriptionProvider;
 import de.ulbms.scdh.search.fcs.model.endpoint.EndpointDescription;
 import de.ulbms.scdh.search.fcs.model.endpoint.Resource;
 import io.quarkus.runtime.Startup;
