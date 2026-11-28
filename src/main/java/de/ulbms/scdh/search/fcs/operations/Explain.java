@@ -1,5 +1,6 @@
 package de.ulbms.scdh.search.fcs.operations;
 
+import de.ulbms.scdh.search.fcs.ResourceBackendMapping;
 import de.ulbms.scdh.search.fcs.adapter.EndpointDescriptionProvider;
 import de.ulbms.scdh.search.fcs.model.endpoint.EndpointDescription;
 import de.ulbms.scdh.search.fcs.model.endpoint.Resource;
@@ -7,25 +8,26 @@ import de.ulbms.scdh.search.fcs.model.endpoint.Resources;
 import de.ulbms.scdh.search.sru.model.response.ExplainResponseDefinition;
 import de.ulbms.scdh.search.sru.model.response.ExtensionDefinition;
 import de.ulbms.scdh.search.sru.model.response.ObjectFactory;
-import io.quarkus.arc.All;
 import io.smallrye.mutiny.Multi;
 import io.smallrye.mutiny.Uni;
-import jakarta.enterprise.context.RequestScoped;
+import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.enterprise.inject.Any;
+import jakarta.enterprise.inject.Instance;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.core.Request;
 import jakarta.xml.bind.JAXBElement;
-import java.util.List;
+import java.util.*;
 
 /**
  * A bean for making the explain SRU response with the nested <code>ed:EndpointDescription</code> element if the
  * <code>x-fcs-endpoint-description</code> request parameter is set to <code>true</code>.
  */
-@RequestScoped
+@ApplicationScoped
 public class Explain extends de.ulbms.scdh.search.sru.operations.Explain {
 
+	@Any
 	@Inject
-	@All
-	protected List<EndpointDescriptionProvider> endpointDescriptionProviders;
+	protected Instance<EndpointDescriptionProvider> endpointDescriptionProviders;
 
 	ObjectFactory responseObjectFactory = new ObjectFactory();
 
@@ -36,17 +38,36 @@ public class Explain extends de.ulbms.scdh.search.sru.operations.Explain {
 		if (!fcsDescription) {
 			return super.explainAsync(request);
 		}
+		return getBackendMap().map(resourceBackendMapping -> toXml(resourceBackendMapping.resources(), request));
+	}
+
+	/**
+	 * This collects all the endpoint descriptions from the backends and returns them in an immutable record capable of
+	 * mapping resources to backends and gathering the resources for the <code>explain</code> operation.
+	 */
+	public Uni<ResourceBackendMapping> getBackendMap() {
 		return Multi.createFrom()
 				.iterable(endpointDescriptionProviders)
 				.onItem()
 				.transformToMultiAndMerge(provider -> provider.getAsync())
 				.collect()
 				.asList()
-				.map(results -> results.stream()
-						.map(result -> (List<Resource>) result)
-						.flatMap(List::stream)
-						.toList())
-				.map(resources -> toXml(resources, request));
+				.map(batches -> {
+					Map<String, String> recordsByBackend = new HashMap<>();
+					List<Resource> resources = new ArrayList<>();
+					Map<String, Throwable> errors = new HashMap<>();
+					for (var batch : batches) {
+						for (var pid : batch.pids()) {
+							recordsByBackend.put(pid, batch.backend());
+						}
+						resources.addAll(batch.resources());
+						if (batch.error().isPresent()) {
+							errors.put(batch.backend(), batch.error().get());
+						}
+					}
+					return new ResourceBackendMapping(
+							Map.copyOf(recordsByBackend), List.copyOf(resources), Map.copyOf(errors));
+				});
 	}
 
 	public Multi<JAXBElement<ExplainResponseDefinition>> stream(Request request, boolean fcsDescription) {
@@ -57,7 +78,7 @@ public class Explain extends de.ulbms.scdh.search.sru.operations.Explain {
 				.iterable(endpointDescriptionProviders)
 				.onItem()
 				.transformToMultiAndMerge(provider -> provider.getAsync())
-				.map(results -> results.stream()
+				.map(results -> results.resources().stream()
 						.map(result -> (List<Resource>) result)
 						.flatMap(List::stream)
 						.toList())

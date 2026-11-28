@@ -59,9 +59,10 @@ public class SolrSearchRetrieveAdapterTest extends TestBase {
 	@Test
 	void testSearch() throws Exception {
 		collectionConfig = createTestCollectionConfig(Map.of("test.collection.resources", "collection"));
+		String clientName = "solr";
 		// construct real ResourceTarget from mocks
 		SolrClientRegistry.ResourceTarget resourceTarget =
-				new SolrClientRegistry.ResourceTarget(client, collectionConfig);
+				new SolrClientRegistry.ResourceTarget(client, collectionConfig, clientName);
 		// define registry behavior
 		when(clientRegistry.getEndpointDescriptionSources()).thenReturn(List.of(resourceTarget));
 

@@ -1,6 +1,7 @@
 package de.ulbms.scdh.search.fcs.adapter.solr;
 
 import de.ulbms.scdh.search.fcs.adapter.EndpointDescriptionProvider;
+import de.ulbms.scdh.search.fcs.adapter.ExplainBatch;
 import de.ulbms.scdh.search.fcs.model.endpoint.*;
 import de.ulbms.scdh.search.sru.SRUDiagnosticContext;
 import de.ulbms.scdh.search.sru.adapter.solr.SolrClientRegistry;
@@ -9,10 +10,9 @@ import de.ulbms.scdh.search.sru.adapter.solr.SolrDiagnosticMapper;
 import de.ulbms.scdh.search.sru.model.diagnostic.DiagnosticComplexType;
 import io.smallrye.mutiny.Multi;
 import io.smallrye.mutiny.Uni;
-import jakarta.enterprise.context.RequestScoped;
+import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
-import java.util.Collection;
-import java.util.List;
+import java.util.*;
 import javax.naming.InterruptedNamingException;
 import org.apache.solr.client.solrj.request.QueryRequest;
 import org.apache.solr.client.solrj.request.SolrQuery;
@@ -24,7 +24,7 @@ import org.jboss.logging.Logger;
 /**
  * This is an {@link EndpointDescriptionProvider} accumulates the resource metadata from the Solr backend.
  */
-@RequestScoped
+@ApplicationScoped
 public class SolrEndpointDescription implements EndpointDescriptionProvider {
 
 	private static final Logger LOG = Logger.getLogger(InterruptedNamingException.class);
@@ -44,7 +44,10 @@ public class SolrEndpointDescription implements EndpointDescriptionProvider {
 	ObjectFactory endpointDescriptionObjectFactory = new ObjectFactory();
 
 	@Override
-	public Multi<List<Resource>> getAsync() {
+	public Multi<ExplainBatch> getAsync() {
+		LOG.debugf(
+				"getting endpoint descriptions from %s Solr backends",
+				clients.getEndpointDescriptionSources().size());
 		return Multi.createFrom()
 				.iterable(clients.getEndpointDescriptionSources())
 				// starts in parallel a Uni pipeline for each resource target
@@ -52,7 +55,7 @@ public class SolrEndpointDescription implements EndpointDescriptionProvider {
 				.transformToUniAndMerge(this::executeSingle);
 	}
 
-	private Uni<List<Resource>> executeSingle(SolrClientRegistry.ResourceTarget target) {
+	private Uni<ExplainBatch> executeSingle(SolrClientRegistry.ResourceTarget target) {
 		QueryRequest request = new QueryRequest(
 				getSolrQuery(target.config().endpointDescription().query()));
 		return Uni.createFrom()
@@ -60,23 +63,26 @@ public class SolrEndpointDescription implements EndpointDescriptionProvider {
 						target.client().requestAsync(request, target.config().name()))
 				.emitOn(managedExecutor)
 				.map(QueryResponse::new)
-				.map(r -> transformResponse(r, target.config()))
+				.map(r -> transformResponse(r, target))
 				.onFailure()
 				.recoverWithItem(e -> {
 					target.config().resources().forEach(resourceId -> {
 						diagnosticContext.add(diagnosticMapper.map(resourceId, e));
 					});
-					return List.of();
+					return new ExplainBatch(target.name(), Set.of(), List.of(), Optional.of(e));
 				});
 	}
 
-	protected List<Resource> transformResponse(QueryResponse response, SolrConfigMapping.Collection collection) {
-		SolrConfigMapping.Fields fields = collection.endpointDescriptionFields();
-		SolrConfigMapping.EndpointDescription config = collection.endpointDescription();
-		return response.getResults().stream()
+	protected ExplainBatch transformResponse(QueryResponse response, SolrClientRegistry.ResourceTarget target) {
+		SolrConfigMapping.Fields fields = target.config().endpointDescriptionFields();
+		SolrConfigMapping.EndpointDescription config = target.config().endpointDescription();
+		Set<String> pids = new HashSet<>();
+		LOG.debugf("found &s resources on backend %s", response.getResults().getNumFound(), target.name());
+		List<Resource> resources = response.getResults().stream()
 				.map(doc -> {
 					Resource resource = endpointDescriptionObjectFactory.createResource();
 					String pid = (String) doc.getFieldValue(fields.pidField());
+					pids.add(pid);
 					resource.setPid(pid);
 					resource.setLandingPageURI((String) doc.getFieldValue(fields.landingPageUri()));
 					Resource.Languages languages = new Resource.Languages();
@@ -123,6 +129,7 @@ public class SolrEndpointDescription implements EndpointDescriptionProvider {
 					return resource;
 				})
 				.toList();
+		return new ExplainBatch(target.name(), pids, resources, Optional.empty());
 	}
 
 	public SolrQuery getSolrQuery(SolrConfigMapping.Query config) {

@@ -18,7 +18,15 @@ public class SolrClientRegistry {
 
 	private static final Logger LOG = Logger.getLogger(SolrClientRegistry.class);
 
-	public record ResourceTarget(HttpSolrClient client, SolrConfigMapping.Collection config) {}
+	public static final String NAME_PREFIX = "solr-";
+
+	/**
+	 * A {@link ResourceTarget} is an immutable container bundling a Solr client, a configuration and a unique internal name.
+	 * @param client - the Solr client
+	 * @param config - the configuration bound to this Solr client
+	 * @param name - the unique name of the Solr client as used in the configuration
+	 */
+	public record ResourceTarget(HttpSolrClient client, SolrConfigMapping.Collection config, String name) {}
 	;
 
 	// one real clients per Solr base URL
@@ -44,7 +52,7 @@ public class SolrClientRegistry {
 					LOG.debugf("Solr client created for %s", cfg.baseUrl());
 					clientsByUrl.put(cfg.baseUrl(), client);
 					for (SolrConfigMapping.Collection collection : cfg.collections()) {
-						ResourceTarget target = new ResourceTarget(client, collection);
+						ResourceTarget target = new ResourceTarget(client, collection, NAME_PREFIX + databaseId);
 						allTargets.add(target);
 						for (String resourceId : collection.resources()) {
 							clientsByResource.put(resourceId, target);
