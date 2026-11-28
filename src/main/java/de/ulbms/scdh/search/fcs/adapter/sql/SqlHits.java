@@ -48,7 +48,7 @@ public class SqlHits implements DataView<RowSet<Row>, SqlConfigMapping.Backend> 
 	@Override
 	public List<RecordDefinition> toXml(RowSet<Row> rows, SqlConfigMapping.Backend configuration) {
 		LOG.debugf("transforming %s rows from SQL", rows.size());
-		SqlConfigMapping.HitsSpec hitsSpec = configuration.hitsSpec();
+		SqlConfigMapping.ResultSpec hitsSpec = configuration.hitsSpec();
 		List<RecordDefinition> records = new ArrayList<>();
 		for (var row : rows) {
 			LOG.debugf("row: %s", row.deepToString());

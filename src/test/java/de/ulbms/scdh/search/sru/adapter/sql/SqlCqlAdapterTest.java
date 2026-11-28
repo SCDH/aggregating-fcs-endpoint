@@ -6,7 +6,6 @@ import de.ulbms.scdh.search.sru.JAXBHelper;
 import de.ulbms.scdh.search.sru.SRUDiagnosticContext;
 import de.ulbms.scdh.search.sru.query.CQLQueryParser;
 import jakarta.xml.bind.JAXBException;
-import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -25,13 +24,7 @@ public class SqlCqlAdapterTest extends TestBase {
 	public void testSingleWord() {
 		String query = "Fischmarkt";
 		CQLQueryParser.CQLQuery cql = (CQLQueryParser.CQLQuery) parser.parse("2.0", query);
-		SqlConfigMapping.Backend config = createTestBackends(Map.of(
-				"test.sql-backend.basic-search.column",
-				"u",
-				"test.sql-backend.basic-search.select",
-				"u, id",
-				"test.sql-backend.basic-search.table",
-				" yet "));
+		SqlConfigMapping.Backend config = createTestBackends(TEST_CONFIG);
 		SqlCqlAdapter adapter = new SqlCqlAdapter(diagnosticContext);
 		SqlQuerySpec spec = adapter.build(cql, config);
 		assertEquals("u LIKE '%Fischmarkt%' ESCAPE '\\\\'", spec.whereClause());
@@ -41,13 +34,7 @@ public class SqlCqlAdapterTest extends TestBase {
 	public void testAndWord() {
 		String query = "Fischmarkt AND Kutter";
 		CQLQueryParser.CQLQuery cql = (CQLQueryParser.CQLQuery) parser.parse("2.0", query);
-		SqlConfigMapping.Backend config = createTestBackends(Map.of(
-				"test.sql-backend.basic-search.column",
-				"u",
-				"test.sql-backend.basic-search.select",
-				"u, id",
-				"test.sql-backend.basic-search.table",
-				" yet "));
+		SqlConfigMapping.Backend config = createTestBackends(TEST_CONFIG);
 		SqlCqlAdapter adapter = new SqlCqlAdapter(diagnosticContext);
 		SqlQuerySpec spec = adapter.build(cql, config);
 		assertEquals("(u LIKE '%Fischmarkt%' ESCAPE '\\\\' AND u LIKE '%Kutter%' ESCAPE '\\\\')", spec.whereClause());
