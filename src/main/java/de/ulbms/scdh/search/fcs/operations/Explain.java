@@ -8,6 +8,7 @@ import de.ulbms.scdh.search.fcs.model.endpoint.Resources;
 import de.ulbms.scdh.search.sru.model.response.ExplainResponseDefinition;
 import de.ulbms.scdh.search.sru.model.response.ExtensionDefinition;
 import de.ulbms.scdh.search.sru.model.response.ObjectFactory;
+import io.quarkus.cache.CacheResult;
 import io.smallrye.mutiny.Multi;
 import io.smallrye.mutiny.Uni;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -17,6 +18,7 @@ import jakarta.inject.Inject;
 import jakarta.ws.rs.core.Request;
 import jakarta.xml.bind.JAXBElement;
 import java.util.*;
+import org.jboss.logging.Logger;
 
 /**
  * A bean for making the explain SRU response with the nested <code>ed:EndpointDescription</code> element if the
@@ -24,6 +26,8 @@ import java.util.*;
  */
 @ApplicationScoped
 public class Explain extends de.ulbms.scdh.search.sru.operations.Explain {
+
+	private static final Logger LOG = Logger.getLogger(Explain.class);
 
 	@Any
 	@Inject
@@ -42,10 +46,19 @@ public class Explain extends de.ulbms.scdh.search.sru.operations.Explain {
 	}
 
 	/**
-	 * This collects all the endpoint descriptions from the backends and returns them in an immutable record capable of
-	 * mapping resources to backends and gathering the resources for the <code>explain</code> operation.
+	 * This collects all the endpoint descriptions from the backends and returns them in an immutable record.
+	 * The record is suitable for mapping resources to backends and gathering the resources for the <code>explain</code>
+	 * operation.<p/>
+	 *
+	 * Note, that this method is cached. Thus, using it for getting the backend for a given resource PID is in-expensive!
+	 *
+	 * @see <a href="https://quarkus.io/guides/cache/#annotations-api">Quarkus Docs about Caching</a>
 	 */
+	@CacheResult(cacheName = "fcs-endpoint-descriptions")
 	public Uni<ResourceBackendMapping> getBackendMap() {
+		LOG.infof(
+				"constructing the backend map for %s backends",
+				endpointDescriptionProviders.stream().toList().size());
 		return Multi.createFrom()
 				.iterable(endpointDescriptionProviders)
 				.onItem()
