@@ -7,7 +7,6 @@ import de.ulbms.scdh.search.sru.model.response.RecordDefinition;
 import io.smallrye.mutiny.Uni;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
-import jakarta.ws.rs.core.Request;
 import jakarta.xml.bind.JAXBElement;
 
 /**
@@ -26,19 +25,18 @@ public class Explain {
 
 	/**
 	 * This actually makes and returns the <code>sruResponse:explainResponse</code> element.
-	 * @param request - The client (FCS aggregator) request
 	 * @return The complete SRU explain response ready for marshaling to XML.
 	 */
-	protected ExplainResponseDefinition createExplainResponse(Request request) {
+	protected ExplainResponseDefinition createExplainResponse() {
 		ExplainResponseDefinition response = new ExplainResponseDefinition();
 		response.setVersion(sru.version());
 		response.setRecord(recordDefinition);
 		return response;
 	}
 
-	public Uni<JAXBElement<ExplainResponseDefinition>> explainAsync(Request request) {
+	public Uni<JAXBElement<ExplainResponseDefinition>> explainAsync() {
 		return Uni.createFrom()
-				.item(createExplainResponse(request))
+				.item(createExplainResponse())
 				.onItem()
 				.transform(i -> objectFactory.createExplainResponse(i));
 	}

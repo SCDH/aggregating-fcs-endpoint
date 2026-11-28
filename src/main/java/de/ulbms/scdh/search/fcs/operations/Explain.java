@@ -15,7 +15,6 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.inject.Any;
 import jakarta.enterprise.inject.Instance;
 import jakarta.inject.Inject;
-import jakarta.ws.rs.core.Request;
 import jakarta.xml.bind.JAXBElement;
 import java.util.*;
 import org.jboss.logging.Logger;
@@ -29,20 +28,26 @@ public class Explain extends de.ulbms.scdh.search.sru.operations.Explain {
 
 	private static final Logger LOG = Logger.getLogger(Explain.class);
 
-	@Any
-	@Inject
-	protected Instance<EndpointDescriptionProvider> endpointDescriptionProviders;
+	final Instance<EndpointDescriptionProvider> endpointDescriptionProviders;
 
 	ObjectFactory responseObjectFactory = new ObjectFactory();
 
-	de.ulbms.scdh.search.fcs.model.endpoint.ObjectFactory endpointObFac =
-			new de.ulbms.scdh.search.fcs.model.endpoint.ObjectFactory();
+	@Inject
+	public Explain(@Any Instance<EndpointDescriptionProvider> endpointDescriptionProviders) {
+		this.endpointDescriptionProviders = endpointDescriptionProviders;
+	}
 
-	public Uni<JAXBElement<ExplainResponseDefinition>> explainAsync(Request request, boolean fcsDescription) {
+	/**
+	 * Request all backends for endpoint descriptions and merge them in into a <code>&lt;sru:ExplainResponse&gt;</code>
+	 * element.
+	 * @param fcsDescription - the value of the <code>x-fcs-endpoint-description</code> request parameter
+	 * @return the <code>&lt;sru:ExplainResponse&gt;</code>
+	 */
+	public Uni<JAXBElement<ExplainResponseDefinition>> explainAsync(boolean fcsDescription) {
 		if (!fcsDescription) {
-			return super.explainAsync(request);
+			return super.explainAsync();
 		}
-		return getBackendMap().map(resourceBackendMapping -> toXml(resourceBackendMapping.resources(), request));
+		return getBackendMap().map(resourceBackendMapping -> toXml(resourceBackendMapping.resources()));
 	}
 
 	/**
@@ -83,23 +88,8 @@ public class Explain extends de.ulbms.scdh.search.sru.operations.Explain {
 				});
 	}
 
-	public Multi<JAXBElement<ExplainResponseDefinition>> stream(Request request, boolean fcsDescription) {
-		if (!fcsDescription) {
-			return super.explainAsync(request).toMulti();
-		}
-		return Multi.createFrom()
-				.iterable(endpointDescriptionProviders)
-				.onItem()
-				.transformToMultiAndMerge(provider -> provider.getAsync())
-				.map(results -> results.resources().stream()
-						.map(result -> (List<Resource>) result)
-						.flatMap(List::stream)
-						.toList())
-				.map(resources -> toXml(resources, request));
-	}
-
-	protected JAXBElement<ExplainResponseDefinition> toXml(List<Resource> batch, Request request) {
-		ExplainResponseDefinition explainResponseDefinition = createExplainResponse(request);
+	protected JAXBElement<ExplainResponseDefinition> toXml(List<Resource> batch) {
+		ExplainResponseDefinition explainResponseDefinition = createExplainResponse();
 		ExtensionDefinition extension = responseObjectFactory.createExtensionDefinition();
 		EndpointDescription endpointDescription = new EndpointDescription();
 		Resources resources = new Resources();

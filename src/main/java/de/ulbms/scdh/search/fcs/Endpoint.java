@@ -57,7 +57,7 @@ public class Endpoint {
 			@QueryParam("maximumRecords") @DefaultValue("10") int maximumRecords,
 			@QueryParam("x-fcs-endpoint-description") @DefaultValue("false") boolean fcsDescription) {
 		if ("explain".equals(operation)) {
-			return explain.explainAsync(request, fcsDescription).map(RestResponse::ok)
+			return explain.explainAsync(fcsDescription).map(RestResponse::ok)
 			// TODO: SRU diagnostics
 			//					.onFailure(IllegalArgumentException.class)
 			//					.recoverWithItem(err -> { return (RestResponse<?>)
