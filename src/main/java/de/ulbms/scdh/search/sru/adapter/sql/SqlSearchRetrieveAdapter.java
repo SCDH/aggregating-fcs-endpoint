@@ -37,17 +37,20 @@ public class SqlSearchRetrieveAdapter implements SearchRetrieveAdapter {
 	final SqlBackendRegistry backendRegistry;
 	final Instance<QueryBuilder<? extends Query<?>, SqlQuerySpec, SqlConfigMapping.Backend>> queryBuilders;
 	final Instance<DataView<RowSet<? extends Row>, SqlConfigMapping.Backend>> dataViews;
+	final SqlDiagnosticMapper diagnosticMapper;
 
 	@Inject
 	public SqlSearchRetrieveAdapter(
 			SRUDiagnosticContext diagnosticContext,
 			SqlBackendRegistry backendRegistry,
 			Instance<QueryBuilder<? extends Query<?>, SqlQuerySpec, SqlConfigMapping.Backend>> queryBuilders,
-			Instance<DataView<RowSet<? extends Row>, SqlConfigMapping.Backend>> dataViews) {
+			Instance<DataView<RowSet<? extends Row>, SqlConfigMapping.Backend>> dataViews,
+			SqlDiagnosticMapper diagnosticMapper) {
 		this.diagnosticContext = diagnosticContext;
 		this.backendRegistry = backendRegistry;
 		this.queryBuilders = queryBuilders;
 		this.dataViews = dataViews;
+		this.diagnosticMapper = diagnosticMapper;
 	}
 
 	@Override
@@ -87,7 +90,7 @@ public class SqlSearchRetrieveAdapter implements SearchRetrieveAdapter {
 				.transform(this::getCount)
 				.onFailure()
 				.invoke(e -> {
-					LOG.errorf("error in count query: %s", e.getMessage());
+					diagnosticContext.add(diagnosticMapper.map(target.name(), e));
 				})
 				.onFailure()
 				.recoverWithItem(0L);
@@ -104,7 +107,7 @@ public class SqlSearchRetrieveAdapter implements SearchRetrieveAdapter {
 				.transform(rows -> Objects.requireNonNull(getDataView()).toXml(rows, target.config()))
 				.onFailure()
 				.invoke(e -> {
-					LOG.errorf("error in records query: %s", e.getMessage());
+					diagnosticContext.add(diagnosticMapper.map(target.name(), e));
 				})
 				.onFailure()
 				.recoverWithItem(List.of());
