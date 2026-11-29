@@ -34,7 +34,9 @@ public class FcsHelper {
 	 * Whether the <code>x-fcs-context</code> parameter is set.
 	 */
 	public boolean hasFcsContext() {
-		return uriInfo.getQueryParameters().containsKey(Constants.X_FCS_CONTEXT_KEY);
+		if (!uriInfo.getQueryParameters().containsKey(Constants.X_FCS_CONTEXT_KEY)) return false;
+		// if (uriInfo.getQueryParameters().get(Constants.X_FCS_CONTEXT_KEY).size() == 0) return false;
+		return !uriInfo.getQueryParameters().get(Constants.X_FCS_CONTEXT_KEY).isEmpty();
 	}
 
 	/**
@@ -42,6 +44,9 @@ public class FcsHelper {
 	 */
 	public List<String> getFcsContext() {
 		// TODO: get from POST
+		if (!uriInfo.getQueryParameters().containsKey(Constants.X_FCS_CONTEXT_KEY)) {
+			return List.of();
+		}
 		Set<String> context = new HashSet<>();
 		for (String parameters : uriInfo.getQueryParameters().get(Constants.X_FCS_CONTEXT_KEY)) {
 			context.addAll(
