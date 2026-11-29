@@ -6,10 +6,7 @@ import io.smallrye.mutiny.Uni;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.core.UriInfo;
-import java.util.Arrays;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 import java.util.stream.Collectors;
 import org.jboss.logging.Logger;
 
@@ -63,6 +60,7 @@ public class FcsHelper {
 		return explainOperation.getBackendMap().onItem().transform(resourceBackendMapping -> {
 			Set<String> required = getFcsContext().stream()
 					.map(pid -> resourceBackendMapping.backendByResource().get(pid))
+					.filter(Objects::nonNull) // null from get(pid) when resource unknown
 					.collect(Collectors.toSet());
 			LOG.debugf("required backends for x-fcs-context: %s", required);
 			return required;
