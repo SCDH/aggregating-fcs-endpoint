@@ -1,5 +1,6 @@
 package de.ulbms.scdh.search.fcs.adapter.sql;
 
+import de.ulbms.scdh.search.fcs.FcsHelper;
 import de.ulbms.scdh.search.sru.SRUDiagnosticContext;
 import de.ulbms.scdh.search.sru.adapter.QueryBuilder;
 import de.ulbms.scdh.search.sru.adapter.sql.SqlConfigMapping;
@@ -25,10 +26,12 @@ public class SqlBasicSearchAdapter
 	private static final Pattern BOOLEAN_TOKEN_STRIP = Pattern.compile("[+\\-><()~*@\"\\s]+");
 
 	private final SRUDiagnosticContext diagnosticContext;
+	private final FcsHelper fcsHelper;
 
 	@Inject
-	public SqlBasicSearchAdapter(SRUDiagnosticContext diagnosticContext) {
+	public SqlBasicSearchAdapter(SRUDiagnosticContext diagnosticContext, FcsHelper fcsHelper) {
 		this.diagnosticContext = diagnosticContext;
+		this.fcsHelper = fcsHelper;
 	}
 
 	@Override
@@ -50,6 +53,20 @@ public class SqlBasicSearchAdapter
 	public SqlQuerySpec build(CQLQueryParser.CQLQuery cqlQuery, SqlConfigMapping.Backend configuration) {
 		SqlQueryWriter sb = SqlQueryWriter.fromConfig(configuration);
 		renderNode(cqlQuery.parsedQuery(), configuration, sb);
+		if (fcsHelper.hasFcsContext()) {
+			// append to WHERE clause: AND pid in ('resource1', 'resource2', 'resource3')
+			sb.append(" AND " + configuration.basicSearch().pidColum() + " IN (");
+			boolean first = true;
+			for (var pid : fcsHelper.getFcsContext()) {
+				if (!first) {
+					sb.append(",");
+				} else {
+					first = false;
+				}
+				sb.append(" '" + escapeLike(pid) + "' ");
+			}
+			sb.append(") ");
+		}
 		return new SqlQuerySpec(sb.out(), sb.nextWildcardNumber());
 	}
 

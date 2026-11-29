@@ -70,6 +70,12 @@ public interface SqlConfigMapping {
 		 * column name in WHERE clause
 		 */
 		String column();
+
+		/**
+		 * column name in addendum for constraining search to certain resources with ' WHERE pid IN (x-fcs-context) '
+		 */
+		@WithDefault("pid")
+		String pidColum();
 	}
 
 	/**
