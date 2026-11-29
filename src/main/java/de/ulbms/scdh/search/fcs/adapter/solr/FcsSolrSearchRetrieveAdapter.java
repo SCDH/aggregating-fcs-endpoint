@@ -1,12 +1,12 @@
 package de.ulbms.scdh.search.fcs.adapter.solr;
 
+import de.ulbms.scdh.search.fcs.FcsHelper;
 import de.ulbms.scdh.search.sru.adapter.solr.SolrClientRegistry;
 import de.ulbms.scdh.search.sru.adapter.solr.SolrSearchRetrieveAdapter;
+import io.smallrye.mutiny.Uni;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.core.UriInfo;
-import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 
 /**
@@ -24,27 +24,25 @@ public class FcsSolrSearchRetrieveAdapter extends SolrSearchRetrieveAdapter {
 	@Inject
 	UriInfo uriInfo;
 
+	@Inject
+	FcsHelper fcsHelper;
+
 	/**
 	 * This implements the <code>x-fcs-context</code> query parameter.
 	 */
 	@Override
-	protected List<SolrClientRegistry.ResourceTarget> filterTargets() {
-		if (!uriInfo.getQueryParameters().containsKey(X_FCS_CONTEXT_PARAM)) {
+	protected Uni<List<SolrClientRegistry.ResourceTarget>> filterTargets() {
+		if (!fcsHelper.hasFcsContext()) {
 			// when parameter not present: run on all targets
-			return clients.getEndpointDescriptionSources();
+			return super.filterTargets();
 		}
-		// filter all targets for the requested search context
-		List<SolrClientRegistry.ResourceTarget> targets = new ArrayList<>();
-		uriInfo.getQueryParameters()
-				.get(X_FCS_CONTEXT_PARAM)
-				.forEach(s -> Arrays.stream(s.split(",")).forEach(pid -> {
-					SolrClientRegistry.ResourceTarget target = clients.getTarget(pid);
-					if (target != null) {
-						targets.add(target);
-					}
-				}));
-		// add dynamic resources ?
-		targets.addAll(clients.getEndpointDescriptionSources());
-		return targets;
+		return Uni.combine()
+				.all()
+				.unis(fcsHelper.getBackendsRequiredForContext(), super.filterTargets())
+				.asTuple()
+				// tuple: (set of required backends, list of sql-backends)
+				.map(tuple -> tuple.getItem2().stream()
+						.filter(backend -> tuple.getItem1().contains(backend.name()))
+						.toList());
 	}
 }

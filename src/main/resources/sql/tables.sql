@@ -26,5 +26,7 @@ INSERT INTO fragments VALUES
 (1, 1, 'eng', 'Is there a text in this class?'),
 (2, 1, 'eng', 'Is there a fish in this class?'),
 (3, 1, 'eng', 'Where is Stanley?'),
-(4, 1, 'deu', 'Findet Nemo!')
+(4, 1, 'deu', 'Findet Nemo!'),
+(5, 2, 'eng', 'Functions are first class citizens.'),
+(6, 2, 'deu', 'Sie gehen ja auch auf den Fischmarkt im September!')
 ;

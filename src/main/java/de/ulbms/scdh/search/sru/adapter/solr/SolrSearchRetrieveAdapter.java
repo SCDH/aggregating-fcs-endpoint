@@ -56,8 +56,8 @@ public class SolrSearchRetrieveAdapter implements SearchRetrieveAdapter {
 	/**
 	 * A hook for managing which Solr targets will be requested.
 	 */
-	protected List<SolrClientRegistry.ResourceTarget> filterTargets() {
-		return clients.getEndpointDescriptionSources();
+	protected Uni<List<SolrClientRegistry.ResourceTarget>> filterTargets() {
+		return Uni.createFrom().item(clients.getEndpointDescriptionSources());
 	}
 
 	@Override
@@ -75,8 +75,9 @@ public class SolrSearchRetrieveAdapter implements SearchRetrieveAdapter {
 			// diags are added in getQueryBuilder
 		}
 		// file requests to all backends in parallel
-		return Multi.createFrom()
-				.iterable(filterTargets())
+		return filterTargets()
+				.onItem()
+				.transformToMulti(list -> Multi.createFrom().iterable(list))
 				// run all search requests in parallel, each in its own async Uni pipeline, which emits a Multi with
 				// 1 item or zero items on failure. transformToMultiAndMerge merges them, i.e. flattens the item list.
 				.onItem()

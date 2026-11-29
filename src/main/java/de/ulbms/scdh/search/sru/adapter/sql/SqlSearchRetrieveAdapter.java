@@ -8,7 +8,6 @@ import de.ulbms.scdh.search.sru.adapter.SearchRetrieveAdapter;
 import de.ulbms.scdh.search.sru.model.response.RecordDefinition;
 import de.ulbms.scdh.search.sru.query.Query;
 import eu.clarin.sru.server.SRUConstants;
-import io.quarkus.arc.properties.IfBuildProperty;
 import io.quarkus.logging.Log;
 import io.smallrye.mutiny.Multi;
 import io.smallrye.mutiny.Uni;
@@ -16,7 +15,6 @@ import io.vertx.mutiny.sqlclient.Pool;
 import io.vertx.mutiny.sqlclient.Row;
 import io.vertx.mutiny.sqlclient.RowSet;
 import io.vertx.mutiny.sqlclient.Tuple;
-import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.inject.Instance;
 import jakarta.inject.Inject;
 import java.util.List;
@@ -27,30 +25,32 @@ import org.jboss.logging.Logger;
  * The {@link SqlSearchRetrieveAdapter} fires requests to all configured SQL data sources in parallel and merges their
  * responses back together again.
  */
-@IfBuildProperty(name = "sru.sql.enabled", stringValue = "true")
-@ApplicationScoped
+// @IfBuildProperty(name = "sru.sql.enabled", stringValue = "true")
+// @ApplicationScoped
 public class SqlSearchRetrieveAdapter implements SearchRetrieveAdapter {
 
 	private static final Logger LOG = Logger.getLogger(SqlSearchRetrieveAdapter.class);
 
-	final SRUDiagnosticContext diagnosticContext;
-	final SqlBackendRegistry backendRegistry;
-	final Instance<QueryBuilder<? extends Query<?>, SqlQuerySpec, SqlConfigMapping.Backend>> queryBuilders;
-	final Instance<DataView<RowSet<? extends Row>, SqlConfigMapping.Backend>> dataViews;
-	final SqlDiagnosticMapper diagnosticMapper;
+	@Inject
+	SRUDiagnosticContext diagnosticContext;
 
 	@Inject
-	public SqlSearchRetrieveAdapter(
-			SRUDiagnosticContext diagnosticContext,
-			SqlBackendRegistry backendRegistry,
-			Instance<QueryBuilder<? extends Query<?>, SqlQuerySpec, SqlConfigMapping.Backend>> queryBuilders,
-			Instance<DataView<RowSet<? extends Row>, SqlConfigMapping.Backend>> dataViews,
-			SqlDiagnosticMapper diagnosticMapper) {
-		this.diagnosticContext = diagnosticContext;
-		this.backendRegistry = backendRegistry;
-		this.queryBuilders = queryBuilders;
-		this.dataViews = dataViews;
-		this.diagnosticMapper = diagnosticMapper;
+	SqlBackendRegistry backendRegistry;
+
+	@Inject
+	Instance<QueryBuilder<? extends Query<?>, SqlQuerySpec, SqlConfigMapping.Backend>> queryBuilders;
+
+	@Inject
+	Instance<DataView<RowSet<? extends Row>, SqlConfigMapping.Backend>> dataViews;
+
+	@Inject
+	SqlDiagnosticMapper diagnosticMapper;
+
+	/**
+	 * A hook for managing which backends to query.
+	 */
+	protected Uni<List<SqlBackendRegistry.SqlTarget<? extends Pool>>> filterBackends() {
+		return Uni.createFrom().item(backendRegistry.all());
 	}
 
 	@Override
@@ -65,8 +65,9 @@ public class SqlSearchRetrieveAdapter implements SearchRetrieveAdapter {
 			return Multi.createFrom().empty();
 		}
 		// fire requests in parallel
-		return Multi.createFrom()
-				.iterable(backendRegistry.all())
+		return filterBackends()
+				.onItem()
+				.transformToMulti(list -> Multi.createFrom().iterable(list))
 				.onItem()
 				.transformToMultiAndMerge(target -> executeSingle(query, target, queryBuilder));
 	}
