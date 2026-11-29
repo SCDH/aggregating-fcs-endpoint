@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
+import de.ulbms.scdh.search.fcs.adapter.solr.SolrBasicSearchAdapter;
 import de.ulbms.scdh.search.fcs.adapter.solr.SolrHits;
 import de.ulbms.scdh.search.sru.Configuration;
 import de.ulbms.scdh.search.sru.SRUDiagnosticContext;
@@ -88,7 +89,7 @@ public class SolrSearchRetrieveAdapterTest extends TestBase {
 		SolrHits hits = new SolrHits(createJAXBContext(), sruConfig);
 		adapter.dataViews = List.of(hits);
 		SRUDiagnosticContext diagnosticContext = new SRUDiagnosticContext();
-		adapter.queryBuilders = List.of(new SolrCqlAdapter(diagnosticContext, sruConfig));
+		adapter.queryBuilders = List.of(new SolrBasicSearchAdapter(diagnosticContext, sruConfig));
 		adapter.managedExecutor = executor;
 
 		// make and parse a Query

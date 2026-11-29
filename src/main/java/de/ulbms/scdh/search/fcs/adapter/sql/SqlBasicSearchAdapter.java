@@ -1,7 +1,9 @@
-package de.ulbms.scdh.search.sru.adapter.sql;
+package de.ulbms.scdh.search.fcs.adapter.sql;
 
 import de.ulbms.scdh.search.sru.SRUDiagnosticContext;
 import de.ulbms.scdh.search.sru.adapter.QueryBuilder;
+import de.ulbms.scdh.search.sru.adapter.sql.SqlConfigMapping;
+import de.ulbms.scdh.search.sru.adapter.sql.SqlQuerySpec;
 import de.ulbms.scdh.search.sru.query.CQLQueryParser;
 import eu.clarin.sru.server.SRUConstants;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -10,10 +12,12 @@ import java.util.regex.Pattern;
 import org.z3950.zing.cql.*;
 
 /**
- * The {@link SqlCqlAdapter} is a {@link QueryBuilder} translating CQL to SQL.
+ * The {@link SqlBasicSearchAdapter} is a {@link QueryBuilder} translating CQL to SQL. This adapter supports a limited set CQL
+ * known as Basic Search in Clarin FCS.
  */
 @ApplicationScoped
-public class SqlCqlAdapter implements QueryBuilder<CQLQueryParser.CQLQuery, SqlQuerySpec, SqlConfigMapping.Backend> {
+public class SqlBasicSearchAdapter
+		implements QueryBuilder<CQLQueryParser.CQLQuery, SqlQuerySpec, SqlConfigMapping.Backend> {
 
 	public static final String SQL_QUERY_TYPE = "sql";
 
@@ -23,7 +27,7 @@ public class SqlCqlAdapter implements QueryBuilder<CQLQueryParser.CQLQuery, SqlQ
 	private final SRUDiagnosticContext diagnosticContext;
 
 	@Inject
-	public SqlCqlAdapter(SRUDiagnosticContext diagnosticContext) {
+	public SqlBasicSearchAdapter(SRUDiagnosticContext diagnosticContext) {
 		this.diagnosticContext = diagnosticContext;
 	}
 

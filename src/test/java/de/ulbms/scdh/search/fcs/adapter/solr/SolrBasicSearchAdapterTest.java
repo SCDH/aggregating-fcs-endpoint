@@ -1,9 +1,11 @@
-package de.ulbms.scdh.search.sru.adapter.solr;
+package de.ulbms.scdh.search.fcs.adapter.solr;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 import de.ulbms.scdh.search.sru.JAXBHelper;
 import de.ulbms.scdh.search.sru.SRUDiagnosticContext;
+import de.ulbms.scdh.search.sru.adapter.solr.SolrConfigMapping;
+import de.ulbms.scdh.search.sru.adapter.solr.TestBase;
 import de.ulbms.scdh.search.sru.query.CQLQueryParser;
 import jakarta.xml.bind.JAXBException;
 import java.util.Map;
@@ -13,7 +15,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
-public class SolrCqlAdapterTest extends TestBase {
+public class SolrBasicSearchAdapterTest extends TestBase {
 
 	SRUDiagnosticContext diagnosticContext;
 	CQLQueryParser parser;
@@ -30,7 +32,8 @@ public class SolrCqlAdapterTest extends TestBase {
 		SolrConfigMapping.Collection collectionConfig =
 				createTestCollectionConfig(Map.of("test.collection.resources", "u"));
 		CQLQueryParser.CQLQuery cql = (CQLQueryParser.CQLQuery) parser.parse("2.0", query);
-		SolrCqlAdapter adapter = new SolrCqlAdapter(diagnosticContext, createTestSruConfig(BASIC_CONFIG_PROPERTIES));
+		SolrBasicSearchAdapter adapter =
+				new SolrBasicSearchAdapter(diagnosticContext, createTestSruConfig(BASIC_CONFIG_PROPERTIES));
 		SolrQuery solrQuery = adapter.build(cql, collectionConfig);
 		assertEquals(collectionConfig.hitsField().q() + ":" + query, solrQuery.get("q"));
 	}
@@ -41,7 +44,8 @@ public class SolrCqlAdapterTest extends TestBase {
 		SolrConfigMapping.Collection collectionConfig =
 				createTestCollectionConfig(Map.of("test.collection.resources", "u"));
 		CQLQueryParser.CQLQuery cql = (CQLQueryParser.CQLQuery) parser.parse("2.0", query);
-		SolrCqlAdapter adapter = new SolrCqlAdapter(diagnosticContext, createTestSruConfig(BASIC_CONFIG_PROPERTIES));
+		SolrBasicSearchAdapter adapter =
+				new SolrBasicSearchAdapter(diagnosticContext, createTestSruConfig(BASIC_CONFIG_PROPERTIES));
 		SolrQuery solrQuery = adapter.build(cql, collectionConfig);
 		assertEquals(
 				"( " + collectionConfig.hitsField().q() + ":Fischmarkt AND "
@@ -55,7 +59,8 @@ public class SolrCqlAdapterTest extends TestBase {
 		SolrConfigMapping.Collection collectionConfig =
 				createTestCollectionConfig(Map.of("test.collection.resources", "u"));
 		CQLQueryParser.CQLQuery cql = (CQLQueryParser.CQLQuery) parser.parse("2.0", query);
-		SolrCqlAdapter adapter = new SolrCqlAdapter(diagnosticContext, createTestSruConfig(BASIC_CONFIG_PROPERTIES));
+		SolrBasicSearchAdapter adapter =
+				new SolrBasicSearchAdapter(diagnosticContext, createTestSruConfig(BASIC_CONFIG_PROPERTIES));
 		SolrQuery solrQuery = adapter.build(cql, collectionConfig);
 		assertEquals(
 				"( " + collectionConfig.hitsField().q() + ":Fischmarkt OR "
@@ -70,7 +75,8 @@ public class SolrCqlAdapterTest extends TestBase {
 		SolrConfigMapping.Collection collectionConfig =
 				createTestCollectionConfig(Map.of("test.collection.resources", "u"));
 		CQLQueryParser.CQLQuery cql = (CQLQueryParser.CQLQuery) parser.parse("2.0", query);
-		SolrCqlAdapter adapter = new SolrCqlAdapter(diagnosticContext, createTestSruConfig(BASIC_CONFIG_PROPERTIES));
+		SolrBasicSearchAdapter adapter =
+				new SolrBasicSearchAdapter(diagnosticContext, createTestSruConfig(BASIC_CONFIG_PROPERTIES));
 		SolrQuery solrQuery = adapter.build(cql, collectionConfig);
 		assertEquals(collectionConfig.hitsField().q() + ":NOT " + query, solrQuery.get("q"));
 	}
@@ -81,7 +87,8 @@ public class SolrCqlAdapterTest extends TestBase {
 		SolrConfigMapping.Collection collectionConfig =
 				createTestCollectionConfig(Map.of("test.collection.resources", "u"));
 		CQLQueryParser.CQLQuery cql = (CQLQueryParser.CQLQuery) parser.parse("2.0", query);
-		SolrCqlAdapter adapter = new SolrCqlAdapter(diagnosticContext, createTestSruConfig(BASIC_CONFIG_PROPERTIES));
+		SolrBasicSearchAdapter adapter =
+				new SolrBasicSearchAdapter(diagnosticContext, createTestSruConfig(BASIC_CONFIG_PROPERTIES));
 		SolrQuery solrQuery = adapter.build(cql, collectionConfig);
 		assertEquals(
 				"( ( " + collectionConfig.hitsField().q() + ":Fischmarkt OR "
@@ -96,7 +103,8 @@ public class SolrCqlAdapterTest extends TestBase {
 		SolrConfigMapping.Collection collectionConfig =
 				createTestCollectionConfig(Map.of("test.collection.resources", "u"));
 		CQLQueryParser.CQLQuery cql = (CQLQueryParser.CQLQuery) parser.parse("2.0", query);
-		SolrCqlAdapter adapter = new SolrCqlAdapter(diagnosticContext, createTestSruConfig(BASIC_CONFIG_PROPERTIES));
+		SolrBasicSearchAdapter adapter =
+				new SolrBasicSearchAdapter(diagnosticContext, createTestSruConfig(BASIC_CONFIG_PROPERTIES));
 		AtomicReference<SolrQuery> solrQuery = new AtomicReference<>();
 		assertDoesNotThrow(() -> solrQuery.set(adapter.build(cql, collectionConfig)));
 		assertEquals(

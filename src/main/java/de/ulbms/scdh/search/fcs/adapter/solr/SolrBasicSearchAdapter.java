@@ -1,8 +1,9 @@
-package de.ulbms.scdh.search.sru.adapter.solr;
+package de.ulbms.scdh.search.fcs.adapter.solr;
 
 import de.ulbms.scdh.search.sru.Configuration;
 import de.ulbms.scdh.search.sru.SRUDiagnosticContext;
 import de.ulbms.scdh.search.sru.adapter.QueryBuilder;
+import de.ulbms.scdh.search.sru.adapter.solr.SolrConfigMapping;
 import de.ulbms.scdh.search.sru.model.diagnostic.DiagnosticComplexType;
 import de.ulbms.scdh.search.sru.query.CQLQueryParser;
 import eu.clarin.sru.server.SRUConstants;
@@ -14,19 +15,21 @@ import org.jboss.logging.Logger;
 import org.z3950.zing.cql.*;
 
 /**
- * The {@link SolrCqlAdapter} converts a CQL query to a Solr query.
+ * The {@link SolrBasicSearchAdapter} converts a CQL query to a Solr query.
+ * This adapter supports a limited set of CQL known as Basic Search in Clarin FCS.
  */
 @ApplicationScoped
-public class SolrCqlAdapter implements QueryBuilder<CQLQueryParser.CQLQuery, SolrQuery, SolrConfigMapping.Collection> {
+public class SolrBasicSearchAdapter
+		implements QueryBuilder<CQLQueryParser.CQLQuery, SolrQuery, SolrConfigMapping.Collection> {
 
-	private static final Logger LOG = Logger.getLogger(SolrCqlAdapter.class);
+	private static final Logger LOG = Logger.getLogger(SolrBasicSearchAdapter.class);
 
 	public static final String SOLR_QUERY_TYPE = "solr";
 
 	private final SRUDiagnosticContext diagnosticContext;
 	private final Configuration surConfig;
 
-	public SolrCqlAdapter(SRUDiagnosticContext diagnosticContext, Configuration surConfig) {
+	public SolrBasicSearchAdapter(SRUDiagnosticContext diagnosticContext, Configuration surConfig) {
 		this.diagnosticContext = diagnosticContext;
 		this.surConfig = surConfig;
 	}

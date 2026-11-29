@@ -1,5 +1,6 @@
-package de.ulbms.scdh.search.sru.adapter.sql;
+package de.ulbms.scdh.search.fcs.adapter.sql;
 
+import de.ulbms.scdh.search.sru.adapter.sql.SqlConfigMapping;
 import io.smallrye.config.PropertiesConfigSource;
 import io.smallrye.config.SmallRyeConfig;
 import io.smallrye.config.SmallRyeConfigBuilder;

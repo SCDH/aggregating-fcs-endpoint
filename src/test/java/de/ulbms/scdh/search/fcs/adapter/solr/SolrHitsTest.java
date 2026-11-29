@@ -1,12 +1,14 @@
-package de.ulbms.scdh.search.sru.adapter.solr;
+package de.ulbms.scdh.search.fcs.adapter.solr;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import de.ulbms.scdh.search.fcs.adapter.solr.SolrHits;
 import de.ulbms.scdh.search.fcs.model.resource.DataViewType;
 import de.ulbms.scdh.search.fcs.model.resource.ResourceType;
 import de.ulbms.scdh.search.sru.JAXBHelper;
 import de.ulbms.scdh.search.sru.SearchBatch;
+import de.ulbms.scdh.search.sru.adapter.solr.SolrConfigMapping;
+import de.ulbms.scdh.search.sru.adapter.solr.TestBase;
+import de.ulbms.scdh.search.sru.adapter.solr.TestHelper;
 import de.ulbms.scdh.search.sru.model.response.RecordDefinition;
 import de.ulbms.scdh.search.sru.model.response.RecordXMLEscapingDefinition;
 import eu.clarin.sru.server.fcs.Constants;
