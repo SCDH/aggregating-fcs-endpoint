@@ -65,7 +65,7 @@ public class SqlBasicSearchAdapter
 				}
 				sb.append(" '" + escapeLike(pid) + "' ");
 			}
-			sb.append(") ");
+			sb.append(")");
 		}
 		return new SqlQuerySpec(sb.out(), sb.nextWildcardNumber());
 	}
