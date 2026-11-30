@@ -98,7 +98,8 @@ public class SqlSearchRetrieveAdapter implements SearchRetrieveAdapter {
 		String recordSql = "SELECT " + target.config().basicSearch().select() + " FROM "
 				+ target.config().basicSearch().table()
 				+ " WHERE " + spec.whereClause()
-				+ " LIMIT " + maximumRecords + " OFFSET " + startRecord + " ;";
+				// SQL is 0-indexed, thus decrement startRecord
+				+ " LIMIT " + maximumRecords + " OFFSET " + (startRecord - 1) + " ;";
 		LOG.debugf("SQL for record query in %s datasource: %s", target.name(), recordSql);
 		Uni<List<RecordDefinition>> recordsUni = target.pool()
 				.query(recordSql)
