@@ -18,7 +18,17 @@ public interface DataView<T, P> {
 	/**
 	 * Returns the identifier of representation type, that this data view can produce.
 	 */
+	String uri();
+
+	/**
+	 * Short identifier for this dataview. This can be used by clients to request a dataview.
+	 */
 	String identifier();
+
+	/**
+	 * Content-Type associated with this dataview.
+	 */
+	String type();
 
 	/**
 	 * Returns the type of input from the backend, that the data view can consume.

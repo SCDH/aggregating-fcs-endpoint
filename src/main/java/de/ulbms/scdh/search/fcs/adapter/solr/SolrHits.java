@@ -40,8 +40,18 @@ public class SolrHits implements DataView<QueryResponse, SolrConfigMapping.Colle
 	}
 
 	@Override
-	public String identifier() {
+	public String uri() {
 		return Constants.NS_HITS;
+	}
+
+	@Override
+	public String identifier() {
+		return Constants.XML_PREFIX_HITS;
+	}
+
+	@Override
+	public String type() {
+		return Constants.MIMETYPE_HITS;
 	}
 
 	@Override

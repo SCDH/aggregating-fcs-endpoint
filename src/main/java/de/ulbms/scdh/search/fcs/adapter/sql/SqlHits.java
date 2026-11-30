@@ -30,8 +30,18 @@ public class SqlHits implements DataView<RowSet<Row>, SqlConfigMapping.Backend> 
 			new de.ulbms.scdh.search.fcs.model.resource.ObjectFactory();
 
 	@Override
-	public String identifier() {
+	public String uri() {
 		return Constants.NS_HITS;
+	}
+
+	@Override
+	public String identifier() {
+		return Constants.XML_PREFIX_HITS;
+	}
+
+	@Override
+	public String type() {
+		return Constants.MIMETYPE_HITS;
 	}
 
 	@Override
