@@ -50,7 +50,11 @@ public class SqlBasicSearchAdapter
 	}
 
 	@Override
-	public SqlQuerySpec build(CQLQueryParser.CQLQuery cqlQuery, SqlConfigMapping.Backend configuration) {
+	public SqlQuerySpec build(
+			CQLQueryParser.CQLQuery cqlQuery,
+			SqlConfigMapping.Backend configuration,
+			int startRecord,
+			int maximumRecords) {
 		SqlQueryWriter sb = SqlQueryWriter.fromConfig(configuration);
 		renderNode(cqlQuery.parsedQuery(), configuration, sb);
 		if (fcsHelper.hasFcsContext()) {

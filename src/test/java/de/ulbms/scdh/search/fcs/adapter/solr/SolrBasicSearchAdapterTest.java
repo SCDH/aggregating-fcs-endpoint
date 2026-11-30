@@ -47,7 +47,7 @@ public class SolrBasicSearchAdapterTest extends TestBase {
 		SolrConfigMapping.Collection collectionConfig =
 				createTestCollectionConfig(Map.of("test.collection.resources", "u"));
 		CQLQueryParser.CQLQuery cql = (CQLQueryParser.CQLQuery) parser.parse("2.0", query);
-		SolrQuery solrQuery = queryBuilder.build(cql, collectionConfig);
+		SolrQuery solrQuery = queryBuilder.build(cql, collectionConfig, 0, 100);
 		assertEquals(collectionConfig.hitsField().q() + ":" + query, solrQuery.get("q"));
 	}
 
@@ -57,7 +57,7 @@ public class SolrBasicSearchAdapterTest extends TestBase {
 		SolrConfigMapping.Collection collectionConfig =
 				createTestCollectionConfig(Map.of("test.collection.resources", "u"));
 		CQLQueryParser.CQLQuery cql = (CQLQueryParser.CQLQuery) parser.parse("2.0", query);
-		SolrQuery solrQuery = queryBuilder.build(cql, collectionConfig);
+		SolrQuery solrQuery = queryBuilder.build(cql, collectionConfig, 0, 100);
 		assertEquals(
 				"( " + collectionConfig.hitsField().q() + ":Fischmarkt AND "
 						+ collectionConfig.hitsField().q() + ":Kutter )",
@@ -70,7 +70,7 @@ public class SolrBasicSearchAdapterTest extends TestBase {
 		SolrConfigMapping.Collection collectionConfig =
 				createTestCollectionConfig(Map.of("test.collection.resources", "u"));
 		CQLQueryParser.CQLQuery cql = (CQLQueryParser.CQLQuery) parser.parse("2.0", query);
-		SolrQuery solrQuery = queryBuilder.build(cql, collectionConfig);
+		SolrQuery solrQuery = queryBuilder.build(cql, collectionConfig, 0, 100);
 		assertEquals(
 				"( " + collectionConfig.hitsField().q() + ":Fischmarkt OR "
 						+ collectionConfig.hitsField().q() + ":Kutter )",
@@ -84,7 +84,7 @@ public class SolrBasicSearchAdapterTest extends TestBase {
 		SolrConfigMapping.Collection collectionConfig =
 				createTestCollectionConfig(Map.of("test.collection.resources", "u"));
 		CQLQueryParser.CQLQuery cql = (CQLQueryParser.CQLQuery) parser.parse("2.0", query);
-		SolrQuery solrQuery = queryBuilder.build(cql, collectionConfig);
+		SolrQuery solrQuery = queryBuilder.build(cql, collectionConfig, 0, 100);
 		assertEquals(collectionConfig.hitsField().q() + ":NOT " + query, solrQuery.get("q"));
 	}
 
@@ -94,7 +94,7 @@ public class SolrBasicSearchAdapterTest extends TestBase {
 		SolrConfigMapping.Collection collectionConfig =
 				createTestCollectionConfig(Map.of("test.collection.resources", "u"));
 		CQLQueryParser.CQLQuery cql = (CQLQueryParser.CQLQuery) parser.parse("2.0", query);
-		SolrQuery solrQuery = queryBuilder.build(cql, collectionConfig);
+		SolrQuery solrQuery = queryBuilder.build(cql, collectionConfig, 0, 100);
 		assertEquals(
 				"( ( " + collectionConfig.hitsField().q() + ":Fischmarkt OR "
 						+ collectionConfig.hitsField().q() + ":Kutter ) AND "
@@ -109,7 +109,7 @@ public class SolrBasicSearchAdapterTest extends TestBase {
 				createTestCollectionConfig(Map.of("test.collection.resources", "u"));
 		CQLQueryParser.CQLQuery cql = (CQLQueryParser.CQLQuery) parser.parse("2.0", query);
 		AtomicReference<SolrQuery> solrQuery = new AtomicReference<>();
-		assertDoesNotThrow(() -> solrQuery.set(queryBuilder.build(cql, collectionConfig)));
+		assertDoesNotThrow(() -> solrQuery.set(queryBuilder.build(cql, collectionConfig, 0, 100)));
 		assertEquals(
 				"( ( " + collectionConfig.hitsField().q() + ":Fischmarkt OR "
 						+ collectionConfig.hitsField().q() + ":Kutter ) AND "
@@ -125,7 +125,7 @@ public class SolrBasicSearchAdapterTest extends TestBase {
 		SolrConfigMapping.Collection collectionConfig =
 				createTestCollectionConfig(Map.of("test.collection.resources", "u"));
 		CQLQueryParser.CQLQuery cql = (CQLQueryParser.CQLQuery) parser.parse("2.0", query);
-		SolrQuery solrQuery = queryBuilder.build(cql, collectionConfig);
+		SolrQuery solrQuery = queryBuilder.build(cql, collectionConfig, 0, 100);
 		assertEquals(
 				collectionConfig.hitsFields().pidAndAncestors() + ":pid1 AND "
 						+ collectionConfig.hitsField().q() + ":" + query,
@@ -140,7 +140,7 @@ public class SolrBasicSearchAdapterTest extends TestBase {
 		SolrConfigMapping.Collection collectionConfig =
 				createTestCollectionConfig(Map.of("test.collection.resources", "u"));
 		CQLQueryParser.CQLQuery cql = (CQLQueryParser.CQLQuery) parser.parse("2.0", query);
-		SolrQuery solrQuery = queryBuilder.build(cql, collectionConfig);
+		SolrQuery solrQuery = queryBuilder.build(cql, collectionConfig, 0, 100);
 		assertEquals(
 				"( " + collectionConfig.hitsFields().pidAndAncestors()
 						+ ":pid1 OR "

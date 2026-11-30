@@ -99,7 +99,8 @@ public class SolrSearchRetrieveAdapter implements SearchRetrieveAdapter {
 			int maximumRecords) {
 
 		// make query for the specific backend
-		QueryRequest request = new QueryRequest(queryBuilder.build(query, target.config()));
+		QueryRequest request =
+				new QueryRequest(queryBuilder.build(query, target.config(), startRecord, maximumRecords));
 
 		// fire request and transform result asynchronously
 		return Uni.createFrom()

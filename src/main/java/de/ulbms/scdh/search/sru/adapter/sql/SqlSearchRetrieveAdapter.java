@@ -79,11 +79,7 @@ public class SqlSearchRetrieveAdapter implements SearchRetrieveAdapter {
 			QueryBuilder<Query<?>, SqlQuerySpec, SqlConfigMapping.Backend> queryBuilder,
 			int startRecord,
 			int maximumRecords) {
-		SqlQuerySpec spec = queryBuilder.build(query, target.config());
-
-		Long pageSite = 25L;
-		Long offset = 0L;
-
+		SqlQuerySpec spec = queryBuilder.build(query, target.config(), startRecord, maximumRecords);
 		String countSql =
 				"SELECT COUNT(*) FROM " + target.config().basicSearch().table() + " WHERE " + spec.whereClause() + ";";
 		LOG.debugf("SQL for count query in %s datasource: %s", target.name(), countSql);
@@ -102,7 +98,7 @@ public class SqlSearchRetrieveAdapter implements SearchRetrieveAdapter {
 		String recordSql = "SELECT " + target.config().basicSearch().select() + " FROM "
 				+ target.config().basicSearch().table()
 				+ " WHERE " + spec.whereClause()
-				+ " LIMIT " + pageSite + " OFFSET " + offset + " ;";
+				+ " LIMIT " + maximumRecords + " OFFSET " + startRecord + " ;";
 		LOG.debugf("SQL for record query in %s datasource: %s", target.name(), recordSql);
 		Uni<List<RecordDefinition>> recordsUni = target.pool()
 				.query(recordSql)

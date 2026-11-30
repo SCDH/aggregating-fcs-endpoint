@@ -33,7 +33,9 @@ public interface QueryBuilder<S extends Query<?>, T, C> {
 	 * Builds the query in the target form the query in the source language
 	 * @param sourceQuery - the source query
 	 * @param configuration - a configuration
+	 * @param startRecord - the starting record for SRU pagination
+	 * @param maximumRecords - the maximum number of records for SRU pagination
 	 * @return - the query in the target language
 	 */
-	T build(S sourceQuery, C configuration);
+	T build(S sourceQuery, C configuration, int startRecord, int maximumRecords);
 }

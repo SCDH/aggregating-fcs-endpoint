@@ -43,7 +43,7 @@ public class SqlBasicSearchAdapterTest extends TestBase {
 		String query = "Fischmarkt";
 		CQLQueryParser.CQLQuery cql = (CQLQueryParser.CQLQuery) parser.parse("2.0", query);
 		SqlConfigMapping.Backend config = createTestBackends(TEST_CONFIG);
-		SqlQuerySpec spec = queryBuilder.build(cql, config);
+		SqlQuerySpec spec = queryBuilder.build(cql, config, 0, 100);
 		assertEquals("u LIKE '%Fischmarkt%' ESCAPE '\\\\'", spec.whereClause());
 	}
 
@@ -53,7 +53,7 @@ public class SqlBasicSearchAdapterTest extends TestBase {
 		String query = "Fischmarkt AND Kutter";
 		CQLQueryParser.CQLQuery cql = (CQLQueryParser.CQLQuery) parser.parse("2.0", query);
 		SqlConfigMapping.Backend config = createTestBackends(TEST_CONFIG);
-		SqlQuerySpec spec = queryBuilder.build(cql, config);
+		SqlQuerySpec spec = queryBuilder.build(cql, config, 0, 100);
 		assertEquals("(u LIKE '%Fischmarkt%' ESCAPE '\\\\' AND u LIKE '%Kutter%' ESCAPE '\\\\')", spec.whereClause());
 	}
 
@@ -64,7 +64,7 @@ public class SqlBasicSearchAdapterTest extends TestBase {
 		String query = "Fischmarkt";
 		CQLQueryParser.CQLQuery cql = (CQLQueryParser.CQLQuery) parser.parse("2.0", query);
 		SqlConfigMapping.Backend config = createTestBackends(TEST_CONFIG);
-		SqlQuerySpec spec = queryBuilder.build(cql, config);
+		SqlQuerySpec spec = queryBuilder.build(cql, config, 0, 100);
 		assertEquals(
 				"u LIKE '%Fischmarkt%' ESCAPE '\\\\' AND pid IN ( 'resource1' , 'resource2' )", spec.whereClause());
 	}

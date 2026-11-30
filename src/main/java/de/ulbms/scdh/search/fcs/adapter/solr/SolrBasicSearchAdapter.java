@@ -55,7 +55,11 @@ public class SolrBasicSearchAdapter
 	}
 
 	@Override
-	public SolrQuery build(CQLQueryParser.CQLQuery sourceQuery, SolrConfigMapping.Collection config) {
+	public SolrQuery build(
+			CQLQueryParser.CQLQuery sourceQuery,
+			SolrConfigMapping.Collection config,
+			int startRecord,
+			int maximumRecords) {
 		// Is the data view type also required?
 		SolrQuery query = new SolrQuery();
 		String converted;
