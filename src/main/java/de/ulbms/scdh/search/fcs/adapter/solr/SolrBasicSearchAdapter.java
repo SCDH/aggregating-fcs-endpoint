@@ -65,6 +65,9 @@ public class SolrBasicSearchAdapter
 		String converted;
 		if (sourceQuery instanceof CQLQueryParser.CQLQuery cql) {
 			converted = convertCQLtoSolrQuery(cql.parsedQuery(), config);
+			// Solr is 0-indexed, but in SRU startRecord is 1-indexed
+			query.set("start", startRecord - 1);
+			query.set("rows", maximumRecords);
 			if (!fcsHelper.hasFcsContext()) {
 				query.set("q", converted);
 			} else {
