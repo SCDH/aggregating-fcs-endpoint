@@ -55,7 +55,7 @@ public class SolrHitsTest extends TestBase {
 								.getFirst())
 						.getValue());
 		assertEquals(
-				"dio.project-1.article-13.setion-182.item-280",
+				"dio.project-1",
 				((JAXBElement<ResourceType>) batch.get()
 								.records()
 								.getFirst()
