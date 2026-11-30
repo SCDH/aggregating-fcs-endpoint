@@ -16,6 +16,7 @@ import jakarta.enterprise.inject.Any;
 import jakarta.enterprise.inject.Instance;
 import jakarta.inject.Inject;
 import jakarta.xml.bind.JAXBElement;
+import java.math.BigInteger;
 import java.util.*;
 import org.jboss.logging.Logger;
 
@@ -92,6 +93,7 @@ public class Explain extends de.ulbms.scdh.search.sru.operations.Explain {
 		ExplainResponseDefinition explainResponseDefinition = createExplainResponse();
 		ExtensionDefinition extension = responseObjectFactory.createExtensionDefinition();
 		EndpointDescription endpointDescription = new EndpointDescription();
+		endpointDescription.setVersion(BigInteger.valueOf(2));
 		Resources resources = new Resources();
 		endpointDescription.setResources(resources);
 		extension.getAny().add(endpointDescription);
