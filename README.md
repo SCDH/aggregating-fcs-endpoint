@@ -1,4 +1,9 @@
-# FCS Endpoint
+# Aggregating FCS Endpoint
+
+[![Tests](https://github.com/SCDH/aggregating-fcs-endpoint/actions/workflows/test.yaml/badge.svg)](https://github.com/SCDH/aggregating-fcs-endpoint/actions/workflows/test.yaml)
+[![Formatting](https://github.com/SCDH/aggregating-fcs-endpoint/actions/workflows/formatting.yaml/badge.svg)](https://github.com/SCDH/aggregating-fcs-endpoint/actions/workflows/formatting.yaml)
+
+**State**: 🚧
 
 This is an endpoint implementation for [Clarin / Text+ Federated
 Content
@@ -32,7 +37,6 @@ processing the responses asynchronously and in parallel.
   - Basic Search (CQL conformance level 2) and Hits dataview
   - Advanced Search and Advanced dataview (planned)
 
-**State**: dev
 
 **Docs**: will come
 
