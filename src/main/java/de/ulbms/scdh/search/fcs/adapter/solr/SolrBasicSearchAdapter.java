@@ -71,6 +71,7 @@ public class SolrBasicSearchAdapter
 			query.set("hl.fl", config.hitsField().q());
 			query.set("hl.simple.pre", surConfig.searchRetrieve().highlightingPre());
 			query.set("hl.simple.post", surConfig.searchRetrieve().highlightingPost());
+			query.set("hl.fragsize", surConfig.searchRetrieve().highlightingFragmentSize());
 			if (cql.parsedQuery() instanceof CQLTermNode) {
 				query.set("hl.q", converted);
 			} else {

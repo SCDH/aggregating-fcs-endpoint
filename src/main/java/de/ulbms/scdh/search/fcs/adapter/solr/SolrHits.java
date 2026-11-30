@@ -27,6 +27,8 @@ import org.jboss.logging.Logger;
 @ApplicationScoped
 public class SolrHits implements DataView<QueryResponse, SolrConfigMapping.Collection> {
 
+	public static final String ID_FIELD = "id";
+
 	private static final Logger LOG = Logger.getLogger(SolrHits.class);
 
 	private final JAXBContext jaxbContext;
@@ -76,6 +78,7 @@ public class SolrHits implements DataView<QueryResponse, SolrConfigMapping.Colle
 			records.add(record);
 			record.setRecordSchema(Constants.CLARIN_FCS_RECORD_SCHEMA);
 			record.setRecordXMLEscaping(RecordXMLEscapingDefinition.XML);
+			String id = (String) doc.getFieldValue(ID_FIELD);
 			String pid = (String) doc.getFieldValue(fields.pidField());
 			ResourceType resource = new ResourceType();
 			resource.setPid(pid);
@@ -87,8 +90,8 @@ public class SolrHits implements DataView<QueryResponse, SolrConfigMapping.Colle
 			if (sruConfig.searchRetrieve().highlighting()
 					&& unmarshaller != null
 					&& response.getHighlighting() != null
-					&& response.getHighlighting().containsKey(pid)) {
-				for (String highlighted : response.getHighlighting().get(pid).get(fields.content())) {
+					&& response.getHighlighting().containsKey(id)) {
+				for (String highlighted : response.getHighlighting().get(id).get(fields.content())) {
 					String wrapped = "<hits:Result xmlns:hits='http://clarin.eu/fcs/dataview/hits'>" + highlighted
 							+ "</hits:Result>";
 					try {

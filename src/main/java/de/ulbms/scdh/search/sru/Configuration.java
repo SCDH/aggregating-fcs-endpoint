@@ -96,5 +96,8 @@ public interface Configuration {
 
 		@WithDefault("</hits:Hit>")
 		String highlightingPost();
+
+		@WithDefault("10")
+		Integer highlightingFragmentSize();
 	}
 }
