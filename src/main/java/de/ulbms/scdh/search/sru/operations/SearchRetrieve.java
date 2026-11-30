@@ -113,6 +113,8 @@ public class SearchRetrieve extends SearchRetrieveEmpty {
 		protected PositionedRecord(int position, RecordDefinition resource) {
 			this.position = position;
 			this.resource = resource;
+			// add position to the output, SRU is 1-indexed
+			this.resource.setRecordPosition(BigInteger.valueOf(position));
 		}
 
 		final int position;
@@ -126,12 +128,19 @@ public class SearchRetrieve extends SearchRetrieveEmpty {
 	protected PaginatedSruResult paginate(List<SearchBatch> batches, int startRecord, int maximumRecords) {
 
 		LOG.debugf(
-				"paginating %s search batches of sizes: %s",
+				"paginating %s search batches of total hits: %s and size: %s",
 				batches.size(),
 				String.join(
 						" ,",
 						batches.stream()
 								.map(SearchBatch::totalHits)
+								.map(String::valueOf)
+								.toList()),
+				String.join(
+						" ,",
+						batches.stream()
+								.map(SearchBatch::records)
+								.map(List::size)
 								.map(String::valueOf)
 								.toList()));
 
@@ -153,15 +162,21 @@ public class SearchRetrieve extends SearchRetrieveEmpty {
 		int fromIndex = Math.max(0, startRecord - 1);
 
 		// if startRecord exceeds available hits
-		if (fromIndex >= allFetchedRecords.size()) {
+		if (fromIndex >= totalHits) {
+			LOG.errorf(
+					"startRecord=%s (fromIndex=%s) exceeds available hits: %s",
+					startRecord, fromIndex, allFetchedRecords.size());
 			// Note: Following SRU it should Diagnostic 61 ("First record position out of range")
 			return new PaginatedSruResult(totalHits, null, List.of());
 		}
+		LOG.debugf("fromIndex %s", fromIndex);
 
 		int toIndex = Math.min(fromIndex + maximumRecords, allFetchedRecords.size());
-		List<RecordDefinition> pageSlice = allFetchedRecords.subList(fromIndex, toIndex);
+		LOG.debugf("fromIndex %s, toIndex %s", fromIndex, fromIndex + toIndex);
+		// starting at 0 because the backends don't provide from first, but from startRecord
+		List<RecordDefinition> pageSlice = allFetchedRecords.subList(0, toIndex);
 
-		// 4. propagate 1-based <recordPosition> numbers
+		// 4. propagate 1-based <recordPosition> numbers starting with startRecord
 		List<PositionedRecord> positionedRecords = new ArrayList<>(pageSlice.size());
 		for (int i = 0; i < pageSlice.size(); i++) {
 			int sruPosition = startRecord + i; // 1-basiert!
