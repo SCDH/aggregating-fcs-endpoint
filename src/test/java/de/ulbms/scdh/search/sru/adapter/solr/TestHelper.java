@@ -1,5 +1,6 @@
 package de.ulbms.scdh.search.sru.adapter.solr;
 
+import java.util.List;
 import org.apache.solr.common.SolrDocument;
 import org.apache.solr.common.SolrDocumentList;
 
@@ -11,6 +12,8 @@ public class TestHelper {
 		SolrDocument doc0 = new SolrDocument();
 		docs.setNumFound(1);
 		doc0.setField("id", "dio.project-1.article-13.setion-182.item-280");
+		doc0.setField("fcs-pid", "dio.project-1");
+		doc0.setField("fcs-pid-and-ancestors", List.of("dio.project-1"));
 		doc0.setField(
 				"fcs-dataview-hits",
 				"Die hochrechteckige Platte wurde im Juni 2005 im Bereich <hits:Hit>Fischmarkt</hits:Hit>/Semlower Tor gefunden. Sie ist an der oberen Schmalseite geringfügig verkürzt, weshalb die ursprünglich dort angebrachte Schriftleiste fehlt. ");

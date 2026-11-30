@@ -80,8 +80,15 @@ public interface SolrConfigMapping {
 		@WithDefault("_lang")
 		String lang();
 
-		@WithDefault("id")
+		@WithDefault("fcs-pid")
 		String pidField();
+
+		/**
+		 * This field is queried when <code>x-fcs-context</code> selects a (set of) resource to search in. In
+		 * the Solr schema, it should be a multi value field of type string.
+		 */
+		@WithDefault("fcs-pid-and-ancestors")
+		String pidAndAncestors();
 
 		@WithDefault("fcs-landing-page-uri")
 		String landingPageUri();

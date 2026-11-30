@@ -1,5 +1,6 @@
 package de.ulbms.scdh.search.fcs.adapter.solr;
 
+import de.ulbms.scdh.search.fcs.FcsHelper;
 import de.ulbms.scdh.search.sru.Configuration;
 import de.ulbms.scdh.search.sru.SRUDiagnosticContext;
 import de.ulbms.scdh.search.sru.adapter.QueryBuilder;
@@ -9,6 +10,7 @@ import de.ulbms.scdh.search.sru.query.CQLQueryParser;
 import eu.clarin.sru.server.SRUConstants;
 import io.quarkus.logging.Log;
 import jakarta.enterprise.context.ApplicationScoped;
+import java.util.List;
 import java.util.Set;
 import org.apache.solr.client.solrj.request.SolrQuery;
 import org.jboss.logging.Logger;
@@ -28,10 +30,13 @@ public class SolrBasicSearchAdapter
 
 	private final SRUDiagnosticContext diagnosticContext;
 	private final Configuration surConfig;
+	private final FcsHelper fcsHelper;
 
-	public SolrBasicSearchAdapter(SRUDiagnosticContext diagnosticContext, Configuration surConfig) {
+	public SolrBasicSearchAdapter(
+			SRUDiagnosticContext diagnosticContext, Configuration surConfig, FcsHelper fcsHelper) {
 		this.diagnosticContext = diagnosticContext;
 		this.surConfig = surConfig;
+		this.fcsHelper = fcsHelper;
 	}
 
 	@Override
@@ -56,7 +61,11 @@ public class SolrBasicSearchAdapter
 		String converted;
 		if (sourceQuery instanceof CQLQueryParser.CQLQuery cql) {
 			converted = convertCQLtoSolrQuery(cql.parsedQuery(), config);
-			query.set("q", converted);
+			if (!fcsHelper.hasFcsContext()) {
+				query.set("q", converted);
+			} else {
+				query.set("q", pidFilter(config) + " AND " + converted);
+			}
 			// query.set("fl", config.fl());
 			query.set("hl", String.valueOf(surConfig.searchRetrieve().highlighting()));
 			query.set("hl.fl", config.hitsField().q());
@@ -150,6 +159,31 @@ public class SolrBasicSearchAdapter
 							+ node.getClass().getSimpleName() + "' by this FCS Endpoint.",
 					config.resources());
 		}
+	}
+
+	private String pidFilter(SolrConfigMapping.Collection config) {
+		StringBuilder sb = new StringBuilder();
+		List<String> pids = fcsHelper.getFcsContext();
+		if (fcsHelper.getFcsContext().size() > 1) {
+			sb.append("( ");
+			boolean first = true;
+			for (var pid : pids) {
+				if (first) {
+					first = false;
+				} else {
+					sb.append(" OR ");
+				}
+				sb.append(config.hitsFields().pidAndAncestors());
+				sb.append(":");
+				sb.append(pid);
+			}
+			sb.append(" )");
+		} else {
+			sb.append(config.hitsFields().pidAndAncestors());
+			sb.append(":");
+			sb.append(pids.getFirst());
+		}
+		return sb.toString();
 	}
 
 	private void addDiagnostic(String code, String message, Set<String> details) {
