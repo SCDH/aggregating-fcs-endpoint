@@ -54,7 +54,7 @@ public class SqlSearchRetrieveAdapter implements SearchRetrieveAdapter {
 	}
 
 	@Override
-	public Multi<SearchBatch> searchRetrieve(Query<?> query) {
+	public Multi<SearchBatch> searchRetrieve(Query<?> query, int startRecord, int maximumRecords) {
 		// get common query builder
 		QueryBuilder<Query<?>, SqlQuerySpec, SqlConfigMapping.Backend> queryBuilder = getQueryBuilder(query);
 		if (queryBuilder == null) {
@@ -69,13 +69,16 @@ public class SqlSearchRetrieveAdapter implements SearchRetrieveAdapter {
 				.onItem()
 				.transformToMulti(list -> Multi.createFrom().iterable(list))
 				.onItem()
-				.transformToMultiAndMerge(target -> executeSingle(query, target, queryBuilder));
+				.transformToMultiAndMerge(
+						target -> executeSingle(query, target, queryBuilder, startRecord, maximumRecords));
 	}
 
 	protected Multi<SearchBatch> executeSingle(
 			Query<?> query,
 			SqlBackendRegistry.SqlTarget<? extends Pool> target,
-			QueryBuilder<Query<?>, SqlQuerySpec, SqlConfigMapping.Backend> queryBuilder) {
+			QueryBuilder<Query<?>, SqlQuerySpec, SqlConfigMapping.Backend> queryBuilder,
+			int startRecord,
+			int maximumRecords) {
 		SqlQuerySpec spec = queryBuilder.build(query, target.config());
 
 		Long pageSite = 25L;

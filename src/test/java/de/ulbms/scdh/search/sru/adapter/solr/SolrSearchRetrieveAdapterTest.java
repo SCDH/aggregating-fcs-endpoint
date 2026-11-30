@@ -107,14 +107,15 @@ public class SolrSearchRetrieveAdapterTest extends TestBase {
 		var query = parser.parse("2.0", "Fischmarkt");
 
 		// pass it to the handler bean under test
-		assertDoesNotThrow(() -> adapter.searchRetrieve(query));
-		var result = adapter.searchRetrieve(query);
+		assertDoesNotThrow(() -> adapter.searchRetrieve(query, 0, 100));
+		var result = adapter.searchRetrieve(query, 0, 100);
 		assertNotNull(result);
 		assertInstanceOf(Multi.class, result);
 
 		// run Mutiny pipeline
-		AssertSubscriber<SearchBatch> subscriber =
-				adapter.searchRetrieve(query).subscribe().withSubscriber(AssertSubscriber.create(Long.MAX_VALUE));
+		AssertSubscriber<SearchBatch> subscriber = adapter.searchRetrieve(query, 0, 100)
+				.subscribe()
+				.withSubscriber(AssertSubscriber.create(Long.MAX_VALUE));
 		List<SearchBatch> batches = subscriber.awaitCompletion().getItems();
 		assertEquals(0, diagnosticContext.getDiagnostics().size());
 		assertEquals(1, batches.size());

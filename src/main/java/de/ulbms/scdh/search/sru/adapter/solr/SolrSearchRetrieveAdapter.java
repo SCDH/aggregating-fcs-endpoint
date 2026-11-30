@@ -61,7 +61,7 @@ public class SolrSearchRetrieveAdapter implements SearchRetrieveAdapter {
 	}
 
 	@Override
-	public final Multi<SearchBatch> searchRetrieve(Query<?> query) {
+	public final Multi<SearchBatch> searchRetrieve(Query<?> query, int startRecord, int maximumRecords) {
 		// get dataview
 		DataView<QueryResponse, SolrConfigMapping.Collection> dataView = getDataView();
 		if (dataView == null) {
@@ -85,14 +85,18 @@ public class SolrSearchRetrieveAdapter implements SearchRetrieveAdapter {
 						query,
 						(QueryBuilder<Query<?>, SolrQuery, SolrConfigMapping.Collection>) queryBuilder,
 						dataView,
-						t));
+						t,
+						startRecord,
+						maximumRecords));
 	}
 
 	private Multi<SearchBatch> executeSingle(
 			Query<?> query,
 			QueryBuilder<Query<?>, SolrQuery, SolrConfigMapping.Collection> queryBuilder,
 			DataView<QueryResponse, SolrConfigMapping.Collection> dataView,
-			SolrClientRegistry.ResourceTarget target) {
+			SolrClientRegistry.ResourceTarget target,
+			int startRecord,
+			int maximumRecords) {
 
 		// make query for the specific backend
 		QueryRequest request = new QueryRequest(queryBuilder.build(query, target.config()));

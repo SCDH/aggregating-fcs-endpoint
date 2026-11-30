@@ -46,7 +46,7 @@ public class SearchRetrieve extends SearchRetrieveEmpty {
 		return Multi.createFrom()
 				.iterable(searchRetrieveProviders)
 				.onItem()
-				.transformToMultiAndMerge(provider -> provider.searchRetrieve(query))
+				.transformToMultiAndMerge(provider -> provider.searchRetrieve(query, startRecord, maximumRecords))
 				.collect()
 				.asList()
 				.map(batches -> paginate(batches, startRecord, maximumRecords))
@@ -58,7 +58,7 @@ public class SearchRetrieve extends SearchRetrieveEmpty {
 		return Multi.createFrom()
 				.iterable(searchRetrieveProviders)
 				.onItem()
-				.transformToMultiAndMerge(provider -> provider.searchRetrieve(query))
+				.transformToMultiAndMerge(provider -> provider.searchRetrieve(query, startRecord, maximumRecords))
 				.map(resources -> paginate(List.of(resources), startRecord, maximumRecords))
 				.map(resources -> {
 					return batchToXml(resources)
