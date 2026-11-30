@@ -54,7 +54,7 @@ public class Endpoint {
 			@QueryParam("query") String query,
 			@QueryParam("queryType") String queryType,
 			@QueryParam("startRecord") @DefaultValue("1") int startRecord,
-			@QueryParam("maximumRecords") @DefaultValue("10") int maximumRecords,
+			@QueryParam("maximumRecords") @DefaultValue("100") int maximumRecords,
 			@QueryParam("x-fcs-endpoint-description") @DefaultValue("false") boolean fcsDescription) {
 		if ("explain".equals(operation)) {
 			return explain.explainAsync(fcsDescription).map(RestResponse::ok)
