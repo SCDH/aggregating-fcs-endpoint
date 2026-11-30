@@ -8,6 +8,7 @@ import de.ulbms.scdh.search.fcs.model.endpoint.Resources;
 import de.ulbms.scdh.search.sru.model.response.ExplainResponseDefinition;
 import de.ulbms.scdh.search.sru.model.response.ExtensionDefinition;
 import de.ulbms.scdh.search.sru.model.response.ObjectFactory;
+import de.ulbms.scdh.search.sru.query.QueryParser;
 import io.quarkus.cache.CacheResult;
 import io.smallrye.mutiny.Multi;
 import io.smallrye.mutiny.Uni;
@@ -18,6 +19,7 @@ import jakarta.inject.Inject;
 import jakarta.xml.bind.JAXBElement;
 import java.math.BigInteger;
 import java.util.*;
+import java.util.stream.Collectors;
 import org.jboss.logging.Logger;
 
 /**
@@ -30,12 +32,16 @@ public class Explain extends de.ulbms.scdh.search.sru.operations.Explain {
 	private static final Logger LOG = Logger.getLogger(Explain.class);
 
 	final Instance<EndpointDescriptionProvider> endpointDescriptionProviders;
+	final Instance<QueryParser<?>> queryParsers;
 
 	ObjectFactory responseObjectFactory = new ObjectFactory();
 
 	@Inject
-	public Explain(@Any Instance<EndpointDescriptionProvider> endpointDescriptionProviders) {
+	public Explain(
+			@Any Instance<EndpointDescriptionProvider> endpointDescriptionProviders,
+			Instance<QueryParser<?>> queryParsers) {
 		this.endpointDescriptionProviders = endpointDescriptionProviders;
+		this.queryParsers = queryParsers;
 	}
 
 	/**
@@ -94,11 +100,20 @@ public class Explain extends de.ulbms.scdh.search.sru.operations.Explain {
 		ExtensionDefinition extension = responseObjectFactory.createExtensionDefinition();
 		EndpointDescription endpointDescription = new EndpointDescription();
 		endpointDescription.setVersion(BigInteger.valueOf(2));
+		endpointDescription.setCapabilities(getCapabilities());
 		Resources resources = new Resources();
 		endpointDescription.setResources(resources);
 		extension.getAny().add(endpointDescription);
 		resources.getResource().addAll(batch);
 		explainResponseDefinition.setExtraResponseData(extension);
 		return responseObjectFactory.createExplainResponse(explainResponseDefinition);
+	}
+
+	protected EndpointDescription.Capabilities getCapabilities() {
+		EndpointDescription.Capabilities capabilities = new EndpointDescription.Capabilities();
+		for (var cap : queryParsers.stream().map(QueryParser::getCapability).collect(Collectors.toSet())) {
+			capabilities.getCapability().add(cap.toString());
+		}
+		return capabilities;
 	}
 }

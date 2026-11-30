@@ -5,6 +5,7 @@ import de.ulbms.scdh.search.sru.model.xcql.SearchClauseDefinition;
 import de.ulbms.scdh.search.sru.model.xcql.TripleDefinition;
 import de.ulbms.scdh.search.sru.model.xcql.XcqlDefinition;
 import de.ulbms.scdh.search.sru.operations.SearchRetrieve;
+import eu.clarin.sru.server.fcs.Constants;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import jakarta.xml.bind.JAXBElement;
@@ -12,6 +13,7 @@ import jakarta.xml.bind.JAXBException;
 import jakarta.xml.bind.Unmarshaller;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import org.jboss.logging.Logger;
 import org.z3950.zing.cql.CQLNode;
@@ -40,6 +42,11 @@ public class CQLQueryParser implements QueryParser<CQLNode> {
 	@Override
 	public String getQueryType() {
 		return CQL_QUERY_TYPE;
+	}
+
+	@Override
+	public URI getCapability() {
+		return Constants.CAP_BASIC_SEARCH;
 	}
 
 	@Override

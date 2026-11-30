@@ -1,5 +1,7 @@
 package de.ulbms.scdh.search.sru.query;
 
+import java.net.URI;
+
 /**
  * A {@link QueryParser} allows to parse the raw query given as string in a SRU parameter into the parse tree
  * of a query language.
@@ -13,6 +15,11 @@ public interface QueryParser<T> {
 	 * parameter.
 	 */
 	String getQueryType();
+
+	/**
+	 * Returns the URI describing the capability of this parser.
+	 */
+	URI getCapability();
 
 	/**
 	 * Parsers the query.
