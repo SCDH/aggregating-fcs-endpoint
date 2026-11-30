@@ -72,6 +72,9 @@ public class SearchRetrieve extends SearchRetrieveEmpty {
 		resp.setEchoedSearchRetrieveRequest(query.echo());
 		resp.setVersion("2.0"); // TODO
 		resp.setNumberOfRecords(BigInteger.valueOf(rs.totalNumberOfRecords));
+		if (rs.nextRecordPosition != null) {
+			resp.setNextRecordPosition(BigInteger.valueOf(rs.nextRecordPosition));
+		}
 		RecordsDefinition records = new RecordsDefinition();
 		resp.setRecords(records);
 		records.getRecord()
