@@ -67,7 +67,7 @@ public class SqlHits implements DataView<RowSet<Row>, SqlConfigMapping.Backend> 
 			fragment.getDataView().add(dataView);
 			dataView.setType(Constants.MIMETYPE_HITS);
 			Result result = new Result();
-			result.getContent().add(row.getString(hitsSpec.text()));
+			result.getContent().add(refine(row.getString(hitsSpec.text()), configuration));
 			dataView.setAny(result);
 
 			StringOrXmlFragmentDefinition r = new StringOrXmlFragmentDefinition();
@@ -75,5 +75,10 @@ public class SqlHits implements DataView<RowSet<Row>, SqlConfigMapping.Backend> 
 			record.setRecordData(r);
 		}
 		return records;
+	}
+
+	// basic refinement of matched text
+	private String refine(String text, SqlConfigMapping.Backend configuration) {
+		return text.substring(0, Math.min(configuration.resultMaxLength(), text.length()));
 	}
 }

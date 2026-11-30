@@ -36,6 +36,12 @@ public interface SqlConfigMapping {
 		boolean hasNestedRecords();
 
 		/**
+		 * Max length of result text in characters.
+		 */
+		@WithDefault("250")
+		int resultMaxLength();
+
+		/**
 		 * The wildcard character in a prepared SQL query. This depends on the backend. <code>?</code> in mysql and
 		 * <code>$1</code> and <code>$2</code> etc. in PostgreSQL.
 		 */
