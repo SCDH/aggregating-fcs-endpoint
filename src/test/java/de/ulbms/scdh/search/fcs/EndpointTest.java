@@ -264,6 +264,60 @@ public class EndpointTest {
 
 	// ?version=
 
+	@Test
+	public void textSearchRetrieveDefaultVersion() throws IOException, JAXBException {
+		Unmarshaller unmarshaller = jaxbContext.createUnmarshaller();
+		try (InputStream in = searchRetrieveWithClass.openStream()) {
+			JAXBElement<?> response = (JAXBElement<?>) unmarshaller.unmarshal(in);
+			if (response.getValue() instanceof SearchRetrieveResponseDefinition xml) {
+				assertEquals("2.0", xml.getVersion());
+			}
+		}
+	}
+
+	@TestHTTPResource("?operation=searchRetrieve&query=class&version=1.2")
+	URL searchRetrieve12;
+
+	@Test
+	public void testSearchRetrieveVersion12() throws IOException, JAXBException {
+		Unmarshaller unmarshaller = jaxbContext.createUnmarshaller();
+		try (InputStream in = searchRetrieve12.openStream()) {
+			JAXBElement<?> response = (JAXBElement<?>) unmarshaller.unmarshal(in);
+			if (response.getValue() instanceof SearchRetrieveResponseDefinition xml) {
+				assertEquals("1.2", xml.getVersion());
+			}
+		}
+	}
+
+	@TestHTTPResource("?operation=searchRetrieve&query=class&version=2.0")
+	URL searchRetrieve20;
+
+	@Test
+	public void textSearchRetrieveVersion20() throws IOException, JAXBException {
+		Unmarshaller unmarshaller = jaxbContext.createUnmarshaller();
+		try (InputStream in = searchRetrieve20.openStream()) {
+			JAXBElement<?> response = (JAXBElement<?>) unmarshaller.unmarshal(in);
+			if (response.getValue() instanceof SearchRetrieveResponseDefinition xml) {
+				assertEquals("2.0", xml.getVersion());
+			}
+		}
+	}
+
+	@TestHTTPResource("?operation=explain&version=3.0")
+	URL searchRetrieve30;
+
+	@Test
+	public void testSearchRetrieveVersion30() throws IOException, JAXBException {
+		Unmarshaller unmarshaller = jaxbContext.createUnmarshaller();
+		try (InputStream in = searchRetrieve30.openStream()) {
+			JAXBElement<?> response = (JAXBElement<?>) unmarshaller.unmarshal(in);
+			if (response.getValue() instanceof ExplainResponseDefinition xml) {
+				assertEquals("2.0", xml.getVersion());
+				assertNotNull(xml.getDiagnostics(), "has diagnostic");
+			}
+		}
+	}
+
 	@TestHTTPResource("?operation=explain")
 	URL explain;
 

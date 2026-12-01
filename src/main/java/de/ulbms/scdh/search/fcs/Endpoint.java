@@ -75,6 +75,11 @@ public class Endpoint {
 			;
 		}
 		if ("searchRetrieve".equals(operation)) {
+			if (!SUPPORTED_VERSIONS.contains(version)) {
+				// must this be fatal?
+				diagnosticContext.add(SRUConstants.SRU_UNSUPPORTED_VERSION, "2.0", "Unsupported version");
+				version = DEFAULT_VERSION;
+			}
 			if (startRecord <= 0) {
 				diagnosticContext.add(
 						SRUConstants.SRU_UNSUPPORTED_PARAMETER_VALUE,
@@ -82,7 +87,7 @@ public class Endpoint {
 						"startRecord is a positive integer, optional, and its default if omitted is 1. Given: "
 								+ startRecord);
 				return Uni.createFrom()
-						.item(emtpySearchRetrieve.createResponse())
+						.item(emtpySearchRetrieve.createResponse(version))
 						.map(r -> responseFactory.createSearchRetrieveResponse(r))
 						.map(RestResponse::ok);
 			}
@@ -104,15 +109,16 @@ public class Endpoint {
 					"queryType",
 					"no parser for query type '" + queryType + "'");
 			return Uni.createFrom()
-					.item(emtpySearchRetrieve.createResponse())
+					.item(emtpySearchRetrieve.createResponse(version))
 					.map(r -> responseFactory.createSearchRetrieveResponse(r))
 					.map(RestResponse::ok);
 		}
 
 		// operation not supported
 		diagnosticContext.add(SRUConstants.SRU_UNSUPPORTED_OPERATION, "unsupported operation '" + operation + "'");
+		// which response type?
 		return Uni.createFrom()
-				.item(emtpySearchRetrieve.createResponse())
+				.item(emtpySearchRetrieve.createResponse(version))
 				.map(r -> responseFactory.createSearchRetrieveResponse(r))
 				.map(RestResponse::ok);
 	}

@@ -55,7 +55,7 @@ public class SearchRetrieve extends SearchRetrieveEmpty {
 				.collect()
 				.asList()
 				.map(batches -> paginate(batches, startRecord, maximumRecords))
-				.map(paginated -> toXml(paginated, query));
+				.map(paginated -> toXml(paginated, query, version));
 	}
 
 	public Multi<List<JAXBElement<RecordDefinition>>> streamBatches(
@@ -72,10 +72,11 @@ public class SearchRetrieve extends SearchRetrieveEmpty {
 				});
 	}
 
-	protected JAXBElement<SearchRetrieveResponseDefinition> toXml(PaginatedSruResult rs, Query<?> query) {
-		SearchRetrieveResponseDefinition resp = createResponse();
+	protected JAXBElement<SearchRetrieveResponseDefinition> toXml(
+			PaginatedSruResult rs, Query<?> query, String version) {
+		SearchRetrieveResponseDefinition resp = createResponse(version);
 		resp.setEchoedSearchRetrieveRequest(query.echo());
-		resp.setVersion("2.0"); // TODO
+		resp.setVersion(version);
 		resp.setNumberOfRecords(BigInteger.valueOf(rs.totalNumberOfRecords));
 		if (rs.nextRecordPosition != null) {
 			resp.setNextRecordPosition(BigInteger.valueOf(rs.nextRecordPosition));
