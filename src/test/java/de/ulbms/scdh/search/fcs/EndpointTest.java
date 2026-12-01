@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import de.ulbms.scdh.search.sru.model.response.ObjectFactory;
 import de.ulbms.scdh.search.sru.model.response.RecordDefinition;
 import de.ulbms.scdh.search.sru.model.response.SearchRetrieveResponseDefinition;
+import eu.clarin.sru.server.SRUConstants;
 import io.quarkus.test.common.http.TestHTTPEndpoint;
 import io.quarkus.test.common.http.TestHTTPResource;
 import io.quarkus.test.junit.QuarkusTest;
@@ -190,6 +191,72 @@ public class EndpointTest {
 				assertEquals(BigInteger.valueOf(3), xml.getNumberOfRecords());
 				assertNull(xml.getNextRecordPosition(), "no next record. Is this correct?");
 				assertEquals(0, xml.getRecords().getRecord().size(), "no records");
+			}
+		}
+	}
+
+	@TestHTTPResource("?operation=searchRetrieve&queryType=cql&query=class&startRecord=-10")
+	URL searchRetrieveWithClassStartRecordNegative;
+
+	@Test
+	public void testPagingWithClassStartRecordNegative() throws IOException, JAXBException {
+		Unmarshaller unmarshaller = jaxbContext.createUnmarshaller();
+		try (InputStream in = searchRetrieveWithClassStartRecordNegative.openStream()) {
+			JAXBElement<?> response = (JAXBElement<?>) unmarshaller.unmarshal(in);
+			if (response.getValue() instanceof SearchRetrieveResponseDefinition xml) {
+				assertNull(xml.getNextRecordPosition(), "no next record");
+				assertNull(xml.getRecords(), "no records");
+				assertNotNull(xml.getDiagnostics(), "has diagnostics");
+				assertEquals(1, xml.getDiagnostics().getDiagnostic().size());
+				assertEquals(
+						SRUConstants.SRU_UNSUPPORTED_PARAMETER_VALUE,
+						xml.getDiagnostics().getDiagnostic().getFirst().getUri());
+				assertEquals(
+						"startRecord",
+						xml.getDiagnostics().getDiagnostic().getFirst().getDetails());
+			}
+		}
+	}
+
+	@TestHTTPResource("?operation=searchRetrieve&queryType=cql&query=class&startRecord=0")
+	URL searchRetrieveWithClassStartRecord0;
+
+	@Test
+	public void testPagingWithClassStartRecord0() throws IOException, JAXBException {
+		Unmarshaller unmarshaller = jaxbContext.createUnmarshaller();
+		try (InputStream in = searchRetrieveWithClassStartRecord0.openStream()) {
+			JAXBElement<?> response = (JAXBElement<?>) unmarshaller.unmarshal(in);
+			if (response.getValue() instanceof SearchRetrieveResponseDefinition xml) {
+				assertNull(xml.getNextRecordPosition(), "no next record");
+				assertNull(xml.getRecords(), "no records");
+				assertNotNull(xml.getDiagnostics(), "has diagnostics");
+				assertEquals(
+						SRUConstants.SRU_UNSUPPORTED_PARAMETER_VALUE,
+						xml.getDiagnostics().getDiagnostic().getFirst().getUri());
+				assertEquals(
+						"startRecord",
+						xml.getDiagnostics().getDiagnostic().getFirst().getDetails());
+			}
+		}
+	}
+
+	@TestHTTPResource("?operation=searchRetrieve&queryType=cql&query=class&startRecord=40")
+	URL searchRetrieveWithClassStartRecord40;
+
+	@Test
+	public void testPagingWithClassStartRecordExceeds() throws IOException, JAXBException {
+		Unmarshaller unmarshaller = jaxbContext.createUnmarshaller();
+		try (InputStream in = searchRetrieveWithClassStartRecord40.openStream()) {
+			JAXBElement<?> response = (JAXBElement<?>) unmarshaller.unmarshal(in);
+			if (response.getValue() instanceof SearchRetrieveResponseDefinition xml) {
+				assertEquals(BigInteger.valueOf(3), xml.getNumberOfRecords());
+				assertNull(xml.getNextRecordPosition(), "no next record");
+				assertTrue(
+						xml.getRecords() == null || xml.getRecords().getRecord().isEmpty(), "no records");
+				assertNotNull(xml.getDiagnostics(), "has diagnostics");
+				assertEquals(
+						SRUConstants.SRU_FIRST_RECORD_POSITION_OUT_OF_RANGE,
+						xml.getDiagnostics().getDiagnostic().getFirst().getUri());
 			}
 		}
 	}

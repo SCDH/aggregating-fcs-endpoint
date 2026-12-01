@@ -65,6 +65,17 @@ public class Endpoint {
 			;
 		}
 		if ("searchRetrieve".equals(operation)) {
+			if (startRecord <= 0) {
+				diagnosticContext.add(
+						SRUConstants.SRU_UNSUPPORTED_PARAMETER_VALUE,
+						"startRecord",
+						"startRecord is a positive integer, optional, and its default if omitted is 1. Given: "
+								+ startRecord);
+				return Uni.createFrom()
+						.item(emtpySearchRetrieve.createResponse())
+						.map(r -> responseFactory.createSearchRetrieveResponse(r))
+						.map(RestResponse::ok);
+			}
 			LOG.debugf(
 					"searchRetrieve operation with queryType %s: testing %s query parsers",
 					queryType, queryParsers.size());

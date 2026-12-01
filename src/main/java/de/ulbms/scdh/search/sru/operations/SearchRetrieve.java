@@ -1,5 +1,6 @@
 package de.ulbms.scdh.search.sru.operations;
 
+import de.ulbms.scdh.search.sru.SRUDiagnosticContext;
 import de.ulbms.scdh.search.sru.SearchBatch;
 import de.ulbms.scdh.search.sru.adapter.SearchRetrieveAdapter;
 import de.ulbms.scdh.search.sru.model.response.ObjectFactory;
@@ -7,6 +8,7 @@ import de.ulbms.scdh.search.sru.model.response.RecordDefinition;
 import de.ulbms.scdh.search.sru.model.response.RecordsDefinition;
 import de.ulbms.scdh.search.sru.model.response.SearchRetrieveResponseDefinition;
 import de.ulbms.scdh.search.sru.query.Query;
+import eu.clarin.sru.server.SRUConstants;
 import io.quarkus.arc.All;
 import io.smallrye.mutiny.Multi;
 import io.smallrye.mutiny.Uni;
@@ -35,6 +37,9 @@ import org.jboss.logging.Logger;
 public class SearchRetrieve extends SearchRetrieveEmpty {
 
 	private static final Logger LOG = Logger.getLogger(SearchRetrieve.class);
+
+	@Inject
+	SRUDiagnosticContext diagnosticContext;
 
 	@Inject
 	@All
@@ -170,6 +175,8 @@ public class SearchRetrieve extends SearchRetrieveEmpty {
 					"startRecord=%s (fromIndex=%s) exceeds available hits: %s",
 					startRecord, fromIndex, allFetchedRecords.size());
 			// Note: Following SRU it should Diagnostic 61 ("First record position out of range")
+			diagnosticContext.add(
+					SRUConstants.SRU_FIRST_RECORD_POSITION_OUT_OF_RANGE, "First record position out of range");
 			return new PaginatedSruResult(totalHits, null, List.of());
 		}
 		LOG.debugf("fromIndex %s", fromIndex);
