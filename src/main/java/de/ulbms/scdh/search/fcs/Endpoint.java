@@ -12,6 +12,7 @@ import io.smallrye.mutiny.Uni;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.*;
+import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Request;
 import jakarta.ws.rs.core.UriInfo;
 import java.util.List;
@@ -57,6 +58,7 @@ public class Endpoint {
 	// still a bit sloppy
 
 	@GET
+	@Produces(MediaType.APPLICATION_XML)
 	public Uni<RestResponse<?>> get(
 			@QueryParam("operation") String operation,
 			@QueryParam("version") @DefaultValue(DEFAULT_VERSION) String version,
