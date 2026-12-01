@@ -105,7 +105,7 @@ public class SolrSearchRetrieveAdapter implements SearchRetrieveAdapter {
 		// fire request and transform result asynchronously
 		return Uni.createFrom()
 				.completionStage(() ->
-						target.client().requestAsync(request, target.config().name()))
+						target.backend().requestAsync(request, target.config().name()))
 				// hand thread control back to Quarkus (Solr is managing its own)
 				.emitOn(managedExecutor)
 				// read response and transform result

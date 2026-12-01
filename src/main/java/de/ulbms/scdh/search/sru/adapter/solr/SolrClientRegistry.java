@@ -1,5 +1,7 @@
 package de.ulbms.scdh.search.sru.adapter.solr;
 
+import de.ulbms.scdh.search.sru.adapter.Backend;
+import de.ulbms.scdh.search.sru.adapter.BackendRegistry;
 import io.quarkus.runtime.Startup;
 import jakarta.annotation.PreDestroy;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -14,29 +16,34 @@ import org.jboss.logging.Logger;
 
 @Startup
 @ApplicationScoped
-public class SolrClientRegistry {
+public class SolrClientRegistry
+		implements BackendRegistry<HttpSolrClient, SolrConfigMapping.Collection, SolrClientRegistry.ResourceTarget> {
 
 	private static final Logger LOG = Logger.getLogger(SolrClientRegistry.class);
 
-	public static final String NAME_PREFIX = "solr-";
+	public static final String SOLR_BACKEND = "solr";
 
 	/**
-	 * A {@link ResourceTarget} is an immutable container bundling a Solr client, a configuration and a unique internal name.
-	 * @param client - the Solr client
-	 * @param config - the configuration bound to this Solr client
-	 * @param name - the unique name of the Solr client as used in the configuration
+	 * A {@link ResourceTarget} is an immutable container bundling a Solr backend, a configuration and a unique internal name.
+	 * @param backend - the Solr backend
+	 * @param config - the configuration bound to this Solr backend
+	 * @param name - the unique name of the Solr backend as used in the configuration
 	 */
-	public record ResourceTarget(HttpSolrClient client, SolrConfigMapping.Collection config, String name) {}
+	public record ResourceTarget(HttpSolrClient backend, SolrConfigMapping.Collection config, String name)
+			implements Backend<HttpSolrClient, SolrConfigMapping.Collection> {
+		@Override
+		public String type() {
+			return SOLR_BACKEND;
+		}
+	}
 	;
 
 	// one real clients per Solr base URL
 	private final Map<String, HttpSolrClient> clientsByUrl = new ConcurrentHashMap<>();
 
-	private final Map<String, ResourceTarget> clientsByResource = new ConcurrentHashMap<>();
-
 	private final List<ResourceTarget> endpointDescriptionClients = new CopyOnWriteArrayList<>();
 
-	private final List<ResourceTarget> allTargets = new CopyOnWriteArrayList<>();
+	private final Map<String, ResourceTarget> clientsByCollection = new ConcurrentHashMap<>();
 
 	@Inject
 	public SolrClientRegistry(SolrConfigMapping config) {
@@ -52,11 +59,9 @@ public class SolrClientRegistry {
 					LOG.debugf("Solr client created for %s", cfg.baseUrl());
 					clientsByUrl.put(cfg.baseUrl(), client);
 					for (SolrConfigMapping.Collection collection : cfg.collections()) {
-						ResourceTarget target = new ResourceTarget(client, collection, NAME_PREFIX + databaseId);
-						allTargets.add(target);
-						for (String resourceId : collection.resources()) {
-							clientsByResource.put(resourceId, target);
-						}
+						ResourceTarget target =
+								new ResourceTarget(client, collection, databaseId + "-" + collection.name());
+						clientsByCollection.put(target.name, target);
 						if (collection.dynamicResources()) {
 							endpointDescriptionClients.add(target);
 						}
@@ -64,14 +69,6 @@ public class SolrClientRegistry {
 				}
 			}
 		}
-	}
-
-	public ResourceTarget getTarget(String resourceId) {
-		ResourceTarget target = clientsByResource.get(resourceId);
-		if (target == null) {
-			LOG.errorf("unknown resource: %s");
-		}
-		return target;
 	}
 
 	/**
@@ -84,8 +81,14 @@ public class SolrClientRegistry {
 	/**
 	 * Returns all {@link ResourceTarget}s.
 	 */
-	public List<ResourceTarget> getAllTargets() {
-		return List.copyOf(allTargets);
+	@Override
+	public List<ResourceTarget> getAll() {
+		return List.copyOf(clientsByCollection.values());
+	}
+
+	@Override
+	public ResourceTarget get(String name) {
+		return clientsByCollection.get(name);
 	}
 
 	@PreDestroy

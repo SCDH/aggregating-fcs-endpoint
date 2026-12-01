@@ -60,7 +60,7 @@ public class SolrEndpointDescription implements EndpointDescriptionProvider {
 				getSolrQuery(target.config().endpointDescription().query()));
 		return Uni.createFrom()
 				.completionStage(() ->
-						target.client().requestAsync(request, target.config().name()))
+						target.backend().requestAsync(request, target.config().name()))
 				.emitOn(managedExecutor)
 				.map(QueryResponse::new)
 				.map(r -> transformResponse(r, target))
