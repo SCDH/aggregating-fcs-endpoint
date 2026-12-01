@@ -39,6 +39,16 @@ stages:
 # For merge requests do not `deploy` but only run `verify`.
 test:
   stage: test
+  services:
+    - name: docker:27-dind
+      command: [ "--tls=false" ]
+  variables:
+      # Point Testcontainers to the DinD service
+      DOCKER_HOST: "tcp://docker:2375"
+      DOCKER_TLS_CERTDIR: ""
+      DOCKER_DRIVER: overlay2
+      # Optional: Increase timeout if pulling large images in CI
+      QUARKUS_DEVSERVICES_TIMEOUT: "120s"
   script:
     - ./mvnw $MAVEN_CLI_OPTS generate-sources
     - ./mvnw $MAVEN_CLI_OPTS verify
