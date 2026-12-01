@@ -13,6 +13,7 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.Request;
+import jakarta.ws.rs.core.UriInfo;
 import java.util.List;
 import java.util.Set;
 import org.jboss.logging.Logger;
@@ -48,6 +49,9 @@ public class Endpoint {
 	@Inject
 	SRUDiagnosticContext diagnosticContext;
 
+	@Inject
+	UriInfo uriInfo;
+
 	ObjectFactory responseFactory = new ObjectFactory();
 
 	// still a bit sloppy
@@ -57,7 +61,7 @@ public class Endpoint {
 			@QueryParam("operation") String operation,
 			@QueryParam("version") @DefaultValue(DEFAULT_VERSION) String version,
 			@QueryParam("query") String query,
-			@QueryParam("queryType") String queryType,
+			@QueryParam("queryType") @DefaultValue("cql") String queryType,
 			@QueryParam("startRecord") @DefaultValue("1") int startRecord,
 			@QueryParam("maximumRecords") @DefaultValue("100") int maximumRecords,
 			@QueryParam("x-fcs-endpoint-description") @DefaultValue("false") boolean fcsDescription) {
@@ -79,6 +83,16 @@ public class Endpoint {
 				// must this be fatal?
 				diagnosticContext.add(SRUConstants.SRU_UNSUPPORTED_VERSION, "2.0", "Unsupported version");
 				version = DEFAULT_VERSION;
+			}
+			if (!"2.0".equals(version) && uriInfo.getQueryParameters().containsKey("queryType")) {
+				diagnosticContext.add(
+						SRUConstants.SRU_UNSUPPORTED_PARAMETER,
+						"queryType",
+						"queryType parameter is not supported in the requested SRU version");
+				return Uni.createFrom()
+						.item(emtpySearchRetrieve.createResponse(version))
+						.map(r -> responseFactory.createSearchRetrieveResponse(r))
+						.map(RestResponse::ok);
 			}
 			if (startRecord <= 0) {
 				diagnosticContext.add(

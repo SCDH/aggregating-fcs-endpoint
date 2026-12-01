@@ -374,4 +374,102 @@ public class EndpointTest {
 			}
 		}
 	}
+
+	// ?queryType=
+
+	@Test
+	public void testSearchRetrieveQueryTypeVersion12DefaultCql() throws IOException, JAXBException {
+		Unmarshaller unmarshaller = jaxbContext.createUnmarshaller();
+		try (InputStream in = searchRetrieve12.openStream()) {
+			JAXBElement<?> response = (JAXBElement<?>) unmarshaller.unmarshal(in);
+			if (response.getValue() instanceof SearchRetrieveResponseDefinition xml) {
+				assertEquals("1.2", xml.getVersion());
+				assertEquals("cql", xml.getEchoedSearchRetrieveRequest().getQueryType());
+				assertEquals(3, xml.getRecords().getRecord().size(), "3 records");
+				assertNull(xml.getDiagnostics());
+			}
+		}
+	}
+
+	@TestHTTPResource("?operation=searchRetrieve&query=class&version=1.2&queryType=cql")
+	URL searchRetrieve12WithQueryTypeParameter;
+
+	@Test
+	public void testSearchRetrieveQueryTypeVersion12WithParameter() throws IOException, JAXBException {
+		Unmarshaller unmarshaller = jaxbContext.createUnmarshaller();
+		try (InputStream in = searchRetrieve12WithQueryTypeParameter.openStream()) {
+			JAXBElement<?> response = (JAXBElement<?>) unmarshaller.unmarshal(in);
+			if (response.getValue() instanceof SearchRetrieveResponseDefinition xml) {
+				assertEquals("1.2", xml.getVersion());
+				assertNull(xml.getEchoedSearchRetrieveRequest());
+				assertTrue(
+						xml.getRecords() == null || xml.getRecords().getRecord().isEmpty(), "0 records");
+				assertNotNull(xml.getDiagnostics());
+				assertEquals(
+						SRUConstants.SRU_UNSUPPORTED_PARAMETER,
+						xml.getDiagnostics().getDiagnostic().getFirst().getUri());
+				assertEquals(
+						"queryType",
+						xml.getDiagnostics().getDiagnostic().getFirst().getDetails());
+			}
+		}
+	}
+
+	@TestHTTPResource("?operation=searchRetrieve&query=class&version=2.0")
+	URL searchRetrieve20WithClass;
+
+	@Test
+	public void testSearchRetrieveQueryTypeVersion20DefaultCql() throws IOException, JAXBException {
+		Unmarshaller unmarshaller = jaxbContext.createUnmarshaller();
+		try (InputStream in = searchRetrieve20WithClass.openStream()) {
+			JAXBElement<?> response = (JAXBElement<?>) unmarshaller.unmarshal(in);
+			if (response.getValue() instanceof SearchRetrieveResponseDefinition xml) {
+				assertEquals("2.0", xml.getVersion());
+				assertEquals("cql", xml.getEchoedSearchRetrieveRequest().getQueryType());
+				assertEquals(3, xml.getRecords().getRecord().size(), "3 records");
+				assertNull(xml.getDiagnostics());
+			}
+		}
+	}
+
+	@TestHTTPResource("?operation=searchRetrieve&query=class&version=2.0&queryType=cql")
+	URL searchRetrieve20WithQueryTypeParameter;
+
+	@Test
+	public void testSearchRetrieveQueryTypeVersion20WithParameter() throws IOException, JAXBException {
+		Unmarshaller unmarshaller = jaxbContext.createUnmarshaller();
+		try (InputStream in = searchRetrieve20WithQueryTypeParameter.openStream()) {
+			JAXBElement<?> response = (JAXBElement<?>) unmarshaller.unmarshal(in);
+			if (response.getValue() instanceof SearchRetrieveResponseDefinition xml) {
+				assertEquals("2.0", xml.getVersion());
+				assertEquals("cql", xml.getEchoedSearchRetrieveRequest().getQueryType());
+				assertEquals(3, xml.getRecords().getRecord().size(), "3 records");
+				assertNull(xml.getDiagnostics());
+			}
+		}
+	}
+
+	@TestHTTPResource("?operation=searchRetrieve&query=class&version=2.0&queryType=unknown")
+	URL searchRetrieve20WithQueryTypeUnknown;
+
+	@Test
+	public void testSearchRetrieve20WithQueryTypeUnknown() throws IOException, JAXBException {
+		Unmarshaller unmarshaller = jaxbContext.createUnmarshaller();
+		try (InputStream in = searchRetrieve20WithQueryTypeUnknown.openStream()) {
+			JAXBElement<?> response = (JAXBElement<?>) unmarshaller.unmarshal(in);
+			if (response.getValue() instanceof SearchRetrieveResponseDefinition xml) {
+				assertEquals("2.0", xml.getVersion());
+				assertNull(xml.getEchoedSearchRetrieveRequest());
+				assertTrue(
+						xml.getRecords() == null || xml.getRecords().getRecord().isEmpty(), "0 records");
+				assertNotNull(xml.getDiagnostics());
+				assertEquals(
+						SRUConstants.SRU_UNSUPPORTED_PARAMETER_VALUE,
+						xml.getDiagnostics().getDiagnostic().getFirst().getUri());
+				assertEquals(
+						"queryType",
+						xml.getDiagnostics().getDiagnostic().getFirst().getDetails());
+			}
+		}
+	}
 }
