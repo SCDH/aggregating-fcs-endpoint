@@ -62,9 +62,6 @@ public class SolrHits implements DataView<QueryResponse, SolrConfigMapping.Colle
 	de.ulbms.scdh.search.fcs.model.resource.ObjectFactory fcsResourceFactory =
 			new de.ulbms.scdh.search.fcs.model.resource.ObjectFactory();
 
-	de.ulbms.scdh.search.fcs.model.hits.ObjectFactory fcsHitsFactory =
-			new de.ulbms.scdh.search.fcs.model.hits.ObjectFactory();
-
 	@Override
 	public SearchBatch toBatch(QueryResponse response, SolrConfigMapping.Collection configuration) {
 		return new SearchBatch("solr", response.getResults().getNumFound(), toXml(response, configuration));

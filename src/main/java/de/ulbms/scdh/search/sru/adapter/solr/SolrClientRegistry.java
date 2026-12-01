@@ -36,7 +36,6 @@ public class SolrClientRegistry
 			return SOLR_BACKEND;
 		}
 	}
-	;
 
 	// one real clients per Solr base URL
 	private final Map<String, HttpSolrClient> clientsByUrl = new ConcurrentHashMap<>();

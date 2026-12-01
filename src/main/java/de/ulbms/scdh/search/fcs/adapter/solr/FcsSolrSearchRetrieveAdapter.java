@@ -6,7 +6,6 @@ import de.ulbms.scdh.search.sru.adapter.solr.SolrSearchRetrieveAdapter;
 import io.smallrye.mutiny.Uni;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
-import jakarta.ws.rs.core.UriInfo;
 import java.util.List;
 
 /**
@@ -15,14 +14,6 @@ import java.util.List;
  */
 @ApplicationScoped
 public class FcsSolrSearchRetrieveAdapter extends SolrSearchRetrieveAdapter {
-
-	public static final String X_FCS_CONTEXT_PARAM = "x-fcs-context";
-
-	@Inject
-	SolrClientRegistry clients;
-
-	@Inject
-	UriInfo uriInfo;
 
 	@Inject
 	FcsHelper fcsHelper;

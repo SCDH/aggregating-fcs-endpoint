@@ -78,7 +78,7 @@ public class Explain extends de.ulbms.scdh.search.sru.operations.Explain {
 		return Multi.createFrom()
 				.iterable(endpointDescriptionProviders)
 				.onItem()
-				.transformToMultiAndMerge(provider -> provider.getAsync())
+				.transformToMultiAndMerge(EndpointDescriptionProvider::getAsync)
 				.collect()
 				.asList()
 				.map(batches -> {

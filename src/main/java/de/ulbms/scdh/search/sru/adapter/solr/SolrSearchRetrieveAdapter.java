@@ -16,7 +16,6 @@ import org.apache.solr.client.solrj.request.QueryRequest;
 import org.apache.solr.client.solrj.request.SolrQuery;
 import org.apache.solr.client.solrj.response.QueryResponse;
 import org.eclipse.microprofile.context.ManagedExecutor;
-import org.jboss.logging.Logger;
 
 /**
  * The {@link SolrSearchRetrieveAdapter} is the workhorse for 1. translating and 2. distributing an FCS searchRetrieve
@@ -30,8 +29,6 @@ import org.jboss.logging.Logger;
  */
 // @ApplicationScoped
 public class SolrSearchRetrieveAdapter implements SearchRetrieveAdapter {
-
-	private static final Logger LOG = Logger.getLogger(SolrSearchRetrieveAdapter.class);
 
 	@Inject
 	ManagedExecutor managedExecutor;

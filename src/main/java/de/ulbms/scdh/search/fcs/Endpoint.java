@@ -13,7 +13,6 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
-import jakarta.ws.rs.core.Request;
 import jakarta.ws.rs.core.UriInfo;
 import java.util.List;
 import java.util.Set;
@@ -45,9 +44,6 @@ public class Endpoint {
 	List<QueryParser<?>> queryParsers;
 
 	@Inject
-	Request request;
-
-	@Inject
 	SRUDiagnosticContext diagnosticContext;
 
 	@Inject
@@ -73,12 +69,7 @@ public class Endpoint {
 				diagnosticContext.add(SRUConstants.SRU_UNSUPPORTED_VERSION, "2.0", "Unsupported version");
 				version = DEFAULT_VERSION;
 			}
-			return explain.explainAsync(fcsDescription, version).map(RestResponse::ok)
-			// TODO: SRU diagnostics
-			//					.onFailure(IllegalArgumentException.class)
-			//					.recoverWithItem(err -> { return (RestResponse<?>)
-			// RestResponse.status(RestResponse.Status.BAD_REQUEST, diagnostic); })
-			;
+			return explain.explainAsync(fcsDescription, version).map(RestResponse::ok);
 		}
 		if ("searchRetrieve".equals(operation)) {
 			if (!SUPPORTED_VERSIONS.contains(version)) {
