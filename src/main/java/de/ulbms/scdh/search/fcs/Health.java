@@ -18,8 +18,12 @@ import org.jboss.resteasy.reactive.RestResponse;
 @ApplicationScoped
 public class Health {
 
+	private final Explain explainOperation;
+
 	@Inject
-	Explain explainOperation;
+	public Health(Explain explainOperation) {
+		this.explainOperation = explainOperation;
+	}
 
 	/**
 	 * <code>/health/backends</code> shows all backends and their resources as cached by the service.
