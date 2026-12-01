@@ -2,6 +2,7 @@ package de.ulbms.scdh.search.fcs;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import de.ulbms.scdh.search.sru.model.response.ExplainResponseDefinition;
 import de.ulbms.scdh.search.sru.model.response.ObjectFactory;
 import de.ulbms.scdh.search.sru.model.response.RecordDefinition;
 import de.ulbms.scdh.search.sru.model.response.SearchRetrieveResponseDefinition;
@@ -257,6 +258,65 @@ public class EndpointTest {
 				assertEquals(
 						SRUConstants.SRU_FIRST_RECORD_POSITION_OUT_OF_RANGE,
 						xml.getDiagnostics().getDiagnostic().getFirst().getUri());
+			}
+		}
+	}
+
+	// ?version=
+
+	@TestHTTPResource("?operation=explain")
+	URL explain;
+
+	@Test
+	public void textExplainDefaultVersion() throws IOException, JAXBException {
+		Unmarshaller unmarshaller = jaxbContext.createUnmarshaller();
+		try (InputStream in = explain.openStream()) {
+			JAXBElement<?> response = (JAXBElement<?>) unmarshaller.unmarshal(in);
+			if (response.getValue() instanceof ExplainResponseDefinition xml) {
+				assertEquals("2.0", xml.getVersion());
+			}
+		}
+	}
+
+	@TestHTTPResource("?operation=explain&version=1.2")
+	URL explainVersion12;
+
+	@Test
+	public void textExplainVersion12() throws IOException, JAXBException {
+		Unmarshaller unmarshaller = jaxbContext.createUnmarshaller();
+		try (InputStream in = explainVersion12.openStream()) {
+			JAXBElement<?> response = (JAXBElement<?>) unmarshaller.unmarshal(in);
+			if (response.getValue() instanceof ExplainResponseDefinition xml) {
+				assertEquals("1.2", xml.getVersion());
+			}
+		}
+	}
+
+	@TestHTTPResource("?operation=explain&version=2.0")
+	URL explainVersion20;
+
+	@Test
+	public void textExplainVersion20() throws IOException, JAXBException {
+		Unmarshaller unmarshaller = jaxbContext.createUnmarshaller();
+		try (InputStream in = explainVersion20.openStream()) {
+			JAXBElement<?> response = (JAXBElement<?>) unmarshaller.unmarshal(in);
+			if (response.getValue() instanceof ExplainResponseDefinition xml) {
+				assertEquals("2.0", xml.getVersion());
+			}
+		}
+	}
+
+	@TestHTTPResource("?operation=explain&version=3.0")
+	URL explainVersion30;
+
+	@Test
+	public void textExplainVersion30() throws IOException, JAXBException {
+		Unmarshaller unmarshaller = jaxbContext.createUnmarshaller();
+		try (InputStream in = explainVersion30.openStream()) {
+			JAXBElement<?> response = (JAXBElement<?>) unmarshaller.unmarshal(in);
+			if (response.getValue() instanceof ExplainResponseDefinition xml) {
+				assertEquals("2.0", xml.getVersion());
+				assertNotNull(xml.getDiagnostics(), "has diagnostic");
 			}
 		}
 	}

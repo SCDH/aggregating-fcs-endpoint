@@ -27,16 +27,16 @@ public class Explain {
 	 * This actually makes and returns the <code>sruResponse:explainResponse</code> element.
 	 * @return The complete SRU explain response ready for marshaling to XML.
 	 */
-	protected ExplainResponseDefinition createExplainResponse() {
+	protected ExplainResponseDefinition createExplainResponse(String version) {
 		ExplainResponseDefinition response = new ExplainResponseDefinition();
-		response.setVersion(sru.version());
+		response.setVersion(version);
 		response.setRecord(recordDefinition);
 		return response;
 	}
 
-	public Uni<JAXBElement<ExplainResponseDefinition>> explainAsync() {
+	public Uni<JAXBElement<ExplainResponseDefinition>> explainAsync(String version) {
 		return Uni.createFrom()
-				.item(createExplainResponse())
+				.item(createExplainResponse(version))
 				.onItem()
 				.transform(i -> objectFactory.createExplainResponse(i));
 	}

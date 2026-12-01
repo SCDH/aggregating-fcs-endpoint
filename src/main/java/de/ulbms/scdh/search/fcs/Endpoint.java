@@ -14,6 +14,7 @@ import jakarta.inject.Inject;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.Request;
 import java.util.List;
+import java.util.Set;
 import org.jboss.logging.Logger;
 import org.jboss.resteasy.reactive.RestResponse;
 
@@ -23,6 +24,10 @@ import org.jboss.resteasy.reactive.RestResponse;
 @Path("/fcs")
 @ApplicationScoped
 public class Endpoint {
+
+	public static final Set<String> SUPPORTED_VERSIONS = Set.of("1.2", "2.0");
+
+	public static final String DEFAULT_VERSION = "2.0";
 
 	private static final Logger LOG = Logger.getLogger(Endpoint.class);
 
@@ -50,14 +55,19 @@ public class Endpoint {
 	@GET
 	public Uni<RestResponse<?>> get(
 			@QueryParam("operation") String operation,
-			@QueryParam("version") @DefaultValue("2.0") String version,
+			@QueryParam("version") @DefaultValue(DEFAULT_VERSION) String version,
 			@QueryParam("query") String query,
 			@QueryParam("queryType") String queryType,
 			@QueryParam("startRecord") @DefaultValue("1") int startRecord,
 			@QueryParam("maximumRecords") @DefaultValue("100") int maximumRecords,
 			@QueryParam("x-fcs-endpoint-description") @DefaultValue("false") boolean fcsDescription) {
 		if ("explain".equals(operation)) {
-			return explain.explainAsync(fcsDescription).map(RestResponse::ok)
+			if (!SUPPORTED_VERSIONS.contains(version)) {
+				// must this be fatal?
+				diagnosticContext.add(SRUConstants.SRU_UNSUPPORTED_VERSION, "2.0", "Unsupported version");
+				version = DEFAULT_VERSION;
+			}
+			return explain.explainAsync(fcsDescription, version).map(RestResponse::ok)
 			// TODO: SRU diagnostics
 			//					.onFailure(IllegalArgumentException.class)
 			//					.recoverWithItem(err -> { return (RestResponse<?>)

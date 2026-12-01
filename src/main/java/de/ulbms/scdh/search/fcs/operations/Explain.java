@@ -54,11 +54,11 @@ public class Explain extends de.ulbms.scdh.search.sru.operations.Explain {
 	 * @param fcsDescription - the value of the <code>x-fcs-endpoint-description</code> request parameter
 	 * @return the <code>&lt;sru:ExplainResponse&gt;</code>
 	 */
-	public Uni<JAXBElement<ExplainResponseDefinition>> explainAsync(boolean fcsDescription) {
+	public Uni<JAXBElement<ExplainResponseDefinition>> explainAsync(boolean fcsDescription, String version) {
 		if (!fcsDescription) {
-			return super.explainAsync();
+			return super.explainAsync(version);
 		}
-		return getBackendMap().map(resourceBackendMapping -> toXml(resourceBackendMapping.resources()));
+		return getBackendMap().map(resourceBackendMapping -> toXml(resourceBackendMapping.resources(), version));
 	}
 
 	/**
@@ -99,8 +99,8 @@ public class Explain extends de.ulbms.scdh.search.sru.operations.Explain {
 				});
 	}
 
-	protected JAXBElement<ExplainResponseDefinition> toXml(List<Resource> batch) {
-		ExplainResponseDefinition explainResponseDefinition = createExplainResponse();
+	protected JAXBElement<ExplainResponseDefinition> toXml(List<Resource> batch, String version) {
+		ExplainResponseDefinition explainResponseDefinition = createExplainResponse(version);
 		ExtensionDefinition extension = responseObjectFactory.createExtensionDefinition();
 		EndpointDescription endpointDescription = new EndpointDescription();
 		endpointDescription.setVersion(BigInteger.valueOf(2));
