@@ -1,0 +1,196 @@
+package de.ulbms.scdh.search.fcs;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import de.ulbms.scdh.search.sru.model.response.ObjectFactory;
+import de.ulbms.scdh.search.sru.model.response.RecordDefinition;
+import de.ulbms.scdh.search.sru.model.response.SearchRetrieveResponseDefinition;
+import io.quarkus.test.common.http.TestHTTPEndpoint;
+import io.quarkus.test.common.http.TestHTTPResource;
+import io.quarkus.test.junit.QuarkusTest;
+import jakarta.inject.Inject;
+import jakarta.xml.bind.*;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.StringWriter;
+import java.math.BigInteger;
+import java.net.URL;
+import org.junit.jupiter.api.Test;
+
+@TestHTTPEndpoint(Endpoint.class)
+@QuarkusTest
+public class EndpointTest {
+
+	@Inject
+	JAXBContext jaxbContext;
+
+	/**
+	 * Helper method that returns a record as a string for convenient testing of content.
+	 */
+	private String getHitString(RecordDefinition record) throws JAXBException {
+		Marshaller marshaller = jaxbContext.createMarshaller();
+		StringWriter sw = new StringWriter();
+		ObjectFactory sruResponseFactory = new ObjectFactory();
+		marshaller.marshal(sruResponseFactory.createRecord(record), sw);
+		return sw.toString();
+	}
+
+	@TestHTTPResource("?operation=searchRetrieve&queryType=cql&query=class")
+	URL searchRetrieveWithClass;
+
+	@Test
+	public void testPagingWithClass() throws IOException, JAXBException {
+		Unmarshaller unmarshaller = jaxbContext.createUnmarshaller();
+		try (InputStream in = searchRetrieveWithClass.openStream()) {
+			JAXBElement<?> response = (JAXBElement<?>) unmarshaller.unmarshal(in);
+			if (response.getValue() instanceof SearchRetrieveResponseDefinition xml) {
+				assertEquals(BigInteger.valueOf(3), xml.getNumberOfRecords());
+				assertNull(xml.getNextRecordPosition(), "no next record");
+				assertEquals(3, xml.getRecords().getRecord().size(), "3 records");
+				for (int i = 0; i < 3; i++) {
+					assertEquals(
+							BigInteger.valueOf(i + 1),
+							xml.getRecords().getRecord().get(i).getRecordPosition(),
+							"position of record, starting from 1");
+				}
+				assertTrue(
+						getHitString(xml.getRecords().getRecord().getFirst()).contains("text"),
+						"record order is deterministic, first record about texts");
+			}
+		}
+	}
+
+	@TestHTTPResource("?operation=searchRetrieve&queryType=cql&query=class&startRecord=2")
+	URL searchRetrieveWithClassStartRecord2;
+
+	@Test
+	public void testPagingWithClassStartRecord2() throws IOException, JAXBException {
+		Unmarshaller unmarshaller = jaxbContext.createUnmarshaller();
+		try (InputStream in = searchRetrieveWithClassStartRecord2.openStream()) {
+			JAXBElement<?> response = (JAXBElement<?>) unmarshaller.unmarshal(in);
+			if (response.getValue() instanceof SearchRetrieveResponseDefinition xml) {
+				assertEquals(BigInteger.valueOf(3), xml.getNumberOfRecords());
+				assertNull(xml.getNextRecordPosition(), "no next record");
+				assertEquals(2, xml.getRecords().getRecord().size(), "2 records");
+				for (int i = 0; i < 2; i++) {
+					assertEquals(
+							BigInteger.valueOf(i + 2),
+							xml.getRecords().getRecord().get(i).getRecordPosition(),
+							"position of record, starting from 2");
+				}
+				assertTrue(
+						getHitString(xml.getRecords().getRecord().getFirst()).contains("fish"),
+						"record order is deterministic, first record about fish");
+			}
+		}
+	}
+
+	@TestHTTPResource("?operation=searchRetrieve&queryType=cql&query=class&startRecord=3")
+	URL searchRetrieveWithClassStartRecord3;
+
+	@Test
+	public void testPagingWithClassStartRecord3() throws IOException, JAXBException {
+		Unmarshaller unmarshaller = jaxbContext.createUnmarshaller();
+		try (InputStream in = searchRetrieveWithClassStartRecord3.openStream()) {
+			JAXBElement<?> response = (JAXBElement<?>) unmarshaller.unmarshal(in);
+			if (response.getValue() instanceof SearchRetrieveResponseDefinition xml) {
+				assertEquals(BigInteger.valueOf(3), xml.getNumberOfRecords());
+				assertNull(xml.getNextRecordPosition(), "no next record");
+				assertEquals(1, xml.getRecords().getRecord().size(), "1 record");
+				for (int i = 0; i < 1; i++) {
+					assertEquals(
+							BigInteger.valueOf(i + 3),
+							xml.getRecords().getRecord().get(i).getRecordPosition(),
+							"position of record, starting from 3");
+				}
+				assertTrue(
+						getHitString(xml.getRecords().getRecord().getFirst()).contains("Functions"),
+						"record order is deterministic, first record about Functions");
+			}
+		}
+	}
+
+	@TestHTTPResource("?operation=searchRetrieve&queryType=cql&query=class&startRecord=2&maximumRecords=1")
+	URL searchRetrieveWithClassStartRecord2MaximumRecords1;
+
+	@Test
+	public void testPagingWithClassStartRecord2MaximumRecords1() throws IOException, JAXBException {
+		Unmarshaller unmarshaller = jaxbContext.createUnmarshaller();
+		try (InputStream in = searchRetrieveWithClassStartRecord2MaximumRecords1.openStream()) {
+			JAXBElement<?> response = (JAXBElement<?>) unmarshaller.unmarshal(in);
+			if (response.getValue() instanceof SearchRetrieveResponseDefinition xml) {
+				assertEquals(BigInteger.valueOf(3), xml.getNumberOfRecords());
+				assertEquals(BigInteger.valueOf(3), xml.getNextRecordPosition());
+				assertEquals(1, xml.getRecords().getRecord().size(), "1 record");
+				for (int i = 0; i < 1; i++) {
+					assertEquals(
+							BigInteger.valueOf(i + 2),
+							xml.getRecords().getRecord().get(i).getRecordPosition(),
+							"position of record, starting from 2");
+				}
+				assertTrue(
+						getHitString(xml.getRecords().getRecord().getFirst()).contains("fish"),
+						"record order is deterministic, first record about fish");
+			}
+		}
+	}
+
+	@TestHTTPResource("?operation=searchRetrieve&queryType=cql&query=class&startRecord=3&maximumRecords=1")
+	URL searchRetrieveWithClassStartRecord3MaximumRecords1;
+
+	@Test
+	public void testPagingWithClassStartRecord3MaximumRecords1() throws IOException, JAXBException {
+		Unmarshaller unmarshaller = jaxbContext.createUnmarshaller();
+		try (InputStream in = searchRetrieveWithClassStartRecord3MaximumRecords1.openStream()) {
+			JAXBElement<?> response = (JAXBElement<?>) unmarshaller.unmarshal(in);
+			if (response.getValue() instanceof SearchRetrieveResponseDefinition xml) {
+				assertEquals(BigInteger.valueOf(3), xml.getNumberOfRecords());
+				assertNull(xml.getNextRecordPosition());
+				assertEquals(1, xml.getRecords().getRecord().size(), "1 record");
+				for (int i = 0; i < 1; i++) {
+					assertEquals(
+							BigInteger.valueOf(i + 3),
+							xml.getRecords().getRecord().get(i).getRecordPosition(),
+							"position of record, starting from 2");
+				}
+				assertTrue(
+						getHitString(xml.getRecords().getRecord().getFirst()).contains("Functions"),
+						"record order is deterministic, first record about Functions");
+			}
+		}
+	}
+
+	@TestHTTPResource("?operation=searchRetrieve&queryType=cql&query=class&maximumRecords=0")
+	URL searchRetrieveWithClassMaximumRecords0;
+
+	@Test
+	public void testPagingWithClassMaximumRecords0() throws IOException, JAXBException {
+		Unmarshaller unmarshaller = jaxbContext.createUnmarshaller();
+		try (InputStream in = searchRetrieveWithClassMaximumRecords0.openStream()) {
+			JAXBElement<?> response = (JAXBElement<?>) unmarshaller.unmarshal(in);
+			if (response.getValue() instanceof SearchRetrieveResponseDefinition xml) {
+				// just the total number of matches, but not records
+				assertEquals(BigInteger.valueOf(3), xml.getNumberOfRecords());
+				assertNull(xml.getNextRecordPosition(), "no next record. Is this correct?");
+				assertEquals(0, xml.getRecords().getRecord().size(), "no records");
+			}
+		}
+	}
+
+	@TestHTTPResource("?operation=searchRetrieve&queryType=cql&query=class&maximumRecords=-10")
+	URL searchRetrieveWithClassMaximumRecordsNegative;
+
+	@Test
+	public void testPagingWithClassMaximumRecordsNegative() throws IOException, JAXBException {
+		Unmarshaller unmarshaller = jaxbContext.createUnmarshaller();
+		try (InputStream in = searchRetrieveWithClassMaximumRecordsNegative.openStream()) {
+			JAXBElement<?> response = (JAXBElement<?>) unmarshaller.unmarshal(in);
+			if (response.getValue() instanceof SearchRetrieveResponseDefinition xml) {
+				// just the total number of matches, but not records
+				assertEquals(BigInteger.valueOf(3), xml.getNumberOfRecords());
+				assertNull(xml.getNextRecordPosition(), "no next record. Is this correct?");
+				assertEquals(0, xml.getRecords().getRecord().size(), "no records");
+			}
+		}
+	}
+}
