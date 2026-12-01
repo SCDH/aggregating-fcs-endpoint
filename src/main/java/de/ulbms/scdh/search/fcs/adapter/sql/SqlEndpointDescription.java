@@ -41,15 +41,15 @@ public class SqlEndpointDescription implements EndpointDescriptionProvider {
 	public Multi<ExplainBatch> getAsync() {
 		LOG.debugf(
 				"getting endpoint descriptions from %s SQL backends",
-				backends.all().size());
-		return Multi.createFrom().iterable(backends.all()).onItem().transformToUniAndMerge(this::executeSingle);
+				backends.getAll().size());
+		return Multi.createFrom().iterable(backends.getAll()).onItem().transformToUniAndMerge(this::executeSingle);
 	}
 
-	private Uni<ExplainBatch> executeSingle(SqlBackendRegistry.SqlTarget<?> target) {
+	private Uni<ExplainBatch> executeSingle(SqlBackendRegistry.SqlTarget target) {
 		String sql = "SELECT " + target.config().recordSearch().select() + " FROM "
 				+ target.config().recordSearch().table();
 		LOG.debugf("SQL for record query in %s datasource: %s", target.name(), sql);
-		return target.pool()
+		return target.backend()
 				.query(sql)
 				.execute()
 				.onItem()
@@ -60,7 +60,7 @@ public class SqlEndpointDescription implements EndpointDescriptionProvider {
 				.recoverWithItem(e -> new ExplainBatch(target.name(), Set.of(), List.of(), Optional.of(e)));
 	}
 
-	private ExplainBatch toBatch(RowSet<Row> rows, SqlBackendRegistry.SqlTarget<?> target) {
+	private ExplainBatch toBatch(RowSet<Row> rows, SqlBackendRegistry.SqlTarget target) {
 		SqlConfigMapping.ResultSpec resultSpec = target.config().recordSpec();
 		// used to type cast parent and id column:
 		Class<?> parentType = SqlConfigMapping.ResultSpec.toClass(resultSpec.parentType());

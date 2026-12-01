@@ -11,7 +11,6 @@ import eu.clarin.sru.server.SRUConstants;
 import io.quarkus.logging.Log;
 import io.smallrye.mutiny.Multi;
 import io.smallrye.mutiny.Uni;
-import io.vertx.mutiny.sqlclient.Pool;
 import io.vertx.mutiny.sqlclient.Row;
 import io.vertx.mutiny.sqlclient.RowSet;
 import io.vertx.mutiny.sqlclient.Tuple;
@@ -49,8 +48,8 @@ public class SqlSearchRetrieveAdapter implements SearchRetrieveAdapter {
 	/**
 	 * A hook for managing which backends to query.
 	 */
-	protected Uni<List<SqlBackendRegistry.SqlTarget<? extends Pool>>> filterBackends() {
-		return Uni.createFrom().item(backendRegistry.all());
+	protected Uni<List<SqlBackendRegistry.SqlTarget>> filterBackends() {
+		return Uni.createFrom().item(backendRegistry.getAll());
 	}
 
 	@Override
@@ -75,7 +74,7 @@ public class SqlSearchRetrieveAdapter implements SearchRetrieveAdapter {
 
 	protected Multi<SearchBatch> executeSingle(
 			Query<?> query,
-			SqlBackendRegistry.SqlTarget<? extends Pool> target,
+			SqlBackendRegistry.SqlTarget target,
 			QueryBuilder<Query<?>, SqlQuerySpec, SqlConfigMapping.Backend> queryBuilder,
 			int startRecord,
 			int maximumRecords) {
@@ -83,7 +82,7 @@ public class SqlSearchRetrieveAdapter implements SearchRetrieveAdapter {
 		String countSql =
 				"SELECT COUNT(*) FROM " + target.config().basicSearch().table() + " WHERE " + spec.whereClause() + ";";
 		LOG.debugf("SQL for count query in %s datasource: %s", target.name(), countSql);
-		Uni<Long> countUni = target.pool()
+		Uni<Long> countUni = target.backend()
 				.query(countSql)
 				.execute()
 				.onItem()
@@ -101,7 +100,7 @@ public class SqlSearchRetrieveAdapter implements SearchRetrieveAdapter {
 				// SQL is 0-indexed, thus decrement startRecord
 				+ " LIMIT " + maximumRecords + " OFFSET " + (startRecord - 1) + " ;";
 		LOG.debugf("SQL for record query in %s datasource: %s", target.name(), recordSql);
-		Uni<List<RecordDefinition>> recordsUni = target.pool()
+		Uni<List<RecordDefinition>> recordsUni = target.backend()
 				.query(recordSql)
 				.execute()
 				.onItem()

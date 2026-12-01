@@ -1,5 +1,7 @@
 package de.ulbms.scdh.search.sru.adapter.sql;
 
+import de.ulbms.scdh.search.sru.adapter.Backend;
+import de.ulbms.scdh.search.sru.adapter.BackendRegistry;
 import io.quarkus.arc.InjectableInstance;
 import io.quarkus.arc.InstanceHandle;
 import io.quarkus.reactive.datasource.ReactiveDataSource;
@@ -20,13 +22,22 @@ import org.jboss.logging.Logger;
  */
 @Startup
 @ApplicationScoped
-public class SqlBackendRegistry {
+public class SqlBackendRegistry
+		implements BackendRegistry<Pool, SqlConfigMapping.Backend, SqlBackendRegistry.SqlTarget> {
+
+	public static final String SQL_BACKEND = "sql";
 
 	private static final Logger LOG = Logger.getLogger(SqlBackendRegistry.class);
 
-	public record SqlTarget<P extends Pool>(String name, P pool, SqlConfigMapping.Backend config) {}
+	public record SqlTarget(String name, Pool backend, SqlConfigMapping.Backend config)
+			implements Backend<Pool, SqlConfigMapping.Backend> {
+		@Override
+		public String type() {
+			return SQL_BACKEND;
+		}
+	}
 
-	final Map<String, SqlTarget<? extends Pool>> targetsByName = new HashMap<>();
+	final Map<String, SqlTarget> targetsByName = new HashMap<>();
 
 	@Inject
 	public SqlBackendRegistry(@Any InjectableInstance<? extends Pool> pools, SqlConfigMapping config) {
@@ -36,7 +47,7 @@ public class SqlBackendRegistry {
 			}
 			resolveDatasourceName(handle).ifPresent(name -> {
 				SqlConfigMapping.Backend target = config.backends().get(name);
-				targetsByName.put(name, new SqlTarget<>(name, handle.get(), target));
+				targetsByName.put(name, new SqlTarget(name, handle.get(), target));
 				LOG.infof("SQL connector '%s': %s", name, handle.get());
 			});
 		}
@@ -54,14 +65,16 @@ public class SqlBackendRegistry {
 		return Optional.of("default");
 	}
 
-	public SqlTarget<? extends Pool> getTargetByName(String name) {
+	@Override
+	public List<SqlTarget> getAll() {
+		return List.copyOf(targetsByName.values());
+	}
+
+	@Override
+	public SqlTarget get(String name) {
 		if (targetsByName.containsKey(name)) {
 			return targetsByName.get(name);
 		}
 		return null;
-	}
-
-	public List<SqlTarget<? extends Pool>> all() {
-		return List.copyOf(targetsByName.values());
 	}
 }

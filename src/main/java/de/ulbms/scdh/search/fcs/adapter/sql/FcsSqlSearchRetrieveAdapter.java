@@ -3,7 +3,6 @@ package de.ulbms.scdh.search.fcs.adapter.sql;
 import de.ulbms.scdh.search.fcs.FcsHelper;
 import de.ulbms.scdh.search.sru.adapter.sql.*;
 import io.smallrye.mutiny.Uni;
-import io.vertx.mutiny.sqlclient.Pool;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.util.List;
@@ -15,7 +14,7 @@ public class FcsSqlSearchRetrieveAdapter extends SqlSearchRetrieveAdapter {
 	FcsHelper fcsUtils;
 
 	@Override
-	protected Uni<List<SqlBackendRegistry.SqlTarget<? extends Pool>>> filterBackends() {
+	protected Uni<List<SqlBackendRegistry.SqlTarget>> filterBackends() {
 		if (!fcsUtils.hasFcsContext()) {
 			return super.filterBackends();
 		}
