@@ -9,6 +9,7 @@ import de.ulbms.scdh.search.sru.SRUDiagnosticContext;
 import de.ulbms.scdh.search.sru.adapter.sql.SqlBackendRegistry;
 import de.ulbms.scdh.search.sru.adapter.sql.SqlConfigMapping;
 import de.ulbms.scdh.search.sru.adapter.sql.SqlDiagnosticMapper;
+import io.quarkus.arc.properties.IfBuildProperty;
 import io.smallrye.mutiny.Multi;
 import io.smallrye.mutiny.Uni;
 import io.vertx.mutiny.sqlclient.Row;
@@ -19,6 +20,7 @@ import java.util.*;
 import org.jboss.logging.Logger;
 
 @ApplicationScoped
+@IfBuildProperty(name = "sru.sql.enabled", stringValue = "true")
 public class SqlEndpointDescription implements EndpointDescriptionProvider {
 
 	private static final Logger LOG = Logger.getLogger(SqlEndpointDescription.class);

@@ -1,11 +1,13 @@
 package de.ulbms.scdh.search.sru.adapter.sql;
 
+import io.quarkus.arc.properties.IfBuildProperty;
 import io.smallrye.config.ConfigMapping;
 import io.smallrye.config.WithDefault;
 import java.util.Map;
 import java.util.Optional;
 
 @ConfigMapping(prefix = "sql")
+@IfBuildProperty(name = "sru.sql.enabled", stringValue = "true")
 public interface SqlConfigMapping {
 
 	Map<String, Backend> backends();

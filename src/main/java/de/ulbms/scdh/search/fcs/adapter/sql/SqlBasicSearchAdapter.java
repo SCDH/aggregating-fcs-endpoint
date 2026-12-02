@@ -7,6 +7,7 @@ import de.ulbms.scdh.search.sru.adapter.sql.SqlConfigMapping;
 import de.ulbms.scdh.search.sru.adapter.sql.SqlQuerySpec;
 import de.ulbms.scdh.search.sru.query.CQLQueryParser;
 import eu.clarin.sru.server.SRUConstants;
+import io.quarkus.arc.properties.IfBuildProperty;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.util.regex.Pattern;
@@ -17,6 +18,7 @@ import org.z3950.zing.cql.*;
  * known as Basic Search in Clarin FCS.
  */
 @ApplicationScoped
+@IfBuildProperty(name = "sru.sql.enabled", stringValue = "true")
 public class SqlBasicSearchAdapter
 		implements QueryBuilder<CQLQueryParser.CQLQuery, SqlQuerySpec, SqlConfigMapping.Backend> {
 

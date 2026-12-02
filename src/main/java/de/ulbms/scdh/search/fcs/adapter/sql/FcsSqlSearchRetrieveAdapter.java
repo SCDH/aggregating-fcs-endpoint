@@ -2,12 +2,14 @@ package de.ulbms.scdh.search.fcs.adapter.sql;
 
 import de.ulbms.scdh.search.fcs.FcsHelper;
 import de.ulbms.scdh.search.sru.adapter.sql.*;
+import io.quarkus.arc.properties.IfBuildProperty;
 import io.smallrye.mutiny.Uni;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.util.List;
 
 @ApplicationScoped
+@IfBuildProperty(name = "sru.sql.enabled", stringValue = "true")
 public class FcsSqlSearchRetrieveAdapter extends SqlSearchRetrieveAdapter {
 
 	@Inject

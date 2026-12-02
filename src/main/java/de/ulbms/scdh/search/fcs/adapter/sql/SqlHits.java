@@ -10,6 +10,7 @@ import de.ulbms.scdh.search.sru.model.response.RecordDefinition;
 import de.ulbms.scdh.search.sru.model.response.RecordXMLEscapingDefinition;
 import de.ulbms.scdh.search.sru.model.response.StringOrXmlFragmentDefinition;
 import eu.clarin.sru.server.fcs.Constants;
+import io.quarkus.arc.properties.IfBuildProperty;
 import io.vertx.mutiny.sqlclient.Row;
 import io.vertx.mutiny.sqlclient.RowSet;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -22,6 +23,7 @@ import org.jboss.logging.Logger;
  * Solr query responses.
  * */
 @ApplicationScoped
+@IfBuildProperty(name = "sru.sql.enabled", stringValue = "true")
 public class SqlHits implements DataView<RowSet<Row>, SqlConfigMapping.Backend> {
 
 	private static final Logger LOG = Logger.getLogger(SqlHits.class);

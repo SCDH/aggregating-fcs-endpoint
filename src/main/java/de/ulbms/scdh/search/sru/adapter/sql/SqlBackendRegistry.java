@@ -4,6 +4,7 @@ import de.ulbms.scdh.search.sru.adapter.Backend;
 import de.ulbms.scdh.search.sru.adapter.BackendRegistry;
 import io.quarkus.arc.InjectableInstance;
 import io.quarkus.arc.InstanceHandle;
+import io.quarkus.arc.properties.IfBuildProperty;
 import io.quarkus.reactive.datasource.ReactiveDataSource;
 import io.quarkus.runtime.Startup;
 import io.vertx.mutiny.sqlclient.Pool;
@@ -22,6 +23,7 @@ import org.jboss.logging.Logger;
  */
 @Startup
 @ApplicationScoped
+@IfBuildProperty(name = "sru.sql.enabled", stringValue = "true")
 public class SqlBackendRegistry
 		implements BackendRegistry<Pool, SqlConfigMapping.Backend, SqlBackendRegistry.SqlTarget> {
 
