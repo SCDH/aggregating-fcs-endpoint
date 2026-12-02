@@ -237,6 +237,7 @@
   </build>
 
   <profiles>
+
     <profile>
       <id>native</id>
       <activation>
@@ -245,10 +246,39 @@
         </property>
       </activation>
       <properties>
+        <!-- drop SQL-related beans -->
+        <sru.sql.enabled>false</sru.sql.enabled>
         <quarkus.package.jar.enabled>false</quarkus.package.jar.enabled>
         <skipITs>false</skipITs>
         <quarkus.native.enabled>true</quarkus.native.enabled>
       </properties>
     </profile>
+
+    <profile>
+      <id>native-mariadb</id>
+      <!-- build profile for MariaDB -->
+      <activation>
+        <property>
+          <name>native-mariadb</name>
+        </property>
+      </activation>
+      <properties>
+        <!-- datasource "default" -->
+        <quarkus.datasource.db-kind>mariadb</quarkus.datasource.db-kind>
+        <!-- include SQL-related beans -->
+        <sru.sql.enabled>true</sru.sql.enabled>
+        <quarkus.package.jar.enabled>false</quarkus.package.jar.enabled>
+        <skipITs>false</skipITs>
+        <quarkus.native.enabled>true</quarkus.native.enabled>
+      </properties>
+      <dependencies>
+        <dependency>
+          <groupId>io.quarkus</groupId>
+          <artifactId>quarkus-reactive-mysql-client</artifactId>
+        </dependency>
+      </dependencies>
+    </profile>
+
   </profiles>
+
 </project>
