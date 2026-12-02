@@ -2,7 +2,6 @@ package de.ulbms.scdh.search.sru;
 
 import io.smallrye.config.ConfigMapping;
 import io.smallrye.config.WithDefault;
-import java.util.Map;
 
 /**
  * These interfaces define configuration properties related to the SRU endpoint.
@@ -22,15 +21,15 @@ public interface Configuration {
 
 	Xml xml();
 
-	Explain explain();
-
 	SearchRetrieve searchRetrieve();
 
 	@ConfigMapping(prefix = "sru")
 	interface SRU {
 
+		@WithDefault("2.0")
 		String version();
 
+		@WithDefault("http://explain.z3950.org/dtd/2.0/")
 		String recordSchema();
 	}
 
@@ -46,7 +45,7 @@ public interface Configuration {
 		@WithDefault("443")
 		int sslPort();
 
-		@WithDefault("")
+		@WithDefault("Solr")
 		String database();
 	}
 
@@ -55,34 +54,6 @@ public interface Configuration {
 
 		@WithDefault("true")
 		boolean indent();
-	}
-
-	@ConfigMapping(prefix = "explain")
-	interface Explain {
-
-		@ConfigMapping(prefix = "explain.index-info")
-		interface IndexInfo {
-
-			@ConfigMapping(prefix = "explain.index-info.set")
-			interface Set {
-
-				String identifier();
-
-				String name();
-
-				Map<String, Map<String, String>> title();
-			}
-		}
-
-		@ConfigMapping(prefix = "explain.database-info")
-		interface DatabaseInfo {
-
-			Map<String, Map<String, String>> title();
-
-			Map<String, Map<String, String>> description();
-
-			Map<String, Map<String, String>> author();
-		}
 	}
 
 	@ConfigMapping(prefix = "search-retrieve")
