@@ -24,7 +24,7 @@ import org.jboss.resteasy.reactive.RestResponse;
 /**
  * This bean implements the SRU/FCS endpoint.
  */
-@Path(SERVER_DATABASE)
+@Path("/")
 @ApplicationScoped
 public class Endpoint {
 
@@ -53,8 +53,35 @@ public class Endpoint {
 
 	ObjectFactory responseFactory = new ObjectFactory();
 
-	// still a bit sloppy
+	/**
+	 * According to SRU 2.0, the server MUST provide its explain record at the base URL:
+	 *
+	 * <blockquote>
+	 *     Every SRU server provides an associated Explain record.
+	 *     The standard requires that this record be retrievable as the response of an HTTP GET at the base URL for SRU server.
+	 *     The Explain record for a serve may be obtained from other sources as well.
+	 *     An SRU client may retrieve this record which provides information about the server’s capabilities.
+	 *     The client may use the information in the Explain record to self-configure and provide an appropriate interface to the user.
+	 * </blockquote>
+	 * @see <a href="https://docs.oasis-open.org/search-ws/searchRetrieve/v1.0/os/part3-sru2.0/searchRetrieve-v1.0-os-part3-sru2.0.html#_Toc324162431">SRU 2.0 specs</a>
+	 */
+	@GET
+	@Produces(MediaType.APPLICATION_XML)
+	public Uni<RestResponse<?>> explain() {
+		return explain.explainAsync(true, DEFAULT_VERSION).map(RestResponse::ok);
+	}
 
+	/**
+	 * The endpoint is at <code>/fcs</code>, see {@link de.ulbms.scdh.search.fcs.ServerInfoProvider#SERVER_DATABASE}.
+	 * @param operation - see SRU specs
+	 * @param version - see SRU specs
+	 * @param query - see SRU specs
+	 * @param queryType - see SRU specs
+	 * @param startRecord - see SRU specs
+	 * @param maximumRecords - see SRU specs
+	 * @param fcsDescription - see FCS specs
+	 */
+	@Path(SERVER_DATABASE)
 	@GET
 	@Produces(MediaType.APPLICATION_XML)
 	public Uni<RestResponse<?>> get(
@@ -65,6 +92,7 @@ public class Endpoint {
 			@QueryParam("startRecord") @DefaultValue("1") int startRecord,
 			@QueryParam("maximumRecords") @DefaultValue("100") int maximumRecords,
 			@QueryParam("x-fcs-endpoint-description") @DefaultValue("false") boolean fcsDescription) {
+		// still a bit sloppy
 		if ("explain".equals(operation)) {
 			if (!SUPPORTED_VERSIONS.contains(version)) {
 				// must this be fatal?
