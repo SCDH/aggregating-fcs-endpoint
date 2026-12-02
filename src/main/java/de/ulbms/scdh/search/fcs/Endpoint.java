@@ -1,5 +1,7 @@
 package de.ulbms.scdh.search.fcs;
 
+import static de.ulbms.scdh.search.fcs.ServerInfoProvider.SERVER_DATABASE;
+
 import de.ulbms.scdh.search.fcs.operations.Explain;
 import de.ulbms.scdh.search.sru.SRUDiagnosticContext;
 import de.ulbms.scdh.search.sru.model.response.ObjectFactory;
@@ -22,7 +24,7 @@ import org.jboss.resteasy.reactive.RestResponse;
 /**
  * This bean implements the SRU/FCS endpoint.
  */
-@Path("/fcs")
+@Path(SERVER_DATABASE)
 @ApplicationScoped
 public class Endpoint {
 

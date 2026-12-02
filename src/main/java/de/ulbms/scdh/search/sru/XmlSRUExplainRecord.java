@@ -1,6 +1,7 @@
 package de.ulbms.scdh.search.sru;
 
 import de.ulbms.scdh.search.sru.model.explain.Explain;
+import de.ulbms.scdh.search.sru.model.explain.ServerInfo;
 import de.ulbms.scdh.search.sru.model.response.RecordDefinition;
 import io.quarkus.runtime.Startup;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -31,6 +32,7 @@ public class XmlSRUExplainRecord {
 	protected XmlSRUExplainRecord(
 			@ConfigProperty(name = "sru.explain.record", defaultValue = "sru-record.xml") Path path,
 			Configuration config,
+			ServerInfo serverInfo,
 			Unmarshaller unmarshaller) {
 		RecordDefinition rec;
 		try (InputStream in = new FileInputStream(path.toFile())) {
@@ -48,18 +50,20 @@ public class XmlSRUExplainRecord {
 		this.recordDefinition = rec;
 		LOG.infof("read SRU explain record from %s. Done", path);
 		addEndpointData(config);
-	}
-
-	protected void addEndpointData(Configuration config) {
+		// most important for autoconfiguration and conformance: set server info!
+		// https://docs.oasis-open.org/search-ws/searchRetrieve/v1.0/os/part7-explain/searchRetrieve-v1.0-os-part7-explain.html#_Toc313548553
 		recordDefinition.getRecordData().getContent().stream()
 				.filter(c -> c instanceof Explain)
 				.forEach(e -> {
 					Explain explain = (Explain) e;
-					explain.getServerInfo().setHost(config.server().host());
-					explain.getServerInfo()
-							.setPort(String.valueOf(config.server().port()));
+					explain.setServerInfo(serverInfo);
 				});
 	}
+
+	/**
+	 * A hook for further customization.
+	 */
+	protected void addEndpointData(Configuration ignored) {}
 
 	@Produces
 	public RecordDefinition getRecordDefinition() {
