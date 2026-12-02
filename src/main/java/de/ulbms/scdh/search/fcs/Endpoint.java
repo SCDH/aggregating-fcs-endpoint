@@ -73,7 +73,12 @@ public class Endpoint {
 	}
 
 	/**
-	 * The endpoint is at <code>/fcs</code>, see {@link de.ulbms.scdh.search.fcs.ServerInfoProvider#SERVER_DATABASE}.
+	 * The endpoint is at <code>/fcs</code>, see {@link de.ulbms.scdh.search.fcs.ServerInfoProvider#SERVER_DATABASE}.<p/>
+	 *
+	 * Please note, that there are parameters, that are processed here. They needn't be passed around in a Quarkus app,
+	 * since it is always possible to get them e.g. a {@link UriInfo} injection. <code>x-fcs-context</code> is an
+	 * example.
+	 *
 	 * @param operation - see SRU specs
 	 * @param version - see SRU specs
 	 * @param query - see SRU specs
@@ -86,7 +91,7 @@ public class Endpoint {
 	@GET
 	@Produces(MediaType.APPLICATION_XML)
 	public Uni<RestResponse<?>> get(
-			@QueryParam("operation") String operation,
+			@QueryParam("operation") @DefaultValue("searchRetrieve") String operation,
 			@QueryParam("version") @DefaultValue(DEFAULT_VERSION) String version,
 			@QueryParam("query") String query,
 			@QueryParam("queryType") @DefaultValue("cql") String queryType,
@@ -124,6 +129,16 @@ public class Endpoint {
 						"startRecord",
 						"startRecord is a positive integer, optional, and its default if omitted is 1. Given: "
 								+ startRecord);
+				return Uni.createFrom()
+						.item(emtpySearchRetrieve.createResponse(version))
+						.map(r -> responseFactory.createSearchRetrieveResponse(r))
+						.map(RestResponse::ok);
+			}
+			if (query == null || query.isBlank()) {
+				diagnosticContext.add(
+						SRUConstants.SRU_MANDATORY_PARAMETER_NOT_SUPPLIED,
+						"query",
+						"parameter 'query' is mandatory for the 'searchRetrieve' operation");
 				return Uni.createFrom()
 						.item(emtpySearchRetrieve.createResponse(version))
 						.map(r -> responseFactory.createSearchRetrieveResponse(r))

@@ -172,6 +172,50 @@ public class EndpointTest {
 
 	// searchRetrieve
 
+	@TestHTTPResource("/fcs?query=class")
+	URL pathWithQueryClass;
+
+	@Test
+	public void testQueryParameterOnly() throws IOException, JAXBException {
+		Unmarshaller unmarshaller = jaxbContext.createUnmarshaller();
+		try (InputStream in = pathWithQueryClass.openStream()) {
+			JAXBElement<?> response = (JAXBElement<?>) unmarshaller.unmarshal(in);
+			if (response.getValue() instanceof SearchRetrieveResponseDefinition xml) {
+				assertEquals(BigInteger.valueOf(3), xml.getNumberOfRecords());
+				assertNull(xml.getNextRecordPosition(), "no next record");
+				assertEquals(3, xml.getRecords().getRecord().size(), "3 records");
+				for (int i = 0; i < 3; i++) {
+					assertEquals(
+							BigInteger.valueOf(i + 1),
+							xml.getRecords().getRecord().get(i).getRecordPosition(),
+							"position of record, starting from 1");
+				}
+				assertTrue(
+						getHitString(xml.getRecords().getRecord().getFirst()).contains("text"),
+						"record order is deterministic, first record about texts");
+			}
+		}
+	}
+
+	@TestHTTPResource("/fcs")
+	URL pathOnly;
+
+	@Test
+	public void testPathOnly() throws IOException, JAXBException {
+		Unmarshaller unmarshaller = jaxbContext.createUnmarshaller();
+		try (InputStream in = pathOnly.openStream()) {
+			JAXBElement<?> response = (JAXBElement<?>) unmarshaller.unmarshal(in);
+			if (response.getValue() instanceof SearchRetrieveResponseDefinition xml) {
+				assertNull(xml.getNextRecordPosition(), "no next record");
+				assertNull(xml.getRecords(), "no records");
+				assertNotNull(xml.getDiagnostics(), "has diags");
+			}
+		}
+	}
+
+
+	// query: record pagination
+
 	@TestHTTPResource("/fcs?operation=searchRetrieve&queryType=cql&query=class")
 	URL searchRetrieveWithClass;
 
