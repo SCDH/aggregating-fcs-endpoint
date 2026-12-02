@@ -3,6 +3,7 @@ package de.ulbms.scdh.search.fcs;
 import static de.ulbms.scdh.search.fcs.ServerInfoProvider.SERVER_DATABASE;
 import static org.junit.jupiter.api.Assertions.*;
 
+import de.ulbms.scdh.search.fcs.model.endpoint.EndpointDescription;
 import de.ulbms.scdh.search.sru.model.explain.Explain;
 import de.ulbms.scdh.search.sru.model.response.*;
 import eu.clarin.sru.server.SRUConstants;
@@ -68,6 +69,41 @@ public class EndpointTest {
 								.getValue());
 				assertNotNull(getExplainRecord(xml).getFirst().getServerInfo().getHost(), "host info present");
 				assertNotNull(getExplainRecord(xml).getFirst().getServerInfo().getPort(), "port info present");
+				assertNull(
+						xml.getExtraResponseData(), "no endpoint description without x-fcs-endpoint-description=true");
+			} else {
+				assertEquals(1, 2, "not an explain record at base URL");
+			}
+		}
+	}
+
+	@TestHTTPResource("?x-fcs-endpoint-description=true")
+	URL baseUrlXFcsEndpointDescription;
+
+	@Test
+	public void testExplainAtBaseUrlXFcsEndpointDescription() throws IOException, JAXBException {
+		Unmarshaller unmarshaller = jaxbContext.createUnmarshaller();
+		try (InputStream in = baseUrlXFcsEndpointDescription.openStream()) {
+			JAXBElement<?> response = (JAXBElement<?>) unmarshaller.unmarshal(in);
+			if (response.getValue() instanceof ExplainResponseDefinition xml) {
+				assertEquals("2.0", xml.getVersion());
+				assertNull(xml.getDiagnostics(), "has diagnostic");
+				assertNotNull(xml.getRecord().getRecordData());
+				assertFalse(getExplainRecord(xml).isEmpty());
+				assertEquals(
+						SERVER_DATABASE,
+						getExplainRecord(xml)
+								.getFirst()
+								.getServerInfo()
+								.getDatabase()
+								.getValue());
+				assertNotNull(getExplainRecord(xml).getFirst().getServerInfo().getHost(), "host info present");
+				assertNotNull(getExplainRecord(xml).getFirst().getServerInfo().getPort(), "port info present");
+				assertNotNull(xml.getExtraResponseData());
+				assertInstanceOf(
+						EndpointDescription.class,
+						xml.getExtraResponseData().getAny().getFirst(),
+						"ed:EndpointDescription present!");
 			} else {
 				assertEquals(1, 2, "not an explain record at base URL");
 			}
@@ -93,6 +129,41 @@ public class EndpointTest {
 								.getValue());
 				assertNotNull(getExplainRecord(xml).getFirst().getServerInfo().getHost(), "host info present");
 				assertNotNull(getExplainRecord(xml).getFirst().getServerInfo().getPort(), "port info present");
+				assertNull(
+						xml.getExtraResponseData(), "no endpoint description without x-fcs-endpoint-description=true");
+			} else {
+				assertEquals(1, 2, "not an explain record at base URL");
+			}
+		}
+	}
+
+	@TestHTTPResource("?x-fcs-endpoint-description=true")
+	URL explainXFcsEndpointDescription;
+
+	@Test
+	public void testExplainXFcsEndpointDescription() throws IOException, JAXBException {
+		Unmarshaller unmarshaller = jaxbContext.createUnmarshaller();
+		try (InputStream in = explainXFcsEndpointDescription.openStream()) {
+			JAXBElement<?> response = (JAXBElement<?>) unmarshaller.unmarshal(in);
+			if (response.getValue() instanceof ExplainResponseDefinition xml) {
+				assertEquals("2.0", xml.getVersion());
+				assertNull(xml.getDiagnostics(), "has diagnostic");
+				assertNotNull(xml.getRecord().getRecordData());
+				assertFalse(getExplainRecord(xml).isEmpty());
+				assertEquals(
+						SERVER_DATABASE,
+						getExplainRecord(xml)
+								.getFirst()
+								.getServerInfo()
+								.getDatabase()
+								.getValue());
+				assertNotNull(getExplainRecord(xml).getFirst().getServerInfo().getHost(), "host info present");
+				assertNotNull(getExplainRecord(xml).getFirst().getServerInfo().getPort(), "port info present");
+				assertNotNull(xml.getExtraResponseData());
+				assertInstanceOf(
+						EndpointDescription.class,
+						xml.getExtraResponseData().getAny().getFirst(),
+						"ed:EndpointDescription present!");
 			} else {
 				assertEquals(1, 2, "not an explain record at base URL");
 			}

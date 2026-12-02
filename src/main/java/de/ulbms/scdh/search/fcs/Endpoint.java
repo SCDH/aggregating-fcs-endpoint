@@ -67,8 +67,9 @@ public class Endpoint {
 	 */
 	@GET
 	@Produces(MediaType.APPLICATION_XML)
-	public Uni<RestResponse<?>> explain() {
-		return explain.explainAsync(false, DEFAULT_VERSION).map(RestResponse::ok);
+	public Uni<RestResponse<?>> explain(
+			@QueryParam("x-fcs-endpoint-description") @DefaultValue("false") boolean fcsDescription) {
+		return explain.explainAsync(fcsDescription, DEFAULT_VERSION).map(RestResponse::ok);
 	}
 
 	/**
