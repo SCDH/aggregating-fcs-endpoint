@@ -30,14 +30,14 @@ public class XMLOutputCustomizer implements JaxbContextCustomizer {
 			@Override
 			public String getPreferredPrefix(String namespaceUri, String suggestion, boolean requirePrefix) {
 				return switch (namespaceUri) {
-					case "http://docs.oasis-open.org/ns/search-ws/sruResponse" -> "sruResponse";
+					case "http://docs.oasis-open.org/ns/search-ws/sruResponse" -> "sru";
 					case "http://docs.oasis-open.org/ns/search-ws/diagnostic" -> "diag";
 					case "http://docs.oasis-open.org/ns/search-ws/facetedResults" -> "facet";
 					case "http://docs.oasis-open.org/ns/search-ws/searchResultAnalysis" -> "sra";
 					case "http://docs.oasis-open.org/ns/search-ws/xcql" -> "xcql";
 					case "http://docs.oasis-open.org/ns/search-ws/scan" -> "scan";
 					case "http://clarin.eu/fcs/endpoint-description" -> "ed";
-					case "http://explain.z3950.org/dtd/2.0/" -> "zilog";
+					case "http://explain.z3950.org/dtd/2.0/" -> "zr";
 					case "http://clarin.eu/fcs/dataview/advanced" -> "adv";
 					case "http://clarin.eu/fcs/resource" -> "fcs";
 					case "http://clarin.eu/fcs/dataview/hits" -> "hits";
