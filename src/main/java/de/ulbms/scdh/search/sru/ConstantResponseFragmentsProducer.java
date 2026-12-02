@@ -37,7 +37,7 @@ public class ConstantResponseFragmentsProducer {
 	 * A producer for the <code>sruResponse:record</code> Element.
 	 * @return The almost static {@link RecordDefinition} for the endpoint.
 	 */
-	@Produces
+	//@Produces
 	public RecordDefinition provideRecordDefinition() {
 
 		RecordDefinition record = responseFactory.createRecordDefinition();
