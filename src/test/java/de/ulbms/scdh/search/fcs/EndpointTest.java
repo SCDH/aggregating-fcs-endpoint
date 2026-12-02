@@ -213,7 +213,6 @@ public class EndpointTest {
 		}
 	}
 
-
 	// query: record pagination
 
 	@TestHTTPResource("/fcs?operation=searchRetrieve&queryType=cql&query=class")
