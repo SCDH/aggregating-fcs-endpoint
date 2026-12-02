@@ -74,3 +74,6 @@ MariaDB [quarkus]> select * from resources;
 +----+--------------------+---------------------------------+--------------------+---------------------------+-------------------+--------+
 3 rows in set (0.001 sec)
 ```
+
+
+2026-12-01 21:55:40,662 ERROR [io.quarkus.resteasy.reactive.jackson.runtime.mappers.NativeInvalidDefinitionExceptionMapper] (executor-thread-1) tools.jackson.databind.exc.InvalidDefinitionException: No serializer found for class de.ulbms.scdh.search.sru.a--
