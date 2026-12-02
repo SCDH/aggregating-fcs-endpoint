@@ -14,7 +14,7 @@
             </zr:databaseInfo>
             <zr:indexInfo>
                 <zr:set identifier="http://clarin.eu/fcs/resource" name="fcs">
-                    <zr:title lang="en" primary="true">CLARIN Content Search</zr:title>
+                    <zr:title lang="en" primary="true">CLARIN Federated Content Search</zr:title>
                 </zr:set>
                 <zr:index search="true" scan="false" sort="false">
                     <zr:title lang="en" primary="true">Words</zr:title>
