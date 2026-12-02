@@ -1,11 +1,10 @@
 package de.ulbms.scdh.search.fcs;
 
+import static de.ulbms.scdh.search.fcs.ServerInfoProvider.SERVER_DATABASE;
 import static org.junit.jupiter.api.Assertions.*;
 
-import de.ulbms.scdh.search.sru.model.response.ExplainResponseDefinition;
-import de.ulbms.scdh.search.sru.model.response.ObjectFactory;
-import de.ulbms.scdh.search.sru.model.response.RecordDefinition;
-import de.ulbms.scdh.search.sru.model.response.SearchRetrieveResponseDefinition;
+import de.ulbms.scdh.search.sru.model.explain.Explain;
+import de.ulbms.scdh.search.sru.model.response.*;
 import eu.clarin.sru.server.SRUConstants;
 import io.quarkus.test.common.http.TestHTTPEndpoint;
 import io.quarkus.test.common.http.TestHTTPResource;
@@ -17,6 +16,7 @@ import java.io.InputStream;
 import java.io.StringWriter;
 import java.math.BigInteger;
 import java.net.URL;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 
 @TestHTTPEndpoint(Endpoint.class)
@@ -37,7 +37,71 @@ public class EndpointTest {
 		return sw.toString();
 	}
 
-	@TestHTTPResource("?operation=searchRetrieve&queryType=cql&query=class")
+	private List<Explain> getExplainRecord(ExplainResponseDefinition xml) {
+		return xml.getRecord().getRecordData().getContent().stream()
+				.filter(c -> c instanceof Explain)
+				.map(x -> (Explain) x)
+				.toList();
+	}
+
+	// explain
+
+	@TestHTTPResource("/")
+	URL baseUrl;
+
+	@Test
+	public void testExplainAtBaseUrl() throws IOException, JAXBException {
+		Unmarshaller unmarshaller = jaxbContext.createUnmarshaller();
+		try (InputStream in = baseUrl.openStream()) {
+			JAXBElement<?> response = (JAXBElement<?>) unmarshaller.unmarshal(in);
+			if (response.getValue() instanceof ExplainResponseDefinition xml) {
+				assertEquals("2.0", xml.getVersion());
+				assertNull(xml.getDiagnostics(), "has diagnostic");
+				assertNotNull(xml.getRecord().getRecordData());
+				assertFalse(getExplainRecord(xml).isEmpty());
+				assertEquals(
+						SERVER_DATABASE,
+						getExplainRecord(xml)
+								.getFirst()
+								.getServerInfo()
+								.getDatabase()
+								.getValue());
+				assertNotNull(getExplainRecord(xml).getFirst().getServerInfo().getHost(), "host info present");
+				assertNotNull(getExplainRecord(xml).getFirst().getServerInfo().getPort(), "port info present");
+			} else {
+				assertEquals(1, 2, "not an explain record at base URL");
+			}
+		}
+	}
+
+	@Test
+	public void testExplainAtPath() throws IOException, JAXBException {
+		Unmarshaller unmarshaller = jaxbContext.createUnmarshaller();
+		try (InputStream in = explain.openStream()) {
+			JAXBElement<?> response = (JAXBElement<?>) unmarshaller.unmarshal(in);
+			if (response.getValue() instanceof ExplainResponseDefinition xml) {
+				assertEquals("2.0", xml.getVersion());
+				assertNull(xml.getDiagnostics(), "has diagnostic");
+				assertNotNull(xml.getRecord().getRecordData());
+				assertFalse(getExplainRecord(xml).isEmpty());
+				assertEquals(
+						SERVER_DATABASE,
+						getExplainRecord(xml)
+								.getFirst()
+								.getServerInfo()
+								.getDatabase()
+								.getValue());
+				assertNotNull(getExplainRecord(xml).getFirst().getServerInfo().getHost(), "host info present");
+				assertNotNull(getExplainRecord(xml).getFirst().getServerInfo().getPort(), "port info present");
+			} else {
+				assertEquals(1, 2, "not an explain record at base URL");
+			}
+		}
+	}
+
+	// searchRetrieve
+
+	@TestHTTPResource("/fcs?operation=searchRetrieve&queryType=cql&query=class")
 	URL searchRetrieveWithClass;
 
 	@Test
@@ -62,7 +126,7 @@ public class EndpointTest {
 		}
 	}
 
-	@TestHTTPResource("?operation=searchRetrieve&queryType=cql&query=class&startRecord=2")
+	@TestHTTPResource("/fcs?operation=searchRetrieve&queryType=cql&query=class&startRecord=2")
 	URL searchRetrieveWithClassStartRecord2;
 
 	@Test
@@ -87,7 +151,7 @@ public class EndpointTest {
 		}
 	}
 
-	@TestHTTPResource("?operation=searchRetrieve&queryType=cql&query=class&startRecord=3")
+	@TestHTTPResource("/fcs?operation=searchRetrieve&queryType=cql&query=class&startRecord=3")
 	URL searchRetrieveWithClassStartRecord3;
 
 	@Test
@@ -112,7 +176,7 @@ public class EndpointTest {
 		}
 	}
 
-	@TestHTTPResource("?operation=searchRetrieve&queryType=cql&query=class&startRecord=2&maximumRecords=1")
+	@TestHTTPResource("/fcs?operation=searchRetrieve&queryType=cql&query=class&startRecord=2&maximumRecords=1")
 	URL searchRetrieveWithClassStartRecord2MaximumRecords1;
 
 	@Test
@@ -137,7 +201,7 @@ public class EndpointTest {
 		}
 	}
 
-	@TestHTTPResource("?operation=searchRetrieve&queryType=cql&query=class&startRecord=3&maximumRecords=1")
+	@TestHTTPResource("/fcs?operation=searchRetrieve&queryType=cql&query=class&startRecord=3&maximumRecords=1")
 	URL searchRetrieveWithClassStartRecord3MaximumRecords1;
 
 	@Test
@@ -162,7 +226,7 @@ public class EndpointTest {
 		}
 	}
 
-	@TestHTTPResource("?operation=searchRetrieve&queryType=cql&query=class&maximumRecords=0")
+	@TestHTTPResource("/fcs?operation=searchRetrieve&queryType=cql&query=class&maximumRecords=0")
 	URL searchRetrieveWithClassMaximumRecords0;
 
 	@Test
@@ -179,7 +243,7 @@ public class EndpointTest {
 		}
 	}
 
-	@TestHTTPResource("?operation=searchRetrieve&queryType=cql&query=class&maximumRecords=-10")
+	@TestHTTPResource("/fcs?operation=searchRetrieve&queryType=cql&query=class&maximumRecords=-10")
 	URL searchRetrieveWithClassMaximumRecordsNegative;
 
 	@Test
@@ -196,7 +260,7 @@ public class EndpointTest {
 		}
 	}
 
-	@TestHTTPResource("?operation=searchRetrieve&queryType=cql&query=class&startRecord=-10")
+	@TestHTTPResource("/fcs?operation=searchRetrieve&queryType=cql&query=class&startRecord=-10")
 	URL searchRetrieveWithClassStartRecordNegative;
 
 	@Test
@@ -219,7 +283,7 @@ public class EndpointTest {
 		}
 	}
 
-	@TestHTTPResource("?operation=searchRetrieve&queryType=cql&query=class&startRecord=0")
+	@TestHTTPResource("/fcs?operation=searchRetrieve&queryType=cql&query=class&startRecord=0")
 	URL searchRetrieveWithClassStartRecord0;
 
 	@Test
@@ -241,7 +305,7 @@ public class EndpointTest {
 		}
 	}
 
-	@TestHTTPResource("?operation=searchRetrieve&queryType=cql&query=class&startRecord=40")
+	@TestHTTPResource("/fcs?operation=searchRetrieve&queryType=cql&query=class&startRecord=40")
 	URL searchRetrieveWithClassStartRecord40;
 
 	@Test
@@ -275,7 +339,7 @@ public class EndpointTest {
 		}
 	}
 
-	@TestHTTPResource("?operation=searchRetrieve&query=class&version=1.2")
+	@TestHTTPResource("/fcs?operation=searchRetrieve&query=class&version=1.2")
 	URL searchRetrieve12;
 
 	@Test
@@ -289,7 +353,7 @@ public class EndpointTest {
 		}
 	}
 
-	@TestHTTPResource("?operation=searchRetrieve&query=class&version=2.0")
+	@TestHTTPResource("/fcs?operation=searchRetrieve&query=class&version=2.0")
 	URL searchRetrieve20;
 
 	@Test
@@ -303,7 +367,7 @@ public class EndpointTest {
 		}
 	}
 
-	@TestHTTPResource("?operation=explain&version=3.0")
+	@TestHTTPResource("/fcs?operation=explain&version=3.0")
 	URL searchRetrieve30;
 
 	@Test
@@ -318,7 +382,7 @@ public class EndpointTest {
 		}
 	}
 
-	@TestHTTPResource("?operation=explain")
+	@TestHTTPResource("/fcs?operation=explain")
 	URL explain;
 
 	@Test
@@ -332,7 +396,7 @@ public class EndpointTest {
 		}
 	}
 
-	@TestHTTPResource("?operation=explain&version=1.2")
+	@TestHTTPResource("/fcs?operation=explain&version=1.2")
 	URL explainVersion12;
 
 	@Test
@@ -346,7 +410,7 @@ public class EndpointTest {
 		}
 	}
 
-	@TestHTTPResource("?operation=explain&version=2.0")
+	@TestHTTPResource("/fcs?operation=explain&version=2.0")
 	URL explainVersion20;
 
 	@Test
@@ -360,7 +424,7 @@ public class EndpointTest {
 		}
 	}
 
-	@TestHTTPResource("?operation=explain&version=3.0")
+	@TestHTTPResource("/fcs?operation=explain&version=3.0")
 	URL explainVersion30;
 
 	@Test
@@ -391,7 +455,7 @@ public class EndpointTest {
 		}
 	}
 
-	@TestHTTPResource("?operation=searchRetrieve&query=class&version=1.2&queryType=cql")
+	@TestHTTPResource("/fcs?operation=searchRetrieve&query=class&version=1.2&queryType=cql")
 	URL searchRetrieve12WithQueryTypeParameter;
 
 	@Test
@@ -415,7 +479,7 @@ public class EndpointTest {
 		}
 	}
 
-	@TestHTTPResource("?operation=searchRetrieve&query=class&version=2.0")
+	@TestHTTPResource("/fcs?operation=searchRetrieve&query=class&version=2.0")
 	URL searchRetrieve20WithClass;
 
 	@Test
@@ -432,7 +496,7 @@ public class EndpointTest {
 		}
 	}
 
-	@TestHTTPResource("?operation=searchRetrieve&query=class&version=2.0&queryType=cql")
+	@TestHTTPResource("/fcs?operation=searchRetrieve&query=class&version=2.0&queryType=cql")
 	URL searchRetrieve20WithQueryTypeParameter;
 
 	@Test
@@ -449,7 +513,7 @@ public class EndpointTest {
 		}
 	}
 
-	@TestHTTPResource("?operation=searchRetrieve&query=class&version=2.0&queryType=unknown")
+	@TestHTTPResource("/fcs?operation=searchRetrieve&query=class&version=2.0&queryType=unknown")
 	URL searchRetrieve20WithQueryTypeUnknown;
 
 	@Test

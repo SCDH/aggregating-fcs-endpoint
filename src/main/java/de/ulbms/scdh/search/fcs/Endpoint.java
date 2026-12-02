@@ -68,7 +68,7 @@ public class Endpoint {
 	@GET
 	@Produces(MediaType.APPLICATION_XML)
 	public Uni<RestResponse<?>> explain() {
-		return explain.explainAsync(true, DEFAULT_VERSION).map(RestResponse::ok);
+		return explain.explainAsync(false, DEFAULT_VERSION).map(RestResponse::ok);
 	}
 
 	/**
