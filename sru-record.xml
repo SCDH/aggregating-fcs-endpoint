@@ -6,7 +6,7 @@
             <zr:serverInfo protocol="SRU" version="2.0" transport="http">
                 <zr:host>127.0.0.1</zr:host>
                 <zr:port>8080</zr:port>
-                <zr:database>Apache Solr</zr:database>
+                <zr:database>fcs</zr:database>
             </zr:serverInfo>
             <zr:databaseInfo>
                 <zr:title lang="en" primary="true">Demo Aggregative FCS Endpoint</zr:title>
