@@ -111,7 +111,7 @@ build-native:
     - ./mvnw -D$PROFILE -Drevision=$CI_COMMIT_REF_NAME -Dchangelist="" $MAVEN_CLI_OPTS -Dquarkus.native.container-build=false -DskipITs=true install -s .gitlab/settings.xml
   artifacts:
     paths:
-      - dts/target/*-runner
+      - target/*-runner
     expire_in: 1 days
 
 # build docker images with native executables for different profiles
