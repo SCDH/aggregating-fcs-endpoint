@@ -72,7 +72,7 @@ apidocs:
     expire_in: 1 hours
 
 push_packages:
-  stage: push
+  stage: deploy
   rules:
     - !reference [ .release_tag, rules ]
   services:
@@ -117,7 +117,7 @@ build-native:
 # build docker images with native executables for different profiles
 build-container-without-cache:
   <<: *profiles
-  stage: push
+  stage: deploy
   needs:
     - verify
     - job: build-native
