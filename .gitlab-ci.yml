@@ -119,7 +119,7 @@ build-container-without-cache:
   <<: *profiles
   stage: deploy
   needs:
-    - verify
+    - test
     - job: build-native
       parallel:
         matrix:
