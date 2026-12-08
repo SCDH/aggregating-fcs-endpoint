@@ -1,14 +1,97 @@
 # Dev Guide
 
-## Supporting further backend types
+This **Dev Guide** is the right starting point, if you want to get
+involved with the code or want to build the artifacts from the code.
 
+## Compiling
+
+```shell script
+./mvnw compile
+```
+
+## Testing
+
+```shell script
+./mvnw verify
+```
+
+This runs the whole test suite include integration tests. For unit tests only, run `./mvnw test`.
+
+There's a special target for running tests continuously during
+development, which is very convenient:
+
+```shell script
+./mvnw quarkus:test
+```
+
+## Running the application in dev mode
+
+You can run your application in dev mode that enables live coding using:
+
+```shell script
+./mvnw quarkus:dev
+```
+
+Quarkus now ships with a Dev UI, which is available in dev mode only at <http://localhost:8080/q/dev/>.
+
+## Packaging and running the application
+
+The application can be packaged using:
+
+```shell script
+./mvnw package
+```
+
+It produces the `quarkus-run.jar` file in the `target/quarkus-app/` directory.
+Be aware that it’s not a _über-jar_ as the dependencies are copied into the `target/quarkus-app/lib/` directory.
+
+The application is now runnable using `java -jar target/quarkus-app/quarkus-run.jar`.
+
+If you want to build a _über-jar_, execute the following command:
+
+```shell script
+./mvnw package -Dquarkus.package.jar.type=uber-jar
+```
+
+The application, packaged as a _über-jar_, is now runnable using `java -jar target/*-runner.jar`.
+
+## Creating a native executable
+
+You can create a native executable using:
+
+```shell script
+./mvnw package -Dnative
+```
+
+Or, if you don't have GraalVM installed, you can run the native executable build in a container using:
+
+```shell script
+./mvnw package -Dnative -Dquarkus.native.container-build=true
+```
+
+You can then execute your native executable with: `./target/search-endpoint-1.0.0-SNAPSHOT-runner`
+
+If you want to learn more about building native executables, please consult <https://quarkus.io/guides/maven-tooling>.
+
+### Build profiles
+
+If you want to connect an RDBMS as backend, you'll need to select a
+backend-specific build profile for creating the native executable:
+
+E.g. for MariaDB, run:
+
+```shell script
+./mvnw package -Dnative-mariadb
+```
+
+## Supporting further backend types
 
 ### Supporting further RDBMS
 
-For adding supporting for further types of relational databases, these steps have to be taken:
+For adding support for further types of relational databases, these steps have to be taken:
 
 1. Add build profile in `pom.xml`. Watch out for the `native-mariadb`
-   build profile and an new profile for the desired DB
+   build profile and a new profile for the desired DB
    support. There's a list of Java packages that provide connectivity
    in the [Quarkus
    docs](https://quarkus.io/guides/databases-dev-services/). It's
@@ -44,7 +127,7 @@ CONTAINER ID   IMAGE                        COMMAND                  CREATED    
 2ebb864c47f1   testcontainers/ryuk:0.14.0   "/bin/ryuk"              16 minutes ago   Up 16 minutes   0.0.0.0:32823->8080/tcp, :::32823->8080/tcp   testcontainers-ryuk-4e5ceebe-7f7e-486e-b83d-27f1794137d0
 ```
 
-=> **32824** is the port!
+⇒ **32824** is the port!
 
 2. Use mysql command line client to connect:
 

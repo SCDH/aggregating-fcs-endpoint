@@ -2,6 +2,9 @@
 
 [![Tests](https://github.com/SCDH/aggregating-fcs-endpoint/actions/workflows/test.yaml/badge.svg)](https://github.com/SCDH/aggregating-fcs-endpoint/actions/workflows/test.yaml)
 [![Formatting](https://github.com/SCDH/aggregating-fcs-endpoint/actions/workflows/formatting.yaml/badge.svg)](https://github.com/SCDH/aggregating-fcs-endpoint/actions/workflows/formatting.yaml)
+[![docker.io](https://img.shields.io/docker/v/scdh/aggregating-fcs-endpoint?label=docker.io)](https://hub.docker.com/collaborations/chrlueck)
+[![pulls](https://img.shields.io/docker/pulls/scdh/aggregating-fcs-endpoint)](https://hub.docker.com/collaborations/chrlueck)
+
 
 **State**: 🚧
 
@@ -34,62 +37,40 @@ processing the responses asynchronously and in parallel.
     collected into single FCS response
 - support for other backends with low code effort
 - Capabilities
-  - Basic Search (CQL conformance level 2) and Hits dataview
-  - Advanced Search and Advanced dataview (planned)
+  - Basic Search (CQL conformance level 2) and Hits data view
+  - Advanced Search and Advanced data view (planned)
 
 
 **Docs**: will come
 
 ## Getting started
 
-## Running the application in dev mode
+The recommend way to get an Aggregating FCS Endpoint up and running is to use our container images from [DockerHub](https://hub.docker.com/r/scdh/aggregating-fcs-endpoint/).
 
-You can run your application in dev mode that enables live coding using:
+The [documentation](doc) describes how to configure backends and which
+specific image to use for your needs.
 
-```shell script
-./mvnw quarkus:dev
+To run the service at let it listen to port 80 on localhost, do:
+
+```shell
+docker run \
+	   --mount type=bind,src=/PATH/TO/MY_CONFIG.properties:/work/config/application.properties \
+	   --mount type=bind,src=/PATH/TO/MY_EXPLAIN.xml,dst=/work/sru-record.xml \
+	   -i --rm -p 80:8080 \
+	   scdh/aggregating-fcs-endpoint
 ```
 
-> **_NOTE:_**  Quarkus now ships with a Dev UI, which is available in dev mode only at <http://localhost:8080/q/dev/>.
+Thus, 2 configuration files are required:
 
-## Packaging and running the application
-
-The application can be packaged using:
-
-```shell script
-./mvnw package
-```
-
-It produces the `quarkus-run.jar` file in the `target/quarkus-app/` directory.
-Be aware that it’s not a _über-jar_ as the dependencies are copied into the `target/quarkus-app/lib/` directory.
-
-The application is now runnable using `java -jar target/quarkus-app/quarkus-run.jar`.
-
-If you want to build a _über-jar_, execute the following command:
-
-```shell script
-./mvnw package -Dquarkus.package.jar.type=uber-jar
-```
-
-The application, packaged as a _über-jar_, is now runnable using `java -jar target/*-runner.jar`.
-
-## Creating a native executable
-
-You can create a native executable using:
-
-```shell script
-./mvnw package -Dnative
-```
-
-Or, if you don't have GraalVM installed, you can run the native executable build in a container using:
-
-```shell script
-./mvnw package -Dnative -Dquarkus.native.container-build=true
-```
-
-You can then execute your native executable with: `./target/search-endpoint-1.0.0-SNAPSHOT-runner`
-
-If you want to learn more about building native executables, please consult <https://quarkus.io/guides/maven-tooling>.
+- a properties file containing general service configuration and
+  configuration entries for all the connected backends, which is
+  mounted to `/work/config/application.properties` inside the
+  container
+- an XML file containing the endpoint's explain record, which must be
+  mounted to `/work/sru-record.xml`.
+  
+Read the [docs](doc) to find out about these files and more details
+about running the image.
 
 
 ## Details
@@ -105,10 +86,10 @@ More and simpler configuration is required.
 In fact, this package has dependencies on Clarin's `sru-server` and `fcs-simple-endpoint`. But, yes, only some basic
 constants are used. Correct, yes, this implementation does not take on Servlets. –– This leads to the point: The
 project at hand uses Quarkus, a modern supersonic Java framework, that combines modern development features with current
-deployment requirements: We can ship a tiny distro-less docker container optimized for deployment on kubernets,
-consisting of not more than a linux kernel and the service compiled to a native executable: no JVM, no Servlet-container.
+deployment requirements: We can ship a tiny distro-less docker container optimized for deployment on Kubernetes,
+consisting of not more than a Linux kernel and the service compiled to a native executable: no JVM, no Servlet-container.
 Say: We minimize the attack surface. Moreover: Quarkus is built around a reactive core, with non-blocking, async
-processing, and writing managed beans brings a nice declaritive style and unprecedented extensiblilty.
+processing, and writing managed beans brings a nice declarative style and unprecedented extensibility.
 
 And, ey, there are more awesome resources than these Servlet reference packages. Clarin and SRU also provide XML Schema
 Definitions, that allowed us to offload tons of development burden on.  
@@ -153,7 +134,7 @@ cuts.
 
 So, yes, this project feels like supersonic-modern and oldish slow at
 the same time. But, XCJ/JAXB definitively speeds up dev time, extends
-typesafety to constructing XML, and inherently serializes to valid XML
+type safety to constructing XML, and inherently serializes to valid XML
 responses. Which is: Nice!
 
 There is also the hurdle of diagnostics collection.
