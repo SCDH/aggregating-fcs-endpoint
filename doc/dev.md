@@ -1,6 +1,35 @@
-# SQL-Adapter Development
+# Dev Guide
 
-## SQL Dev Service
+## Supporting further backend types
+
+
+### Supporting further RDBMS
+
+For adding supporting for further types of relational databases, these steps have to be taken:
+
+1. Add build profile in `pom.xml`. Watch out for the `native-mariadb`
+   build profile and an new profile for the desired DB
+   support. There's a list of Java packages that provide connectivity
+   in the [Quarkus
+   docs](https://quarkus.io/guides/databases-dev-services/). It's
+   important to choose the reactive variant,
+   `quarkus-reactive-*-client`.
+   
+2. Add the build profile to the list of build profiles in the CI/CD pipeline in `.gitlab-ci.yml`:
+   ```yaml
+     .profiles: &profiles
+       parallel:
+         matrix:
+           - PROFILE: [ "native", "native-mariadb", "[PROFILE_NAME]" ]
+   ```
+
+## SQL-Adapter Development
+
+When creating SQL Adapters, be it for query builders or data views, it
+is recommended to use a [Quarkus Dev
+Service](https://quarkus.io/guides/dev-services/), i.e. layer that
+provides almost effortless setup of containerized services for
+development and testing.
 
 In dev mode (`./mvnw quarkus:dev`) a container with MySQL/MariaDB is spinned up. A sample database is created on populated by evaluating `src/main/resources/sql/tables.sql`.
 
