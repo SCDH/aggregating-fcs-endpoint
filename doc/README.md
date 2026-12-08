@@ -22,11 +22,11 @@ the container:
  export SECRET=s3cr3t ## maybe set by secret manager
 
 docker run \
-	   --mount type=bind,src=/path/to/MY.properties,dst=/work/config/application.properties \
-       --mount type=bind,src=/path/to/MY-EXPLAIN.xml,dst=/work/sru-record.xml \
-       -i --rm -p 80:8080 \
-	   --env QUARKUS_DATASOURCE_PASSWORD=$SECRET
-	   scdh/aggregating-fcs-endpoint
+      --mount type=bind,src=/path/to/MY.properties,dst=/work/config/application.properties \
+      --mount type=bind,src=/path/to/MY-EXPLAIN.xml,dst=/work/sru-record.xml \
+      -i --rm -p 80:8080 \
+      --env QUARKUS_DATASOURCE_PASSWORD=$SECRET
+      scdh/aggregating-fcs-endpoint
 ```
 
  
