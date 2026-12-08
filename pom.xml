@@ -282,8 +282,6 @@
       <properties>
         <!-- datasource "default" -->
         <quarkus.datasource.db-kind>mariadb</quarkus.datasource.db-kind>
-        <!-- include SQL-related beans -->
-        <sru.sql.enabled>true</sru.sql.enabled>
         <quarkus.package.jar.enabled>false</quarkus.package.jar.enabled>
         <skipITs>false</skipITs>
         <quarkus.native.enabled>true</quarkus.native.enabled>
@@ -294,6 +292,20 @@
           <artifactId>quarkus-reactive-mysql-client</artifactId>
         </dependency>
       </dependencies>
+      <build>
+        <plugins>
+          <plugin>
+            <groupId>${quarkus.platform.group-id}</groupId>
+            <artifactId>quarkus-maven-plugin</artifactId>
+            <configuration>
+              <systemProperties>
+                <!-- include SQL-related beans -->
+                <sru.sql.enabled>true</sru.sql.enabled>
+              </systemProperties>
+            </configuration>
+          </plugin>
+        </plugins>
+      </build>
     </profile>
 
   </profiles>
