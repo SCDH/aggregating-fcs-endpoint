@@ -151,10 +151,10 @@ build-container-without-cache:
     - echo "$DOCKERHUB_TOKEN" | docker login -u $DOCKERHUB_USER --password-stdin docker.io
   script:
     - docker build -f src/main/docker/Dockerfile.native-micro -t $GL_IMAGE .
-    - docker tag $GL_IMAGE $GL_IMAGE$(echo "$PROFILE" | sed 's/native-\?//' | sed 's/\(.*\)/:\1/')
+    - docker tag $GL_IMAGE $GL_IMAGE$(echo "$PROFILE" | sed 's/native-\?//' | sed 's/^\(.\+\)$/:\1/')
     - docker tag $GL_IMAGE $GL_IMAGE:$(echo "$PROFILE" | sed 's/native-\?//')-$CI_COMMIT_REF_NAME
     - docker push --all-tags $GL_IMAGE
-    - docker tag $GL_IMAGE $DH_IMAGE$(echo "$PROFILE" | sed 's/native-\?//' | sed 's/\(.*\)/:\1/')
+    - docker tag $GL_IMAGE $DH_IMAGE$(echo "$PROFILE" | sed 's/native-\?//' | sed 's/^\(.\+\)$/:\1/')
     - docker tag $GL_IMAGE $DH_IMAGE:$(echo "$PROFILE" | sed 's/native-\?//')-$CI_COMMIT_REF_NAME
     - docker push --all-tags $DH_IMAGE
   after_script:
