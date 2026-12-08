@@ -152,10 +152,10 @@ build-container-without-cache:
   script:
     - docker build -f src/main/docker/Dockerfile.native-micro -t $GL_IMAGE .
     - docker tag $GL_IMAGE $GL_IMAGE$(echo "$PROFILE" | sed 's/native-\?//' | sed 's/^\(.\+\)$/:\1/')
-    - docker tag $GL_IMAGE $GL_IMAGE:$(echo "$PROFILE" | sed 's/native-\?//')-$CI_COMMIT_REF_NAME
+    - docker tag $GL_IMAGE $GL_IMAGE:$(echo "$PROFILE" | sed 's/native-\?//'| sed 's/^\(.\+\)$/\1-/')$CI_COMMIT_REF_NAME
     - docker push --all-tags $GL_IMAGE
     - docker tag $GL_IMAGE $DH_IMAGE$(echo "$PROFILE" | sed 's/native-\?//' | sed 's/^\(.\+\)$/:\1/')
-    - docker tag $GL_IMAGE $DH_IMAGE:$(echo "$PROFILE" | sed 's/native-\?//')-$CI_COMMIT_REF_NAME
+    - docker tag $GL_IMAGE $DH_IMAGE:$(echo "$PROFILE" | sed 's/native-\?//'| sed 's/^\(.\+\)$/\1-/')$CI_COMMIT_REF_NAME
     - docker push --all-tags $DH_IMAGE
   after_script:
     - docker logout $CI_REGISTRY
