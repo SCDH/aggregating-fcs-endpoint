@@ -1,0 +1,37 @@
+<sru:record  xmlns:sru="http://docs.oasis-open.org/ns/search-ws/sruResponse">
+    <sru:recordSchema>http://explain.z3950.org/dtd/2.0/</sru:recordSchema>
+    <sru:recordXMLEscaping>xml</sru:recordXMLEscaping>
+    <sru:recordData>
+        <zr:explain xmlns:zr="http://explain.z3950.org/dtd/2.0/">
+            <zr:serverInfo protocol="SRU" version="2.0" transport="http">
+                <zr:host>127.0.0.1</zr:host>
+                <zr:port>8080</zr:port>
+                <zr:database>fcs</zr:database>
+            </zr:serverInfo>
+            <zr:databaseInfo>
+                <zr:title lang="en" primary="true">Demo Aggregative FCS Endpoint</zr:title>
+                <zr:description lang="en" primary="true">Search in Digital Editions.</zr:description>
+            </zr:databaseInfo>
+            <zr:indexInfo>
+                <zr:set identifier="http://clarin.eu/fcs/resource" name="fcs">
+                    <zr:title lang="en" primary="true">CLARIN Federated Content Search</zr:title>
+                </zr:set>
+                <zr:index search="true" scan="false" sort="false">
+                    <zr:title lang="en" primary="true">Words</zr:title>
+                    <zr:map primary="true">
+                        <zr:name set="fcs">words</zr:name>
+                    </zr:map>
+                </zr:index>
+            </zr:indexInfo>
+            <zr:schemaInfo>
+                <zr:schema identifier="http://clarin.eu/fcs/resource" name="fcs">
+                    <zr:title lang="en" primary="true">CLARIN Federated Content Search</zr:title>
+                </zr:schema>
+            </zr:schemaInfo>
+            <zr:configInfo>
+                <zr:default type="numberOfRecords">250</zr:default>
+                <zr:setting type="maximumRecords">1000</zr:setting>
+            </zr:configInfo>
+        </zr:explain>
+    </sru:recordData>
+</sru:record>
