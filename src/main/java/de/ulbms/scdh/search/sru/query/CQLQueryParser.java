@@ -15,10 +15,10 @@ import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
 import org.jboss.logging.Logger;
-import org.z3950.zing.cql.CQLNode;
-import org.z3950.zing.cql.CQLParseException;
-import org.z3950.zing.cql.CQLParser;
+import org.z3950.zing.cql.*;
 
 /**
  * A {@link QueryParser} implementation for CQL queries. It is based on the {@link CQLParser}.
@@ -60,7 +60,9 @@ public class CQLQueryParser implements QueryParser<CQLNode> {
 		org.z3950.zing.cql.CQLParser parser = new org.z3950.zing.cql.CQLParser(compat);
 		try {
 			CQLNode parsed = parser.parse(query);
-			return new CQLQuery(handler, query, parsed, version, parseXcql(parsed));
+			List<String> terms = new ArrayList<>();
+			getTerms(parsed, terms);
+			return new CQLQuery(handler, query, parsed, version, parseXcql(parsed), terms);
 		} catch (CQLParseException e) {
 			LOG.errorf("bad cql query: %s", e.getMessage());
 			throw new ParserException(e.getMessage());
@@ -100,6 +102,18 @@ public class CQLQueryParser implements QueryParser<CQLNode> {
 		return triple;
 	}
 
+	/**
+	 * Walks the query given in node and adds terms to the terms list.
+	 */
+	protected void getTerms(CQLNode node, List<String> terms) {
+		if (node instanceof CQLTermNode term) {
+			terms.add(term.getTerm());
+		} else if (node instanceof CQLBooleanNode booleanNode) {
+			getTerms(booleanNode.getLeftOperand(), terms);
+			getTerms(booleanNode.getRightOperand(), terms);
+		}
+	}
+
 	public static class CQLQuery implements Query<CQLNode> {
 
 		private final SearchRetrieve handler;
@@ -112,13 +126,21 @@ public class CQLQueryParser implements QueryParser<CQLNode> {
 
 		private final TripleDefinition xcql;
 
+		private final List<String> terms;
+
 		private CQLQuery(
-				SearchRetrieve handler, String rawQuery, CQLNode parsedQuery, String version, TripleDefinition xcql) {
+				SearchRetrieve handler,
+				String rawQuery,
+				CQLNode parsedQuery,
+				String version,
+				TripleDefinition xcql,
+				List<String> terms) {
 			this.handler = handler;
 			this.rawQuery = rawQuery;
 			this.parsedQuery = parsedQuery;
 			this.version = version;
 			this.xcql = xcql;
+			this.terms = terms;
 		}
 
 		@Override
@@ -139,6 +161,11 @@ public class CQLQueryParser implements QueryParser<CQLNode> {
 		@Override
 		public CQLNode parsedQuery() {
 			return parsedQuery;
+		}
+
+		@Override
+		public List<String> terms() {
+			return this.terms;
 		}
 
 		@Override

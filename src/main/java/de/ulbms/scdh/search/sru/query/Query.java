@@ -2,6 +2,7 @@ package de.ulbms.scdh.search.sru.query;
 
 import de.ulbms.scdh.search.sru.model.response.EchoedSearchRetrieveRequestDefinition;
 import de.ulbms.scdh.search.sru.operations.SearchRetrieve;
+import java.util.List;
 
 /**
  * A {@link Query} is a record of a user query coming in on the SRU endpoint. The record stores the raw unparsed query
@@ -31,6 +32,11 @@ public interface Query<T> {
 	 * The parsed query.
 	 */
 	T parsedQuery();
+
+	/**
+	 * Returns the search terms contained in the query. This may help highlighting matches the result.
+	 */
+	List<String> terms();
 
 	/**
 	 * An echo of the query for the SRU response.
