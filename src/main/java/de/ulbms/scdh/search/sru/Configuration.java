@@ -68,6 +68,22 @@ public interface Configuration {
 		@WithDefault("</hits:Hit>")
 		String highlightingPost();
 
+		/**
+		 * Count of words before first highlighted term.<p/>
+		 *
+		 * Used by the {@link de.ulbms.scdh.search.sru.adapter.Highlighter}.
+		 */
+		@WithDefault("5")
+		int wordsBeforeMatch();
+
+		/**
+		 * Count of words after first highlighted term.<p/>
+		 *
+		 * Used by the {@link de.ulbms.scdh.search.sru.adapter.Highlighter}.
+		 */
+		@WithDefault("5")
+		int wordsAfterMatch();
+
 		@WithDefault("10")
 		Integer highlightingFragmentSize();
 	}
