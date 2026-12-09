@@ -10,6 +10,7 @@ import de.ulbms.scdh.search.sru.adapter.solr.SolrConfigMapping;
 import de.ulbms.scdh.search.sru.model.response.RecordDefinition;
 import de.ulbms.scdh.search.sru.model.response.RecordXMLEscapingDefinition;
 import de.ulbms.scdh.search.sru.model.response.StringOrXmlFragmentDefinition;
+import de.ulbms.scdh.search.sru.query.Query;
 import eu.clarin.sru.server.fcs.Constants;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.xml.bind.*;
@@ -63,12 +64,13 @@ public class SolrHits implements DataView<QueryResponse, SolrConfigMapping.Colle
 			new de.ulbms.scdh.search.fcs.model.resource.ObjectFactory();
 
 	@Override
-	public SearchBatch toBatch(QueryResponse response, SolrConfigMapping.Collection configuration) {
-		return new SearchBatch("solr", response.getResults().getNumFound(), toXml(response, configuration));
+	public SearchBatch toBatch(QueryResponse response, SolrConfigMapping.Collection configuration, Query<?> query) {
+		return new SearchBatch("solr", response.getResults().getNumFound(), toXml(response, configuration, query));
 	}
 
 	@Override
-	public List<RecordDefinition> toXml(QueryResponse response, SolrConfigMapping.Collection configuration) {
+	public List<RecordDefinition> toXml(
+			QueryResponse response, SolrConfigMapping.Collection configuration, Query<?> query) {
 		SolrConfigMapping.Fields fields = configuration.hitsFields();
 		List<RecordDefinition> records = new ArrayList<>();
 		// Making a new marshaller from the JAXB Context is in-expensive. It's threadsafe to re-use it in a local loop.

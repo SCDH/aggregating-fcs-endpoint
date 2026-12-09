@@ -2,6 +2,7 @@ package de.ulbms.scdh.search.sru.adapter;
 
 import de.ulbms.scdh.search.sru.SearchBatch;
 import de.ulbms.scdh.search.sru.model.response.RecordDefinition;
+import de.ulbms.scdh.search.sru.query.Query;
 import java.util.List;
 
 /**
@@ -37,14 +38,18 @@ public interface DataView<T, P> {
 
 	/**
 	 * This does the actual transformation.
+	 * @param item - the query response with all the matches
+	 * @param configuration - the backend configuration
+	 * @param query - the parsed query, which may be required for highlighting etc.
 	 */
-	SearchBatch toBatch(T item, P configuration);
+	SearchBatch toBatch(T item, P configuration, Query<?> query);
 
 	/**
 	 * This does the actual transformation.
 	 * @param item - the query response with all the matches
 	 * @param configuration - the backend configuration
+	 * @param query - the parsed query, which may be required for highlighting etc.
 	 * @return a sequence of <code>&lt;sru:Record&gt;</code> elements
 	 */
-	List<RecordDefinition> toXml(T item, P configuration);
+	List<RecordDefinition> toXml(T item, P configuration, Query<?> query);
 }

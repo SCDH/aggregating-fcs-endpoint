@@ -104,7 +104,7 @@ public class SqlSearchRetrieveAdapter implements SearchRetrieveAdapter {
 				.query(recordSql)
 				.execute()
 				.onItem()
-				.transform(rows -> Objects.requireNonNull(getDataView()).toXml(rows, target.config()))
+				.transform(rows -> Objects.requireNonNull(getDataView()).toXml(rows, target.config(), query))
 				.onFailure()
 				.invoke(e -> {
 					diagnosticContext.add(diagnosticMapper.map(target.name(), e));

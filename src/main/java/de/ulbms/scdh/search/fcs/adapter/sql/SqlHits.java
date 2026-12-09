@@ -9,6 +9,7 @@ import de.ulbms.scdh.search.sru.adapter.sql.SqlConfigMapping;
 import de.ulbms.scdh.search.sru.model.response.RecordDefinition;
 import de.ulbms.scdh.search.sru.model.response.RecordXMLEscapingDefinition;
 import de.ulbms.scdh.search.sru.model.response.StringOrXmlFragmentDefinition;
+import de.ulbms.scdh.search.sru.query.Query;
 import eu.clarin.sru.server.fcs.Constants;
 import io.quarkus.arc.properties.IfBuildProperty;
 import io.vertx.mutiny.sqlclient.Row;
@@ -52,13 +53,13 @@ public class SqlHits implements DataView<RowSet<Row>, SqlConfigMapping.Backend> 
 	}
 
 	@Override
-	public SearchBatch toBatch(RowSet<Row> item, SqlConfigMapping.Backend configuration) {
+	public SearchBatch toBatch(RowSet<Row> item, SqlConfigMapping.Backend configuration, Query<?> query) {
 		// TODO
 		return null;
 	}
 
 	@Override
-	public List<RecordDefinition> toXml(RowSet<Row> rows, SqlConfigMapping.Backend configuration) {
+	public List<RecordDefinition> toXml(RowSet<Row> rows, SqlConfigMapping.Backend configuration, Query<?> query) {
 		LOG.debugf("transforming %s rows from SQL", rows.size());
 		SqlConfigMapping.ResultSpec hitsSpec = configuration.hitsSpec();
 		List<RecordDefinition> records = new ArrayList<>();
