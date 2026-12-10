@@ -20,12 +20,24 @@ public class HighlighterTest extends TestBase {
 	@Mock
 	Query<?> query;
 
-	Highlighter highlighter;
+	Highlighter<?> highlighter;
 
 	@BeforeEach
 	public void setup() {
 		Configuration config = createTestSruConfig(Map.of("search-retrieve.search-retrieve.max-characters", "50"));
-		highlighter = new Highlighter(config);
+		highlighter = new HighlighterBase<String>(config) {
+
+			@Override
+			public String highlightToXml(String text, Query<?> query) {
+				return "";
+			}
+
+			@Override
+			public String highlightToXml(
+					String text, Query<?> query, Configuration.SearchRetrieveFragmentFormat localConfig) {
+				return "";
+			}
+		};
 	}
 
 	@Test

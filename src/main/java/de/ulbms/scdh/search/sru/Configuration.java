@@ -1,5 +1,6 @@
 package de.ulbms.scdh.search.sru;
 
+import de.ulbms.scdh.search.sru.adapter.HighlighterBase;
 import io.smallrye.config.ConfigMapping;
 import io.smallrye.config.WithDefault;
 
@@ -71,7 +72,7 @@ public interface Configuration {
 		/**
 		 * Count of words before first highlighted term.<p/>
 		 *
-		 * Used by the {@link de.ulbms.scdh.search.sru.adapter.Highlighter}.
+		 * Used by the {@link HighlighterBase}.
 		 */
 		@WithDefault("5")
 		int wordsBeforeMatch();
@@ -79,7 +80,7 @@ public interface Configuration {
 		/**
 		 * Count of words after first highlighted term.<p/>
 		 *
-		 * Used by the {@link de.ulbms.scdh.search.sru.adapter.Highlighter}.
+		 * Used by the {@link HighlighterBase}.
 		 */
 		@WithDefault("5")
 		int wordsAfterMatch();
