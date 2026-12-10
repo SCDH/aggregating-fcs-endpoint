@@ -47,6 +47,10 @@ processing the responses asynchronously and in parallel.
 
 The recommend way to get an Aggregating FCS Endpoint up and running is to use our container images from [DockerHub](https://hub.docker.com/r/scdh/aggregating-fcs-endpoint/).
 
+```shell
+docker pull scdh/aggregating-fcs-endpoint
+```
+
 The [documentation](doc) describes how to configure backends and which
 specific image to use for your needs.
 
@@ -72,6 +76,21 @@ Thus, 2 configuration files are required:
 Read the [docs](doc) to find out about these files and more details
 about running the image.
 
+A SRU 2.0 compliant endpoint must provide an explain record at its
+[base URL](https://docs.oasis-open.org/search-ws/searchRetrieve/v1.0/os/part3-sru2.0/searchRetrieve-v1.0-os-part3-sru2.0.html#_Toc324162431):
+
+```shell
+curl 'http://localhost/?x-fcs-endpoint-description=true'
+```
+
+Everything else unfolds from the information provided in the `zr:serverInfo`, i.e., the search operation is under the
+path given in the [database property](https://docs.oasis-open.org/search-ws/searchRetrieve/v1.0/os/part3-sru2.0/searchRetrieve-v1.0-os-part3-sru2.0.html#_Toc324162424),
+see also [SRU conformance](https://docs.oasis-open.org/search-ws/searchRetrieve/v1.0/os/part7-explain/searchRetrieve-v1.0-os-part7-explain.html#_Toc313548553),
+and [FCS, chapter 3](https://office.clarin.eu/v/CE-2026-2664-fcs-v22.pdf).
+
+```shell
+curl 'http://localhost/fcs?query=barbara'
+```
 
 ## Details
 
