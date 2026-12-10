@@ -2,16 +2,20 @@ package de.ulbms.scdh.search.fcs.adapter.solr;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import de.ulbms.scdh.search.fcs.adapter.HitsHighlighter;
 import de.ulbms.scdh.search.fcs.model.hits.Result;
 import de.ulbms.scdh.search.fcs.model.resource.DataViewType;
 import de.ulbms.scdh.search.fcs.model.resource.ResourceType;
+import de.ulbms.scdh.search.sru.Configuration;
 import de.ulbms.scdh.search.sru.JAXBHelper;
 import de.ulbms.scdh.search.sru.SearchBatch;
+import de.ulbms.scdh.search.sru.adapter.HighlighterBase;
 import de.ulbms.scdh.search.sru.adapter.solr.SolrConfigMapping;
 import de.ulbms.scdh.search.sru.adapter.solr.TestBase;
 import de.ulbms.scdh.search.sru.adapter.solr.TestHelper;
 import de.ulbms.scdh.search.sru.model.response.RecordDefinition;
 import de.ulbms.scdh.search.sru.model.response.RecordXMLEscapingDefinition;
+import de.ulbms.scdh.search.sru.query.CQLQueryParser;
 import eu.clarin.sru.server.fcs.Constants;
 import jakarta.xml.bind.JAXBElement;
 import jakarta.xml.bind.JAXBException;
@@ -22,13 +26,31 @@ import org.apache.solr.client.solrj.response.QueryResponse;
 import org.apache.solr.common.SolrDocumentList;
 import org.apache.solr.common.util.NamedList;
 import org.apache.solr.common.util.SimpleOrderedMap;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+// @ExtendWith(MockitoExtension.class)
 public class SolrHitsTest extends TestBase {
 
+	SolrHits dataview;
+
+	// @Mock
+	CQLQueryParser.CQLQuery query;
+
+	CQLQueryParser queryParser;
+
+	@BeforeEach
+	public void setup() throws JAXBException {
+		Configuration config = createTestSruConfig(Map.of("search-retrieve.search-retrieve.max-characters", "50"));
+		HighlighterBase<Result> highlighter = new HitsHighlighter(config);
+		dataview =
+				new SolrHits(JAXBHelper.createJAXBContext(), createTestSruConfig(BASIC_CONFIG_PROPERTIES), highlighter);
+		queryParser = new CQLQueryParser(null, null);
+		query = (CQLQueryParser.CQLQuery) queryParser.parse("2.0", "bla");
+	}
+
 	@Test
-	public void testWithDocWithHighlighting() throws JAXBException {
-		SolrHits dataview = new SolrHits(JAXBHelper.createJAXBContext(), createTestSruConfig(BASIC_CONFIG_PROPERTIES));
+	public void testWithDocWithHighlighting() {
 		SolrConfigMapping.Collection collectionConfig =
 				createTestCollectionConfig(Map.of("test.collection.resources", "u"));
 		NamedList<Object> responsePayload = new SimpleOrderedMap<>();
@@ -152,8 +174,8 @@ public class SolrHitsTest extends TestBase {
 	}
 
 	@Test
-	public void testWithDocWithoutHighlighting() throws JAXBException {
-		SolrHits dataview = new SolrHits(JAXBHelper.createJAXBContext(), createTestSruConfig(BASIC_CONFIG_PROPERTIES));
+	public void testWithDocWithoutHighlighting() {
+		query = (CQLQueryParser.CQLQuery) queryParser.parse("2.0", "bla");
 		SolrConfigMapping.Collection collectionConfig =
 				createTestCollectionConfig(Map.of("test.collection.resources", "u"));
 		NamedList<Object> responsePayload = new SimpleOrderedMap<>();
@@ -161,7 +183,7 @@ public class SolrHitsTest extends TestBase {
 		// responsePayload.add("highlighting", TestHelper.mockHighlighting());
 		AtomicReference<SearchBatch> batch = new AtomicReference<>();
 		assertDoesNotThrow(
-				() -> batch.set(dataview.toBatch(new QueryResponse(responsePayload), collectionConfig, null)));
+				() -> batch.set(dataview.toBatch(new QueryResponse(responsePayload), collectionConfig, query)));
 		assertEquals(1, batch.get().totalHits());
 		assertEquals(1, batch.get().records().size());
 		assertInstanceOf(RecordDefinition.class, batch.get().records().getFirst());
@@ -270,8 +292,7 @@ public class SolrHitsTest extends TestBase {
 	}
 
 	@Test
-	public void testEmpty() throws JAXBException {
-		SolrHits dataview = new SolrHits(JAXBHelper.createJAXBContext(), createTestSruConfig(BASIC_CONFIG_PROPERTIES));
+	public void testEmpty() {
 		SolrConfigMapping.Collection collectionConfig =
 				createTestCollectionConfig(Map.of("test.collection.resources", "u"));
 		NamedList<Object> responsePayload = new SimpleOrderedMap<>();

@@ -5,6 +5,7 @@ import de.ulbms.scdh.search.fcs.model.resource.DataViewType;
 import de.ulbms.scdh.search.fcs.model.resource.ResourceType;
 import de.ulbms.scdh.search.sru.SearchBatch;
 import de.ulbms.scdh.search.sru.adapter.DataView;
+import de.ulbms.scdh.search.sru.adapter.Highlighter;
 import de.ulbms.scdh.search.sru.adapter.sql.SqlConfigMapping;
 import de.ulbms.scdh.search.sru.model.response.RecordDefinition;
 import de.ulbms.scdh.search.sru.model.response.RecordXMLEscapingDefinition;
@@ -29,8 +30,14 @@ public class SqlHits implements DataView<RowSet<Row>, SqlConfigMapping.Backend> 
 
 	private static final Logger LOG = Logger.getLogger(SqlHits.class);
 
+	final Highlighter<Result> highlighter;
+
 	de.ulbms.scdh.search.fcs.model.resource.ObjectFactory fcsResourceFactory =
 			new de.ulbms.scdh.search.fcs.model.resource.ObjectFactory();
+
+	public SqlHits(Highlighter<Result> highlighter) {
+		this.highlighter = highlighter;
+	}
 
 	@Override
 	public String uri() {
@@ -79,8 +86,7 @@ public class SqlHits implements DataView<RowSet<Row>, SqlConfigMapping.Backend> 
 			DataViewType dataView = new DataViewType();
 			fragment.getDataView().add(dataView);
 			dataView.setType(Constants.MIMETYPE_HITS);
-			Result result = new Result();
-			result.getContent().add(refine(row.getString(hitsSpec.text()), configuration));
+			Result result = highlighter.highlight(row.getString(hitsSpec.text()), query);
 			dataView.setAny(result);
 
 			StringOrXmlFragmentDefinition r = new StringOrXmlFragmentDefinition();
@@ -88,10 +94,5 @@ public class SqlHits implements DataView<RowSet<Row>, SqlConfigMapping.Backend> 
 			record.setRecordData(r);
 		}
 		return records;
-	}
-
-	// basic refinement of matched text
-	private String refine(String text, SqlConfigMapping.Backend configuration) {
-		return text.substring(0, Math.min(configuration.resultMaxLength(), text.length()));
 	}
 }

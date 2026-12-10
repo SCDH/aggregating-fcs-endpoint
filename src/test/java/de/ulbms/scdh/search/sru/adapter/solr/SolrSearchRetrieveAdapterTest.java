@@ -6,6 +6,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
 import de.ulbms.scdh.search.fcs.FcsHelper;
+import de.ulbms.scdh.search.fcs.adapter.HitsHighlighter;
 import de.ulbms.scdh.search.fcs.adapter.solr.SolrBasicSearchAdapter;
 import de.ulbms.scdh.search.fcs.adapter.solr.SolrHits;
 import de.ulbms.scdh.search.sru.Configuration;
@@ -54,6 +55,9 @@ public class SolrSearchRetrieveAdapterTest extends TestBase {
 	@Mock
 	SRUDiagnosticContext diagnosticContext;
 
+	@Mock
+	HitsHighlighter highlighter;
+
 	// @InjectMocks // see @BeforeEach
 	private SolrSearchRetrieveAdapter adapter;
 
@@ -71,7 +75,7 @@ public class SolrSearchRetrieveAdapterTest extends TestBase {
 				"search-retrieve.sru.version",
 				"2.0"));
 		LOG.debugf("sruConfig constructed: %s", sruConfig.searchRetrieve().highlighting());
-		SolrHits hits = new SolrHits(createJAXBContext(), sruConfig);
+		SolrHits hits = new SolrHits(createJAXBContext(), sruConfig, highlighter);
 		adapter = new SolrSearchRetrieveAdapter();
 		adapter.dataViews = List.of(hits);
 		adapter.queryBuilders = List.of(new SolrBasicSearchAdapter(diagnosticContext, sruConfig, fcsHelper));

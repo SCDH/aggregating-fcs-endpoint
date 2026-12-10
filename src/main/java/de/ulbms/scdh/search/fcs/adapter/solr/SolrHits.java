@@ -6,6 +6,7 @@ import de.ulbms.scdh.search.fcs.model.resource.ResourceType;
 import de.ulbms.scdh.search.sru.Configuration;
 import de.ulbms.scdh.search.sru.SearchBatch;
 import de.ulbms.scdh.search.sru.adapter.DataView;
+import de.ulbms.scdh.search.sru.adapter.Highlighter;
 import de.ulbms.scdh.search.sru.adapter.solr.SolrConfigMapping;
 import de.ulbms.scdh.search.sru.model.response.RecordDefinition;
 import de.ulbms.scdh.search.sru.model.response.RecordXMLEscapingDefinition;
@@ -34,10 +35,12 @@ public class SolrHits implements DataView<QueryResponse, SolrConfigMapping.Colle
 
 	private final JAXBContext jaxbContext;
 	private final Configuration sruConfig;
+	private final Highlighter<Result> highlighter;
 
-	public SolrHits(JAXBContext jaxbContext, Configuration sruConfig) {
+	public SolrHits(JAXBContext jaxbContext, Configuration sruConfig, Highlighter<Result> highlighter) {
 		this.jaxbContext = jaxbContext;
 		this.sruConfig = sruConfig;
+		this.highlighter = highlighter;
 	}
 
 	@Override
@@ -101,24 +104,31 @@ public class SolrHits implements DataView<QueryResponse, SolrConfigMapping.Colle
 					&& response.getHighlighting() != null
 					&& response.getHighlighting().containsKey(id)) {
 				for (String highlighted : response.getHighlighting().get(id).get(fields.content())) {
+					DataViewType dataView = new DataViewType();
+					fragment.getDataView().add(dataView);
+					dataView.setType(Constants.MIMETYPE_HITS);
 					String wrapped = "<hits:Result xmlns:hits='http://clarin.eu/fcs/dataview/hits'>" + highlighted
 							+ "</hits:Result>";
 					try {
 						var result = (Result) unmarshaller.unmarshal(new StringReader(wrapped));
-						DataViewType dataView = new DataViewType();
-						fragment.getDataView().add(dataView);
-						dataView.setType(Constants.MIMETYPE_HITS);
 						dataView.setAny(result);
 					} catch (JAXBException e) {
-						LOG.debugf("unmarshalling failed: %s input: %s", e.getMessage(), wrapped);
-						fragment.getDataView().add(mkDataView(highlighted)); // result is escaped!
+						LOG.errorf("unmarshalling failed: %s input: %s", e.getMessage(), wrapped);
+						// result is escaped!
+						Result result = new Result();
+						result.getContent().add(highlighted);
+						dataView.setAny(result);
 					}
 				}
 			} else {
 				for (String hit : doc.getFieldValues(fields.content()).stream()
 						.map(String::valueOf)
 						.toList()) {
-					fragment.getDataView().add(mkDataView(hit));
+					DataViewType dataView = new DataViewType();
+					dataView.setType(Constants.MIMETYPE_HITS);
+					Result result = highlighter.highlight(hit, query);
+					dataView.setAny(result);
+					fragment.getDataView().add(dataView);
 				}
 			}
 
@@ -127,14 +137,5 @@ public class SolrHits implements DataView<QueryResponse, SolrConfigMapping.Colle
 			record.setRecordData(r);
 		}
 		return records;
-	}
-
-	private DataViewType mkDataView(String hit) {
-		DataViewType dataView = new DataViewType();
-		dataView.setType(Constants.MIMETYPE_HITS);
-		Result result = new Result();
-		result.getContent().add(hit);
-		dataView.setAny(result);
-		return dataView;
 	}
 }
