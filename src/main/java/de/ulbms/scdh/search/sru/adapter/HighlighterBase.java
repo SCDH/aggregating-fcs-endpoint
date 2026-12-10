@@ -15,9 +15,9 @@ public abstract class HighlighterBase<T> implements Highlighter<T> {
 
 	final Configuration config;
 
-	protected Pattern wordDelim;
+	final Pattern wordDelim;
 
-	public HighlighterBase(Configuration config) {
+	protected HighlighterBase(Configuration config) {
 		this.config = config;
 		wordDelim = Pattern.compile(WORD_DELIMITER);
 	}
@@ -42,7 +42,7 @@ public abstract class HighlighterBase<T> implements Highlighter<T> {
 	 * {@inheritDoc}
 	 */
 	@Override
-	public String highlight(String text, Query<?> query) {
+	public T highlight(String text, Query<?> query) {
 		return highlight(text, query, config.searchRetrieve());
 	}
 
@@ -50,7 +50,8 @@ public abstract class HighlighterBase<T> implements Highlighter<T> {
 	 * {@inheritDoc}
 	 */
 	@Override
-	public String highlight(String text, Query<?> query, Configuration.SearchRetrieveFragmentFormat localConfig) {
+	public T highlight(String text, Query<?> query, Configuration.SearchRetrieveFragmentFormat localConfig) {
+		T result = mkResult();
 		Configuration.SearchRetrieveFragmentFormat format;
 		if (localConfig == null) {
 			format = config.searchRetrieve();
@@ -58,7 +59,6 @@ public abstract class HighlighterBase<T> implements Highlighter<T> {
 			format = localConfig;
 		}
 		var queue = new Queue(format.wordsBeforeMatch());
-		StringBuilder hl = new StringBuilder(); // accumulator for highlighted output
 		boolean matchSeen = false;
 		int wordsAfter = format.wordsAfterMatch();
 		Matcher matcher = wordDelim.matcher(text);
@@ -74,13 +74,11 @@ public abstract class HighlighterBase<T> implements Highlighter<T> {
 				matchSeen = true;
 				// write queue to sb
 				for (String w : queue) {
-					hl.append(w);
+					addText(result, w);
 				}
 				// write highlighted term to sb
-				hl.append(format.highlightingPre());
-				hl.append(word);
-				hl.append(format.highlightingPost());
-				hl.append(matcher.group()); // add delimiter
+				addHighlighted(result, word);
+				addText(result, matcher.group()); // add delimiter
 			} else if (!matchSeen) {
 				// add word and delimiter to queue
 				queue.add(text.substring(lastEnd, matcher.end()));
@@ -93,19 +91,49 @@ public abstract class HighlighterBase<T> implements Highlighter<T> {
 			} else {
 				// add post-term word
 				wordsAfter--;
-				hl.append(word);
-				hl.append(matcher.group());
+				addText(result, word);
+				addText(result, matcher.group());
 			}
 			lastEnd = matcher.end();
 		}
 		if (matchSeen) {
-			return hl.toString();
+			return result;
 		} else if (wordsCount > 0) {
 			// return incipit, i.e. start of text
-			return text.substring(0, incipitEnd);
+			addText(result, text.substring(0, incipitEnd));
+			return result;
 		} else {
 			// fallback when tokenization regex does not match text
-			return text.substring(0, Math.min(text.length(), format.maxCharacters()));
+			addText(result, text.substring(0, Math.min(text.length(), format.maxCharacters())));
+			return result;
 		}
 	}
+
+	/**
+	 * Creates the data structure to be returned. It must be able to take side effects made by
+	 * {@link #addText(Object, String)} and {@link #addHighlighted(Object, String)}.
+	 */
+	protected abstract T mkResult();
+
+	/**
+	 * Adds text to the result.<p/>
+	 *
+	 * To make implementations thread-safe, the result structured is passed into this method and must be changed by
+	 * side effect.
+	 *
+	 * @param result - the result, which is changed as a side effect of this method call.
+	 * @param s - the text to add
+	 */
+	protected abstract void addText(T result, String s);
+
+	/**
+	 * Adds highlighted text to the result.<p/>
+	 *
+	 * To make implementations thread-safe, the result structured is passed into this method and must be changed by
+	 * side effect.
+	 *
+	 * @param result - the result, which is changed as a side effect of this method call.
+	 * @param s - the text to highlight and add
+	 */
+	protected abstract void addHighlighted(T result, String s);
 }

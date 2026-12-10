@@ -20,22 +20,26 @@ public class HighlighterTest extends TestBase {
 	@Mock
 	Query<?> query;
 
-	Highlighter<?> highlighter;
+	HighlighterBase<?> highlighter;
 
 	@BeforeEach
 	public void setup() {
 		Configuration config = createTestSruConfig(Map.of("search-retrieve.search-retrieve.max-characters", "50"));
-		highlighter = new HighlighterBase<String>(config) {
+		highlighter = new HighlighterBase<StringBuilder>(config) {
 
 			@Override
-			public String highlightToXml(String text, Query<?> query) {
-				return "";
+			protected StringBuilder mkResult() {
+				return new StringBuilder();
 			}
 
 			@Override
-			public String highlightToXml(
-					String text, Query<?> query, Configuration.SearchRetrieveFragmentFormat localConfig) {
-				return "";
+			protected void addText(StringBuilder result, String s) {
+				result.append(s);
+			}
+
+			@Override
+			protected void addHighlighted(StringBuilder result, String s) {
+				result.append("<hits:Hit>").append(s).append("</hits:Hit>");
 			}
 		};
 	}
@@ -44,7 +48,9 @@ public class HighlighterTest extends TestBase {
 	public void testSimpleTerm() {
 		when(query.terms()).thenReturn(List.of("hello"));
 		String match = "Say hello, Laus!";
-		assertEquals("Say <hits:Hit>hello</hits:Hit>, Laus!", highlighter.highlight(match, query));
+		assertEquals(
+				"Say <hits:Hit>hello</hits:Hit>, Laus!",
+				highlighter.highlight(match, query).toString());
 	}
 
 	@Test
@@ -53,14 +59,14 @@ public class HighlighterTest extends TestBase {
 		String match = "A horse is a horse is a horse of course! Gib gummi!";
 		assertEquals(
 				"A horse is a horse is a horse of",
-				highlighter.highlight(match, query).strip());
+				highlighter.highlight(match, query).toString().strip());
 	}
 
 	@Test
 	public void testNoMatchSingleWord() {
 		// when(query.terms()).thenReturn(List.of());
 		String text = "Hello";
-		assertEquals("Hello", highlighter.highlight(text, query));
+		assertEquals("Hello", highlighter.highlight(text, query).toString());
 	}
 
 	@Test
@@ -68,6 +74,8 @@ public class HighlighterTest extends TestBase {
 		// when(query.terms()).thenReturn(List.of());
 		String text =
 				"Donaudampfschifffahrtsgesellschaftskapitänsdiplomstudiengangsordnungsreiswolfzahnbrüstengriffholzlackausdüstungstermokoeffizientspezifikationsausfertigung";
-		assertEquals("Donaudampfschifffahrtsgesellschaftskapitänsdiploms", highlighter.highlight(text, query));
+		assertEquals(
+				"Donaudampfschifffahrtsgesellschaftskapitänsdiploms",
+				highlighter.highlight(text, query).toString());
 	}
 }
