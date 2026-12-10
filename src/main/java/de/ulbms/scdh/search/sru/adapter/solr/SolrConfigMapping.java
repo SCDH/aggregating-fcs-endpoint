@@ -105,6 +105,9 @@ public interface SolrConfigMapping {
 		@WithDefault("fcs")
 		String name();
 
+		@WithDefault("2000")
+		Integer timeout();
+
 		Query query();
 
 		/**

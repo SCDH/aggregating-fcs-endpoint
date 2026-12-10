@@ -14,6 +14,9 @@ public interface SqlConfigMapping {
 
 	interface Backend {
 
+		@WithDefault("2000")
+		Integer timeout();
+
 		/**
 		 * The {@link SearchSpec} for the FCS basic search.
 		 */

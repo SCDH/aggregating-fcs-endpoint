@@ -11,7 +11,9 @@ import io.quarkus.arc.All;
 import io.smallrye.mutiny.Multi;
 import io.smallrye.mutiny.Uni;
 import jakarta.inject.Inject;
+import java.time.Duration;
 import java.util.List;
+import java.util.concurrent.TimeoutException;
 import org.apache.solr.client.solrj.request.QueryRequest;
 import org.apache.solr.client.solrj.request.SolrQuery;
 import org.apache.solr.client.solrj.response.QueryResponse;
@@ -106,6 +108,9 @@ public class SolrSearchRetrieveAdapter implements SearchRetrieveAdapter {
 				// hand thread control back to Quarkus (Solr is managing its own)
 				.emitOn(managedExecutor)
 				// read response and transform result
+				.ifNoItem()
+				.after(Duration.ofMillis(target.config().timeout()))
+				.failWith(TimeoutException::new)
 				.map(QueryResponse::new)
 				.map(r -> dataView.toBatch(r, target.config(), query))
 				// to Multi for the sake of error handling: on error: zero items, no error: 1 item

@@ -16,8 +16,10 @@ import io.vertx.mutiny.sqlclient.RowSet;
 import io.vertx.mutiny.sqlclient.Tuple;
 import jakarta.enterprise.inject.Instance;
 import jakarta.inject.Inject;
+import java.time.Duration;
 import java.util.List;
 import java.util.Objects;
+import java.util.concurrent.TimeoutException;
 import org.jboss.logging.Logger;
 
 /**
@@ -103,6 +105,9 @@ public class SqlSearchRetrieveAdapter implements SearchRetrieveAdapter {
 		Uni<List<RecordDefinition>> recordsUni = target.backend()
 				.query(recordSql)
 				.execute()
+				.ifNoItem()
+				.after(Duration.ofMillis(target.config().timeout()))
+				.failWith(TimeoutException::new)
 				.onItem()
 				.transform(rows -> Objects.requireNonNull(getDataView()).toXml(rows, target.config(), query))
 				.onFailure()
