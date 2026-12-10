@@ -1,13 +1,9 @@
 package de.ulbms.scdh.search.sru.adapter.solr;
 
+import de.ulbms.scdh.search.sru.adapter.DiagnosticMapperBase;
 import de.ulbms.scdh.search.sru.model.diagnostic.DiagnosticComplexType;
 import eu.clarin.sru.server.SRUConstants;
 import jakarta.enterprise.context.ApplicationScoped;
-import java.net.ConnectException;
-import java.net.SocketTimeoutException;
-import java.util.concurrent.CompletionException;
-import java.util.concurrent.ExecutionException;
-import java.util.concurrent.TimeoutException;
 import org.apache.solr.client.solrj.RemoteSolrException;
 import org.apache.solr.client.solrj.SolrServerException;
 import org.apache.solr.common.SolrException;
@@ -16,7 +12,7 @@ import org.apache.solr.common.SolrException;
  * The {@link SolrDiagnosticMapper} maps Solr exceptions to SRU diagnostics.
  */
 @ApplicationScoped
-public class SolrDiagnosticMapper {
+public class SolrDiagnosticMapper extends DiagnosticMapperBase {
 
 	public DiagnosticComplexType map(String resourceId, Throwable throwable) {
 		// 1. unwrap exception from completable future
@@ -76,26 +72,5 @@ public class SolrDiagnosticMapper {
 				SRUConstants.SRU_GENERAL_SYSTEM_ERROR,
 				resourceId,
 				"Solr returned HTTP " + code + " for resource '" + resourceId + "': " + mesg);
-	}
-
-	private Throwable unwrap(Throwable throwable) {
-		Throwable current = throwable;
-		while ((current instanceof CompletionException || current instanceof ExecutionException)
-				&& current.getCause() != null) {
-			current = current.getCause();
-		}
-		return current;
-	}
-
-	private boolean isTimeoutOrConnectIssue(Throwable t) {
-		return t instanceof TimeoutException || t instanceof SocketTimeoutException || t instanceof ConnectException;
-	}
-
-	private DiagnosticComplexType buildDiagnostic(String uri, String details, String message) {
-		DiagnosticComplexType diag = new DiagnosticComplexType();
-		diag.setUri(uri);
-		diag.setDetails(details);
-		diag.setMessage(message);
-		return diag;
 	}
 }
