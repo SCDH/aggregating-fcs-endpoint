@@ -21,7 +21,7 @@ public interface Configuration {
 
 	Xml xml();
 
-	SearchRetrieve searchRetrieve();
+	SearchRetrieveFragmentFormat searchRetrieve();
 
 	@ConfigMapping(prefix = "sru")
 	interface SRU {
@@ -57,7 +57,7 @@ public interface Configuration {
 	}
 
 	@ConfigMapping(prefix = "search-retrieve")
-	interface SearchRetrieve {
+	interface SearchRetrieveFragmentFormat {
 
 		@WithDefault("true")
 		boolean highlighting();
@@ -86,5 +86,11 @@ public interface Configuration {
 
 		@WithDefault("10")
 		Integer highlightingFragmentSize();
+
+		/**
+		 * Max length in characters. Used as fallback when tokenization fails.
+		 */
+		@WithDefault("100")
+		int maxCharacters();
 	}
 }

@@ -24,7 +24,7 @@ public class HighlighterTest extends TestBase {
 
 	@BeforeEach
 	public void setup() {
-		Configuration config = createTestSruConfig(Map.of());
+		Configuration config = createTestSruConfig(Map.of("search-retrieve.search-retrieve.max-characters", "50"));
 		highlighter = new Highlighter(config);
 	}
 
@@ -40,7 +40,22 @@ public class HighlighterTest extends TestBase {
 		when(query.terms()).thenReturn(List.of());
 		String match = "A horse is a horse is a horse of course! Gib gummi!";
 		assertEquals(
-				"horse of course! Gib gummi!",
+				"A horse is a horse is a horse of",
 				highlighter.highlight(match, query).strip());
+	}
+
+	@Test
+	public void testNoMatchSingleWord() {
+		// when(query.terms()).thenReturn(List.of());
+		String text = "Hello";
+		assertEquals("Hello", highlighter.highlight(text, query));
+	}
+
+	@Test
+	public void testNoMatchSingleBigWord() {
+		// when(query.terms()).thenReturn(List.of());
+		String text =
+				"Donaudampfschifffahrtsgesellschaftskapitänsdiplomstudiengangsordnungsreiswolfzahnbrüstengriffholzlackausdüstungstermokoeffizientspezifikationsausfertigung";
+		assertEquals("Donaudampfschifffahrtsgesellschaftskapitänsdiploms", highlighter.highlight(text, query));
 	}
 }
