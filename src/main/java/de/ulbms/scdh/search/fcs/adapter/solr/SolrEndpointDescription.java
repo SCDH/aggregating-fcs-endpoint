@@ -12,7 +12,9 @@ import io.smallrye.mutiny.Multi;
 import io.smallrye.mutiny.Uni;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
+import java.time.Duration;
 import java.util.*;
+import java.util.concurrent.TimeoutException;
 import javax.naming.InterruptedNamingException;
 import org.apache.solr.client.solrj.request.QueryRequest;
 import org.apache.solr.client.solrj.request.SolrQuery;
@@ -62,6 +64,9 @@ public class SolrEndpointDescription implements EndpointDescriptionProvider {
 				.completionStage(() ->
 						target.backend().requestAsync(request, target.config().name()))
 				.emitOn(managedExecutor)
+				.ifNoItem()
+				.after(Duration.ofMillis(target.config().timeout()))
+				.failWith(TimeoutException::new)
 				.map(QueryResponse::new)
 				.map(r -> transformResponse(r, target))
 				.onFailure()

@@ -16,7 +16,9 @@ import io.vertx.mutiny.sqlclient.Row;
 import io.vertx.mutiny.sqlclient.RowSet;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
+import java.time.Duration;
 import java.util.*;
+import java.util.concurrent.TimeoutException;
 import org.jboss.logging.Logger;
 
 @ApplicationScoped
@@ -54,6 +56,9 @@ public class SqlEndpointDescription implements EndpointDescriptionProvider {
 		return target.backend()
 				.query(sql)
 				.execute()
+				.ifNoItem()
+				.after(Duration.ofMillis(target.config().timeout()))
+				.failWith(TimeoutException::new)
 				.onItem()
 				.transform(rows -> toBatch(rows, target))
 				.onFailure()
