@@ -175,6 +175,135 @@ public class SolrHitsTest extends TestBase {
 
 	@Test
 	public void testWithDocWithoutHighlighting() {
+		query = (CQLQueryParser.CQLQuery) queryParser.parse("2.0", "Platte");
+		SolrConfigMapping.Collection collectionConfig =
+				createTestCollectionConfig(Map.of("test.collection.resources", "u"));
+		NamedList<Object> responsePayload = new SimpleOrderedMap<>();
+		responsePayload.add("response", TestHelper.mockedDocs());
+		// responsePayload.add("highlighting", TestHelper.mockHighlighting());
+		AtomicReference<SearchBatch> batch = new AtomicReference<>();
+		assertDoesNotThrow(
+				() -> batch.set(dataview.toBatch(new QueryResponse(responsePayload), collectionConfig, query)));
+		assertEquals(1, batch.get().totalHits());
+		assertEquals(1, batch.get().records().size());
+		assertInstanceOf(RecordDefinition.class, batch.get().records().getFirst());
+		assertEquals(
+				RecordXMLEscapingDefinition.XML,
+				batch.get().records().getFirst().getRecordXMLEscaping());
+		assertEquals(
+				Constants.CLARIN_FCS_RECORD_SCHEMA,
+				batch.get().records().getFirst().getRecordSchema());
+		assertInstanceOf(
+				JAXBElement.class,
+				batch.get().records().getFirst().getRecordData().getContent().getFirst());
+		assertInstanceOf(
+				ResourceType.class,
+				((JAXBElement<?>) batch.get()
+								.records()
+								.getFirst()
+								.getRecordData()
+								.getContent()
+								.getFirst())
+						.getValue());
+		assertEquals(
+				"dio.project-1",
+				((JAXBElement<ResourceType>) batch.get()
+								.records()
+								.getFirst()
+								.getRecordData()
+								.getContent()
+								.getFirst())
+						.getValue()
+						.getPid());
+		assertEquals(
+				"https://dio.de/280/",
+				((JAXBElement<ResourceType>) batch.get()
+								.records()
+								.getFirst()
+								.getRecordData()
+								.getContent()
+								.getFirst())
+						.getValue()
+						.getRef());
+		assertEquals(
+				0,
+				((JAXBElement<ResourceType>) batch.get()
+								.records()
+								.getFirst()
+								.getRecordData()
+								.getContent()
+								.getFirst())
+						.getValue()
+						.getDataView()
+						.size());
+		assertEquals(
+				1,
+				((JAXBElement<ResourceType>) batch.get()
+								.records()
+								.getFirst()
+								.getRecordData()
+								.getContent()
+								.getFirst())
+						.getValue()
+						.getResourceFragment()
+						.size());
+		assertInstanceOf(
+				ResourceType.ResourceFragment.class,
+				((JAXBElement<ResourceType>) batch.get()
+								.records()
+								.getFirst()
+								.getRecordData()
+								.getContent()
+								.getFirst())
+						.getValue()
+						.getResourceFragment()
+						.getFirst());
+		// DataView is nested in ResourceFragement
+		DataViewType dataView = ((JAXBElement<ResourceType>) batch.get()
+						.records()
+						.getFirst()
+						.getRecordData()
+						.getContent()
+						.getFirst())
+				.getValue()
+				.getResourceFragment()
+				.getFirst()
+				.getDataView()
+				.getFirst();
+		assertEquals(Constants.MIMETYPE_HITS, dataView.getType());
+		assertInstanceOf(Result.class, dataView.getAny());
+		if (dataView.getAny() instanceof Result result) {
+			assertEquals(
+					1,
+					result.getContent().stream()
+							.filter(i -> i instanceof JAXBElement<?>)
+							.toList()
+							.size(),
+					"has no <hits:Hit> element");
+			assertEquals(
+					1,
+					result.getContent().stream()
+							.filter(i -> i instanceof String)
+							.filter(s -> ((String) s).contains("Juni"))
+							.toList()
+							.size(),
+					"has post-term words");
+			assertEquals(
+					0,
+					result.getContent().stream()
+							.filter(i -> i instanceof String)
+							.filter(s -> ((String) s).contains("fehlt"))
+							.toList()
+							.size(),
+					"is truncated");
+		} else {
+			assertEquals(0, 1, "missing result element");
+		}
+	}
+
+	@Test
+	public void testWithDocWithoutHighlightingAndWithoutMatch() {
+		// non-matching term 'bla' in query
 		query = (CQLQueryParser.CQLQuery) queryParser.parse("2.0", "bla");
 		SolrConfigMapping.Collection collectionConfig =
 				createTestCollectionConfig(Map.of("test.collection.resources", "u"));
