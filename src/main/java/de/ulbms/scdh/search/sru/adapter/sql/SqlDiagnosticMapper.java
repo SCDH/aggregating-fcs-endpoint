@@ -1,6 +1,8 @@
 package de.ulbms.scdh.search.sru.adapter.sql;
 
+import de.ulbms.scdh.search.sru.adapter.DiagnosticMapperBase;
 import de.ulbms.scdh.search.sru.model.diagnostic.DiagnosticComplexType;
+import eu.clarin.sru.server.SRUConstants;
 import io.quarkus.arc.properties.IfBuildProperty;
 import jakarta.enterprise.context.ApplicationScoped;
 import org.jboss.logging.Logger;
@@ -10,12 +12,26 @@ import org.jboss.logging.Logger;
  */
 @ApplicationScoped
 @IfBuildProperty(name = "sru.sql.enabled", stringValue = "true")
-public class SqlDiagnosticMapper {
+public class SqlDiagnosticMapper extends DiagnosticMapperBase {
 
 	private static final Logger LOG = Logger.getLogger(SqlDiagnosticMapper.class);
 
 	public DiagnosticComplexType map(String backend, Throwable throwable) {
 		LOG.errorf("error in count query: %s", throwable.getMessage());
-		return null; // TODO
+
+		// 1. unwrap
+		Throwable root = unwrap(throwable);
+
+		if (isTimeoutOrConnectIssue(root)) {
+			return buildDiagnostic(
+					SRUConstants.SRU_RECORD_TEMPORARILY_UNAVAILABLE,
+					backend,
+					"Timeout querying resource '" + backend + "'.");
+		}
+
+		return buildDiagnostic(
+				SRUConstants.SRU_GENERAL_SYSTEM_ERROR,
+				backend,
+				"Unexpected error querying resource '" + backend + "': " + root.getMessage());
 	}
 }
