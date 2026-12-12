@@ -30,6 +30,8 @@ import org.jboss.logging.Logger;
 @ApplicationScoped
 public class Explain extends de.ulbms.scdh.search.sru.operations.Explain {
 
+	public static final String EXPLAIN_CACHE_KEY = "fcs-endpoint-descriptions";
+
 	private static final Logger LOG = Logger.getLogger(Explain.class);
 
 	final Instance<EndpointDescriptionProvider> endpointDescriptionProviders;
@@ -70,7 +72,7 @@ public class Explain extends de.ulbms.scdh.search.sru.operations.Explain {
 	 *
 	 * @see <a href="https://quarkus.io/guides/cache/#annotations-api">Quarkus Docs about Caching</a>
 	 */
-	@CacheResult(cacheName = "fcs-endpoint-descriptions")
+	@CacheResult(cacheName = EXPLAIN_CACHE_KEY)
 	public Uni<ResourceBackendMapping> getBackendMap() {
 		LOG.infof(
 				"constructing the backend map for %s backends",

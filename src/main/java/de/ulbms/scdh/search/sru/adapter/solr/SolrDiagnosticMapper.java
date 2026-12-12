@@ -1,9 +1,11 @@
 package de.ulbms.scdh.search.sru.adapter.solr;
 
+import de.ulbms.scdh.search.fcs.operations.Explain;
 import de.ulbms.scdh.search.sru.adapter.DiagnosticMapperBase;
 import de.ulbms.scdh.search.sru.model.diagnostic.DiagnosticComplexType;
 import eu.clarin.sru.server.SRUConstants;
-import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import org.apache.solr.client.solrj.RemoteSolrException;
 import org.apache.solr.client.solrj.SolrServerException;
 import org.apache.solr.common.SolrException;
@@ -11,8 +13,13 @@ import org.apache.solr.common.SolrException;
 /**
  * The {@link SolrDiagnosticMapper} maps Solr exceptions to SRU diagnostics.
  */
-@ApplicationScoped
+@Singleton
 public class SolrDiagnosticMapper extends DiagnosticMapperBase {
+
+	@Inject
+	public SolrDiagnosticMapper(Explain explainOperation) {
+		super(explainOperation);
+	}
 
 	public DiagnosticComplexType map(String resourceId, Throwable throwable) {
 		// 1. unwrap exception from completable future
