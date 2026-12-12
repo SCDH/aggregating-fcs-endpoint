@@ -6,6 +6,7 @@ import de.ulbms.scdh.search.sru.model.diagnostic.DiagnosticComplexType;
 import eu.clarin.sru.server.SRUConstants;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
+import java.util.List;
 import org.apache.solr.client.solrj.RemoteSolrException;
 import org.apache.solr.client.solrj.SolrServerException;
 import org.apache.solr.common.SolrException;
@@ -21,63 +22,63 @@ public class SolrDiagnosticMapper extends DiagnosticMapperBase {
 		super(explainOperation);
 	}
 
-	public DiagnosticComplexType map(String resourceId, Throwable throwable) {
+	public List<DiagnosticComplexType> map(String backend, Throwable throwable) {
 		// 1. unwrap exception from completable future
 		Throwable root = unwrap(throwable);
 
 		if (root instanceof RemoteSolrException e) {
-			return handleRemoteException(resourceId, e);
+			return handleRemoteException(backend, e);
 		}
 
 		if (root instanceof SolrServerException e) {
 			if (isTimeoutOrConnectIssue(e.getCause())) {
-				return buildDiagnostic(
+				return buildDiagnosticForTopLevelResources(
 						SRUConstants.SRU_RECORD_TEMPORARILY_UNAVAILABLE,
-						resourceId,
-						"Resource '" + resourceId + "' is temporarily unreachable (timeout/connection error).");
+						backend,
+						"Resource '" + backend + "' is temporarily unreachable (timeout/connection error).");
 			}
-			return buildDiagnostic(
+			return buildDiagnosticForTopLevelResources(
 					SRUConstants.SRU_GENERAL_SYSTEM_ERROR,
-					resourceId,
-					"Solr server error on resource " + resourceId + ": " + e.getMessage());
+					backend,
+					"Solr server error on resource " + backend + ": " + e.getMessage());
 		}
 
 		if (isTimeoutOrConnectIssue(root)) {
-			return buildDiagnostic(
+			return buildDiagnosticForTopLevelResources(
 					SRUConstants.SRU_RECORD_TEMPORARILY_UNAVAILABLE,
-					resourceId,
-					"Timeout querying resource '" + resourceId + "'.");
+					backend,
+					"Timeout querying resource '" + backend + "'.");
 		}
 
-		return buildDiagnostic(
+		return buildDiagnosticForTopLevelResources(
 				SRUConstants.SRU_GENERAL_SYSTEM_ERROR,
-				resourceId,
-				"Unexpected error querying resource '" + resourceId + "': " + root.getMessage());
+				backend,
+				"Unexpected error querying resource '" + backend + "': " + root.getMessage());
 	}
 
 	/**
 	 * Evaluates the HTTP status code of the Solr client and makes according diagnostic.
 	 */
-	private DiagnosticComplexType handleRemoteException(String resourceId, RemoteSolrException exception) {
+	private List<DiagnosticComplexType> handleRemoteException(String backend, RemoteSolrException exception) {
 		int code = exception.code();
 		String mesg = exception.getMessage();
 
 		if (code == SolrException.ErrorCode.BAD_REQUEST.code) {
-			return buildDiagnostic(
+			return buildDiagnosticForTopLevelResources(
 					SRUConstants.SRU_QUERY_SYNTAX_ERROR,
-					resourceId,
-					"Query not supported or invalid on resource '" + resourceId + "': " + mesg);
+					backend,
+					"Query not supported or invalid on resource '" + backend + "': " + mesg);
 		}
 		if (code == SolrException.ErrorCode.SERVICE_UNAVAILABLE.code
 				|| code == SolrException.ErrorCode.SERVER_ERROR.code) {
-			return buildDiagnostic(
+			return buildDiagnosticForTopLevelResources(
 					SRUConstants.SRU_RECORD_TEMPORARILY_UNAVAILABLE,
-					resourceId,
-					"Solr backend error (HTTP " + code + ") on resource '" + resourceId + "'.");
+					backend,
+					"Solr backend error (HTTP " + code + ") on resource '" + backend + "'.");
 		}
-		return buildDiagnostic(
+		return buildDiagnosticForTopLevelResources(
 				SRUConstants.SRU_GENERAL_SYSTEM_ERROR,
-				resourceId,
-				"Solr returned HTTP " + code + " for resource '" + resourceId + "': " + mesg);
+				backend,
+				"Solr returned HTTP " + code + " for resource '" + backend + "': " + mesg);
 	}
 }

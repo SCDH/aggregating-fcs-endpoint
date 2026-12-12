@@ -36,6 +36,14 @@ public class SRUDiagnosticContext {
 	}
 
 	/**
+	 * Add all diagnosis to the SRU diagnostics context for the current request.
+	 * @param diagnostic - the diagnosis as a list of {@link DiagnosticComplexType} JAXB objects
+	 */
+	public void addAll(List<DiagnosticComplexType> diagnostic) {
+		diagnostics.addAll(diagnostic);
+	}
+
+	/**
 	 * Adds a new diagnosis to the SRU diagnostics context for the current request.
 	 * @param uri - the diagnostics' URI
 	 * @param details - the diagnostics' details

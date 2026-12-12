@@ -7,6 +7,7 @@ import eu.clarin.sru.server.SRUConstants;
 import io.quarkus.arc.properties.IfBuildProperty;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
+import java.util.List;
 import org.jboss.logging.Logger;
 
 /**
@@ -23,20 +24,20 @@ public class SqlDiagnosticMapper extends DiagnosticMapperBase {
 		super(explainOperation);
 	}
 
-	public DiagnosticComplexType map(String backend, Throwable throwable) {
+	public List<DiagnosticComplexType> map(String backend, Throwable throwable) {
 		LOG.errorf("error in count query: %s", throwable.getMessage());
 
 		// 1. unwrap
 		Throwable root = unwrap(throwable);
 
 		if (isTimeoutOrConnectIssue(root)) {
-			return buildDiagnostic(
+			return buildDiagnosticForTopLevelResources(
 					SRUConstants.SRU_RECORD_TEMPORARILY_UNAVAILABLE,
 					backend,
 					"Timeout querying resource '" + backend + "'.");
 		}
 
-		return buildDiagnostic(
+		return buildDiagnosticForTopLevelResources(
 				SRUConstants.SRU_GENERAL_SYSTEM_ERROR,
 				backend,
 				"Unexpected error querying resource '" + backend + "': " + root.getMessage());

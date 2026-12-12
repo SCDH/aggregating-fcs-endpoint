@@ -117,11 +117,7 @@ public class SolrSearchRetrieveAdapter implements SearchRetrieveAdapter {
 				.toMulti()
 				// diagnostics as side on failure
 				.onFailure()
-				.invoke(e -> {
-					target.config().resources().forEach(resourceId -> {
-						diagnosticContext.add(diagnosticMapper.map(resourceId, e));
-					});
-				})
+				.invoke(e -> diagnosticContext.addAll(diagnosticMapper.map(target.name(), e)))
 				// stop propagating failures
 				.onFailure()
 				.recoverWithCompletion();

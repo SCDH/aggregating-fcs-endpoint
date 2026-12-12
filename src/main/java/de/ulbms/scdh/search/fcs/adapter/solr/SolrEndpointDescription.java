@@ -72,7 +72,7 @@ public class SolrEndpointDescription implements EndpointDescriptionProvider {
 				.onFailure()
 				.recoverWithItem(e -> {
 					target.config().resources().forEach(resourceId -> {
-						diagnosticContext.add(diagnosticMapper.map(resourceId, e));
+						diagnosticContext.addAll(diagnosticMapper.map(resourceId, e));
 					});
 					return new ExplainBatch(target.name(), Set.of(), List.of(), Optional.of(e));
 				});

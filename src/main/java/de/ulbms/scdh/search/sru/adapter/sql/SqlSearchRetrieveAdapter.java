@@ -91,7 +91,7 @@ public class SqlSearchRetrieveAdapter implements SearchRetrieveAdapter {
 				.transform(this::getCount)
 				.onFailure()
 				.invoke(e -> {
-					diagnosticContext.add(diagnosticMapper.map(target.name(), e));
+					diagnosticContext.addAll(diagnosticMapper.map(target.name(), e));
 				})
 				.onFailure()
 				.recoverWithItem(0L);
@@ -111,9 +111,7 @@ public class SqlSearchRetrieveAdapter implements SearchRetrieveAdapter {
 				.onItem()
 				.transform(rows -> Objects.requireNonNull(getDataView()).toXml(rows, target.config(), query))
 				.onFailure()
-				.invoke(e -> {
-					diagnosticContext.add(diagnosticMapper.map(target.name(), e));
-				})
+				.invoke(e -> diagnosticContext.addAll(diagnosticMapper.map(target.name(), e)))
 				.onFailure()
 				.recoverWithItem(List.of());
 
