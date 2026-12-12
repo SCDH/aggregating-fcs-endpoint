@@ -80,27 +80,37 @@ public abstract class DiagnosticMapperBase {
 		return t instanceof TimeoutException || t instanceof SocketTimeoutException || t instanceof ConnectException;
 	}
 
+	/**
+	 * Builds a diagnostic for every top-level resource in the backend.<p/>
+	 *
+	 * This tries to get top-level resources from the explain cache. If no information about the resources in the
+	 * backend are available, a {@link SRUConstants#SRU_RECORD_TEMPORARILY_UNAVAILABLE} diagnostic without details
+	 * information is built.
+	 *
+	 * @param uri - the diagnostic code URI
+	 * @param backend - the backend to get the top-level resources from
+	 * @param message - the diagnostic message
+	 */
 	protected List<DiagnosticComplexType> buildDiagnosticForTopLevelResources(
 			String uri, String backend, String message) {
 		var resources = getTopLevelResources(backend);
-		if (resources.isPresent()) {
-			return resources.get().stream()
-					.map(pid -> {
-						DiagnosticComplexType diag = new DiagnosticComplexType();
-						diag.setUri(uri);
-						diag.setDetails(pid);
-						diag.setMessage(message);
-						return diag;
-					})
-					.toList();
-		} else {
-			DiagnosticComplexType diag = new DiagnosticComplexType();
-			diag.setUri(SRUConstants.SRU_RECORD_TEMPORARILY_UNAVAILABLE);
-			diag.setMessage("Failed backend " + backend + ": " + message);
-			return List.of(diag);
+		if (resources.isEmpty()) {
+			return List.of(buildDiagnostic(
+					SRUConstants.SRU_RECORD_TEMPORARILY_UNAVAILABLE,
+					null,
+					"Failed backend " + backend + ": " + message));
 		}
+		return resources.get().stream()
+				.map(pid -> buildDiagnostic(uri, pid, message))
+				.toList();
 	}
 
+	/**
+	 * Builds a single diagnostic.
+	 * @param uri - the diagnostic code URI
+	 * @param details - the details, or <code>null</code> for no details
+	 * @param message - the message
+	 */
 	protected DiagnosticComplexType buildDiagnostic(String uri, String details, String message) {
 		DiagnosticComplexType diag = new DiagnosticComplexType();
 		diag.setUri(uri);
