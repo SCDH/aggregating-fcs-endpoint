@@ -12,8 +12,6 @@ public interface SolrConfigMapping {
 
 	interface Database {
 
-		Set<String> resources();
-
 		String type();
 
 		SolrConfig solr();
