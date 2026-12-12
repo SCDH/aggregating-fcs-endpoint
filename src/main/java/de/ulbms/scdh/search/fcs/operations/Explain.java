@@ -82,12 +82,18 @@ public class Explain extends de.ulbms.scdh.search.sru.operations.Explain {
 				.collect()
 				.asList()
 				.map(batches -> {
-					Map<String, String> recordsByBackend = new HashMap<>();
+					Map<String, String> backendByResource = new HashMap<>();
+					Map<String, Set<String>> resourcesByBackend = new HashMap<>();
+					Map<String, List<String>> topLevelResourcesByBackend = new HashMap<>();
 					List<Resource> resources = new ArrayList<>();
 					Map<String, Throwable> errors = new HashMap<>();
 					for (var batch : batches) {
+						resourcesByBackend.put(batch.backend(), batch.pids());
+						topLevelResourcesByBackend.put(
+								batch.backend(),
+								batch.resources().stream().map(Resource::getPid).toList());
 						for (var pid : batch.pids()) {
-							recordsByBackend.put(pid, batch.backend());
+							backendByResource.put(pid, batch.backend());
 						}
 						resources.addAll(batch.resources());
 						if (batch.error().isPresent()) {
@@ -95,7 +101,11 @@ public class Explain extends de.ulbms.scdh.search.sru.operations.Explain {
 						}
 					}
 					return new ResourceBackendMapping(
-							Map.copyOf(recordsByBackend), List.copyOf(resources), Map.copyOf(errors));
+							Map.copyOf(backendByResource),
+							Map.copyOf(topLevelResourcesByBackend),
+							Map.copyOf(resourcesByBackend),
+							List.copyOf(resources),
+							Map.copyOf(errors));
 				});
 	}
 

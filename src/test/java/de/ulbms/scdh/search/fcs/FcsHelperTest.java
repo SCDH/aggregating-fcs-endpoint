@@ -91,7 +91,7 @@ public class FcsHelperTest {
 	}
 
 	ResourceBackendMapping BACKEND_MAP = new ResourceBackendMapping(
-			Map.of("resource1", "b1", "resource2", "b2", "resource3", "b1"), List.of(), Map.of());
+			Map.of("resource1", "b1", "resource2", "b2", "resource3", "b1"), Map.of(), Map.of(), List.of(), Map.of());
 
 	@Test
 	void testGetBackendsRequiredForContext() {
