@@ -83,6 +83,11 @@ public interface SqlConfigMapping {
 		String column();
 
 		/**
+		 * static part of the WHERE clause, added with <code> AND ...</code>
+		 */
+		Optional<String> where();
+
+		/**
 		 * column name in addendum for constraining search to certain resources with ' WHERE pid IN (x-fcs-context) '
 		 */
 		@WithDefault("pid")

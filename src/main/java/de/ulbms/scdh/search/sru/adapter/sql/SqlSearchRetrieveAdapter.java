@@ -81,8 +81,14 @@ public class SqlSearchRetrieveAdapter implements SearchRetrieveAdapter {
 			int startRecord,
 			int maximumRecords) {
 		SqlQuerySpec spec = queryBuilder.build(query, target.config(), startRecord, maximumRecords);
-		String countSql =
-				"SELECT COUNT(*) FROM " + target.config().basicSearch().table() + " WHERE " + spec.whereClause() + ";";
+		String staticWhere = "";
+		if (target.config().basicSearch().where().isPresent()
+				&& !target.config().basicSearch().where().get().isBlank()) {
+			staticWhere = " AND " + target.config().basicSearch().where().get();
+		}
+		String countSql = target.config().basicSearch().cte().orElse("")
+				+ " SELECT COUNT(*) FROM "
+				+ target.config().basicSearch().table() + " WHERE " + spec.whereClause() + staticWhere + ";";
 		LOG.debugf("SQL for count query in %s datasource: %s", target.name(), countSql);
 		Uni<Long> countUni = target.backend()
 				.query(countSql)
@@ -96,9 +102,10 @@ public class SqlSearchRetrieveAdapter implements SearchRetrieveAdapter {
 				.onFailure()
 				.recoverWithItem(0L);
 
-		String recordSql = "SELECT " + target.config().basicSearch().select() + " FROM "
+		String recordSql = target.config().basicSearch().cte().orElse("")
+				+ " SELECT " + target.config().basicSearch().select() + " FROM "
 				+ target.config().basicSearch().table()
-				+ " WHERE " + spec.whereClause()
+				+ " WHERE " + spec.whereClause() + staticWhere
 				// SQL is 0-indexed, thus decrement startRecord
 				+ " LIMIT " + maximumRecords + " OFFSET " + (startRecord - 1) + " ;";
 		LOG.debugf("SQL for record query in %s datasource: %s", target.name(), recordSql);
