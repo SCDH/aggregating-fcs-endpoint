@@ -45,7 +45,7 @@ public abstract class DiagnosticMapperBase {
 	protected Optional<List<String>> getTopLevelResources(String backend) {
 		var resourceBackendMap = getCachedResourceBackendMap();
 		if (resourceBackendMap.isEmpty()) {
-			LOG.errorf("no cached explain record available for diagnostics");
+			LOG.errorf("no cached explain record available for diagnostics. Failure on backend %s", backend);
 			return Optional.empty();
 		}
 		if (!resourceBackendMap.get().topLevelResourcesByBackend().containsKey(backend)) {
