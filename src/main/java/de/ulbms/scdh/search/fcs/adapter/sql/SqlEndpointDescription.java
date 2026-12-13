@@ -69,6 +69,7 @@ public class SqlEndpointDescription implements EndpointDescriptionProvider {
 	}
 
 	private ExplainBatch toBatch(RowSet<Row> rows, SqlBackendRegistry.SqlTarget target) {
+		LOG.debugf("converting SQL response to batch");
 		SqlConfigMapping.ResultSpec resultSpec = target.config().recordSpec();
 		// used to type cast parent and id column:
 		Class<?> parentType = SqlConfigMapping.ResultSpec.toClass(resultSpec.parentType());
