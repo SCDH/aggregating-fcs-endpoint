@@ -62,7 +62,7 @@ public class SqlEndpointDescription implements EndpointDescriptionProvider {
 				.onItem()
 				.transform(rows -> toBatch(rows, target))
 				.onFailure()
-				.invoke(e -> diagnosticContext.add(diagnosticMapper.map(target.name(), e)))
+				.invoke(e -> diagnosticContext.addAll(diagnosticMapper.map(target.name(), e)))
 				.onFailure()
 				.recoverWithItem(e -> new ExplainBatch(target.name(), Set.of(), List.of(), Optional.of(e)));
 	}
