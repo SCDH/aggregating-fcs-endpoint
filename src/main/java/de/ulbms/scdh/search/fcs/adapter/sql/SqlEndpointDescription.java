@@ -50,7 +50,8 @@ public class SqlEndpointDescription implements EndpointDescriptionProvider {
 	}
 
 	private Uni<ExplainBatch> executeSingle(SqlBackendRegistry.SqlTarget target) {
-		String sql = "SELECT " + target.config().recordSearch().select() + " FROM "
+		String sql = target.config().recordSearch().cte().orElse("") + "SELECT "
+				+ target.config().recordSearch().select() + " FROM "
 				+ target.config().recordSearch().table();
 		LOG.debugf("SQL for record query in %s datasource: %s", target.name(), sql);
 		return target.backend()
