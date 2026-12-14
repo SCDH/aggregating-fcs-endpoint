@@ -3,7 +3,9 @@ package de.ulbms.scdh.search.fcs.adapter.solr;
 import de.ulbms.scdh.search.fcs.adapter.EndpointDescriptionProvider;
 import de.ulbms.scdh.search.fcs.adapter.ExplainBatch;
 import de.ulbms.scdh.search.fcs.model.endpoint.*;
+import de.ulbms.scdh.search.sru.DataViewLookup;
 import de.ulbms.scdh.search.sru.SRUDiagnosticContext;
+import de.ulbms.scdh.search.sru.adapter.DataView;
 import de.ulbms.scdh.search.sru.adapter.solr.SolrClientRegistry;
 import de.ulbms.scdh.search.sru.adapter.solr.SolrConfigMapping;
 import de.ulbms.scdh.search.sru.adapter.solr.SolrDiagnosticMapper;
@@ -11,6 +13,7 @@ import de.ulbms.scdh.search.sru.model.diagnostic.DiagnosticComplexType;
 import io.smallrye.mutiny.Multi;
 import io.smallrye.mutiny.Uni;
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.enterprise.inject.Instance;
 import jakarta.inject.Inject;
 import java.time.Duration;
 import java.util.*;
@@ -42,6 +45,12 @@ public class SolrEndpointDescription implements EndpointDescriptionProvider {
 
 	@Inject
 	SolrDiagnosticMapper diagnosticMapper;
+
+	@Inject
+	DataViewLookup dataViewLookup;
+
+	@Inject
+	Instance<DataView<QueryResponse, SolrConfigMapping.Collection>> dataViews;
 
 	ObjectFactory endpointDescriptionObjectFactory = new ObjectFactory();
 
@@ -87,6 +96,7 @@ public class SolrEndpointDescription implements EndpointDescriptionProvider {
 					String pid = (String) doc.getFieldValue(fields.pidField());
 					pids.add(pid);
 					resource.setPid(pid);
+					resource.setAvailableDataViews(availableDataViews());
 					resource.setLandingPageURI((String) doc.getFieldValue(fields.landingPageUri()));
 					Resource.Languages languages = new Resource.Languages();
 					Collection<?> langs = doc.getFieldValues(fields.languages());
@@ -140,5 +150,15 @@ public class SolrEndpointDescription implements EndpointDescriptionProvider {
 		query.set("q", config.q());
 		query.set("fl", config.fl());
 		return query;
+	}
+
+	private Resource.AvailableDataViews availableDataViews() {
+		Resource.AvailableDataViews dvs = new Resource.AvailableDataViews();
+		for (var dataView : dataViews) {
+			Optional<EndpointDescription.SupportedDataViews.SupportedDataView> dv =
+					dataViewLookup.getSupportedDataView(dataView.identifier());
+			dv.ifPresent(supportedDataView -> dvs.getRef().add(supportedDataView));
+		}
+		return dvs;
 	}
 }

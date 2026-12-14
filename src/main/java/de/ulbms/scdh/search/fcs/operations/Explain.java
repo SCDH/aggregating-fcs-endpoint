@@ -5,6 +5,7 @@ import de.ulbms.scdh.search.fcs.adapter.EndpointDescriptionProvider;
 import de.ulbms.scdh.search.fcs.model.endpoint.EndpointDescription;
 import de.ulbms.scdh.search.fcs.model.endpoint.Resource;
 import de.ulbms.scdh.search.fcs.model.endpoint.Resources;
+import de.ulbms.scdh.search.sru.DataViewLookup;
 import de.ulbms.scdh.search.sru.adapter.DataView;
 import de.ulbms.scdh.search.sru.model.response.ExplainResponseDefinition;
 import de.ulbms.scdh.search.sru.model.response.ExtensionDefinition;
@@ -37,6 +38,7 @@ public class Explain extends de.ulbms.scdh.search.sru.operations.Explain {
 	final Instance<EndpointDescriptionProvider> endpointDescriptionProviders;
 	final Instance<QueryParser<?>> queryParsers;
 	final Instance<DataView<?, ?>> dataViews;
+	final DataViewLookup dataViewLookup;
 
 	ObjectFactory responseObjectFactory = new ObjectFactory();
 
@@ -44,10 +46,12 @@ public class Explain extends de.ulbms.scdh.search.sru.operations.Explain {
 	public Explain(
 			@Any Instance<EndpointDescriptionProvider> endpointDescriptionProviders,
 			Instance<QueryParser<?>> queryParsers,
-			Instance<DataView<?, ?>> dataViews) {
+			Instance<DataView<?, ?>> dataViews,
+			DataViewLookup dataViewLookup) {
 		this.endpointDescriptionProviders = endpointDescriptionProviders;
 		this.queryParsers = queryParsers;
 		this.dataViews = dataViews;
+		this.dataViewLookup = dataViewLookup;
 	}
 
 	/**
@@ -117,7 +121,7 @@ public class Explain extends de.ulbms.scdh.search.sru.operations.Explain {
 		EndpointDescription endpointDescription = new EndpointDescription();
 		endpointDescription.setVersion(BigInteger.valueOf(2));
 		endpointDescription.setCapabilities(getCapabilities());
-		endpointDescription.setSupportedDataViews(getDataViews());
+		endpointDescription.setSupportedDataViews(dataViewLookup.getSupportedDataViews());
 		Resources resources = new Resources();
 		endpointDescription.setResources(resources);
 		extension.getAny().add(endpointDescription);
@@ -132,21 +136,5 @@ public class Explain extends de.ulbms.scdh.search.sru.operations.Explain {
 			capabilities.getCapability().add(cap.toString());
 		}
 		return capabilities;
-	}
-
-	protected EndpointDescription.SupportedDataViews getDataViews() {
-		EndpointDescription.SupportedDataViews dvs = new EndpointDescription.SupportedDataViews();
-		Set<String> seen = new HashSet<>();
-		for (var dv : dataViews) {
-			if (seen.contains(dv.uri())) continue;
-			seen.add(dv.uri());
-			EndpointDescription.SupportedDataViews.SupportedDataView dataView =
-					new EndpointDescription.SupportedDataViews.SupportedDataView();
-			dataView.setId(dv.uri());
-			dataView.setValue(dv.type());
-			dataView.setDeliveryPolicy("send-by-default");
-			dvs.getSupportedDataView().add(dataView);
-		}
-		return dvs;
 	}
 }

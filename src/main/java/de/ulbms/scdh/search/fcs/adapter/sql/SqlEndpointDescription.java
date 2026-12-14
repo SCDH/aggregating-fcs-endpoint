@@ -2,10 +2,13 @@ package de.ulbms.scdh.search.fcs.adapter.sql;
 
 import de.ulbms.scdh.search.fcs.adapter.EndpointDescriptionProvider;
 import de.ulbms.scdh.search.fcs.adapter.ExplainBatch;
+import de.ulbms.scdh.search.fcs.model.endpoint.EndpointDescription;
 import de.ulbms.scdh.search.fcs.model.endpoint.I18NString;
 import de.ulbms.scdh.search.fcs.model.endpoint.ObjectFactory;
 import de.ulbms.scdh.search.fcs.model.endpoint.Resource;
+import de.ulbms.scdh.search.sru.DataViewLookup;
 import de.ulbms.scdh.search.sru.SRUDiagnosticContext;
+import de.ulbms.scdh.search.sru.adapter.DataView;
 import de.ulbms.scdh.search.sru.adapter.sql.SqlBackendRegistry;
 import de.ulbms.scdh.search.sru.adapter.sql.SqlConfigMapping;
 import de.ulbms.scdh.search.sru.adapter.sql.SqlDiagnosticMapper;
@@ -15,6 +18,7 @@ import io.smallrye.mutiny.Uni;
 import io.vertx.mutiny.sqlclient.Row;
 import io.vertx.mutiny.sqlclient.RowSet;
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.enterprise.inject.Instance;
 import jakarta.inject.Inject;
 import java.time.Duration;
 import java.util.*;
@@ -30,13 +34,21 @@ public class SqlEndpointDescription implements EndpointDescriptionProvider {
 	final SqlBackendRegistry backends;
 	final SRUDiagnosticContext diagnosticContext;
 	final SqlDiagnosticMapper diagnosticMapper;
+	final Instance<DataView<RowSet<Row>, SqlConfigMapping.Backend>> dataViews;
+	final DataViewLookup dataViewLookup;
 
 	@Inject
 	public SqlEndpointDescription(
-			SqlBackendRegistry backends, SRUDiagnosticContext diagnosticContext, SqlDiagnosticMapper diagnosticMapper) {
+			SqlBackendRegistry backends,
+			SRUDiagnosticContext diagnosticContext,
+			SqlDiagnosticMapper diagnosticMapper,
+			Instance<DataView<RowSet<Row>, SqlConfigMapping.Backend>> dataViews,
+			DataViewLookup dataViewLookup) {
 		this.backends = backends;
 		this.diagnosticContext = diagnosticContext;
 		this.diagnosticMapper = diagnosticMapper;
+		this.dataViews = dataViews;
+		this.dataViewLookup = dataViewLookup;
 	}
 
 	private final ObjectFactory endpointDescriptionObjectFactory = new ObjectFactory();
@@ -83,6 +95,7 @@ public class SqlEndpointDescription implements EndpointDescriptionProvider {
 			String pid = row.getString(resultSpec.pid());
 			pids.add(pid);
 			resource.setPid(pid);
+			resource.setAvailableDataViews(availableDataViews());
 			if (!target.config().hasNestedRecords()) {
 				resources.add(resource);
 			} else {
@@ -177,5 +190,15 @@ public class SqlEndpointDescription implements EndpointDescriptionProvider {
 			}
 			return List.of(s);
 		}
+	}
+
+	private Resource.AvailableDataViews availableDataViews() {
+		Resource.AvailableDataViews dvs = new Resource.AvailableDataViews();
+		for (var dataView : dataViews) {
+			Optional<EndpointDescription.SupportedDataViews.SupportedDataView> dv =
+					dataViewLookup.getSupportedDataView(dataView.identifier());
+			dv.ifPresent(supportedDataView -> dvs.getRef().add(supportedDataView));
+		}
+		return dvs;
 	}
 }
