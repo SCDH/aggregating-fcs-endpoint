@@ -1,5 +1,9 @@
 # Changes
 
+# 0.0.8
+
+- adds `<ed:AvailableDataViews>` with IDREF to endpoint description records (#25)
+
 # 0.0.7
 
 - timeout for every backend (#23)
