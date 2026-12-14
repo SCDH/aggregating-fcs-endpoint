@@ -5,9 +5,6 @@
 [![docker.io](https://img.shields.io/docker/v/scdh/aggregating-fcs-endpoint?label=docker.io)](https://hub.docker.com/collaborations/chrlueck)
 [![pulls](https://img.shields.io/docker/pulls/scdh/aggregating-fcs-endpoint)](https://hub.docker.com/collaborations/chrlueck)
 
-
-**State**: 🚧
-
 This is an endpoint implementation for [Clarin / Text+ Federated
 Content
 Search](https://clarin-eric.github.io/fcs-misc/fcs-core-2-specs/fcs-core-2.html),
@@ -27,21 +24,25 @@ service that fires requests against backends in parallel and
 processing the responses asynchronously and in parallel.
 
 
-- static or dynamic endpoint description (explain operation) or combination of both
-  - static: made from an XML file that is once read at startup and that
-    lists all (top-level) resources searchable through the endpoint.
-  - dynamic: make the list of (top-level) resources from a dynamic
-    backend, e.g., the search engine with a special search query.
-- Solr as backend
-  - search over multiple collections and/or multiple Solr services is
-    collected into single FCS response
-- support for other backends with low code effort
-- Capabilities
+- capabilities
   - Basic Search (CQL conformance level 2) and Hits data view
   - Advanced Search and Advanced data view (planned)
+- dynamic endpoint description (explain operation)
+  - make the list of (top-level and nested) resources from backend
+    data, e.g., the search engine with a special search query.
+- backends
+  - search over multiple backends is collected into single FCS response
+  - Apache Solr
+	- search over multiple collections and/or multiple Solr services
+  - RDMBS
+	- search over multiple instances and/or databases
+	- support for MySQL, MariaDB, PostgreSQL, mssql, DB2, Oracle
+  - ElasticSearch: planned
 
+### Implementation State
 
-**Docs**: will come
+-  ![progress milestone 1](https://img.shields.io/github/milestones/progress-percent/scdh/aggregating-fcs-endpoint/1)
+-  ![progress milestone 2](https://img.shields.io/github/milestones/progress-percent/scdh/aggregating-fcs-endpoint/2)
 
 ## Getting started
 
@@ -76,7 +77,7 @@ Thus, 2 configuration files are required:
 Read the [docs](doc) to find out about these files and more details
 about running the image.
 
-A SRU 2.0 compliant endpoint must provide an explain record at its
+An SRU 2.0 compliant endpoint must provide an explain record at its
 [base URL](https://docs.oasis-open.org/search-ws/searchRetrieve/v1.0/os/part3-sru2.0/searchRetrieve-v1.0-os-part3-sru2.0.html#_Toc324162431):
 
 ```shell
@@ -91,6 +92,8 @@ and [FCS, chapter 3](https://office.clarin.eu/v/CE-2026-2664-fcs-v22.pdf).
 ```shell
 curl 'http://localhost/fcs?query=barbara'
 ```
+
+The `/fcs` path supports all parameters as described in the FCS specs.
 
 ## Details
 
@@ -110,8 +113,6 @@ consisting of not more than a Linux kernel and the service compiled to a native 
 Say: We minimize the attack surface. Moreover: Quarkus is built around a reactive core, with non-blocking, async
 processing, and writing managed beans brings a nice declarative style and unprecedented extensibility.
 
-And, ey, there are more awesome resources than these Servlet reference packages. Clarin and SRU also provide XML Schema
-Definitions, that allowed us to offload tons of development burden on.  
 
 #### How to attach another type search backend, say, ES?
 
