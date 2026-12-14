@@ -2,8 +2,8 @@
 
 [![Tests](https://github.com/SCDH/aggregating-fcs-endpoint/actions/workflows/test.yaml/badge.svg)](https://github.com/SCDH/aggregating-fcs-endpoint/actions/workflows/test.yaml)
 [![Formatting](https://github.com/SCDH/aggregating-fcs-endpoint/actions/workflows/formatting.yaml/badge.svg)](https://github.com/SCDH/aggregating-fcs-endpoint/actions/workflows/formatting.yaml)
-[![docker.io](https://img.shields.io/docker/v/scdh/aggregating-fcs-endpoint?label=docker.io)](https://hub.docker.com/collaborations/chrlueck)
-[![pulls](https://img.shields.io/docker/pulls/scdh/aggregating-fcs-endpoint)](https://hub.docker.com/collaborations/chrlueck)
+[![docker.io](https://img.shields.io/docker/v/scdh/aggregating-fcs-endpoint?label=docker.io)](https://hub.docker.com/r/scdh/aggregating-fcs-endpoint/)
+[![pulls](https://img.shields.io/docker/pulls/scdh/aggregating-fcs-endpoint)](https://hub.docker.com/r/scdh/aggregating-fcs-endpoint/)
 
 This is an endpoint implementation for [Clarin / Text+ Federated
 Content
@@ -41,8 +41,8 @@ processing the responses asynchronously and in parallel.
 
 ### Implementation State
 
--  ![progress milestone 1](https://img.shields.io/github/milestones/progress-percent/scdh/aggregating-fcs-endpoint/1)
--  ![progress milestone 2](https://img.shields.io/github/milestones/progress-percent/scdh/aggregating-fcs-endpoint/2)
+-  [![progress milestone 1](https://img.shields.io/github/milestones/progress-percent/scdh/aggregating-fcs-endpoint/1)](https://github.com/SCDH/aggregating-fcs-endpoint/milestone/1)
+-  [![progress milestone 2](https://img.shields.io/github/milestones/progress-percent/scdh/aggregating-fcs-endpoint/2)](https://github.com/SCDH/aggregating-fcs-endpoint/milestone/2)
 
 ## Getting started
 
